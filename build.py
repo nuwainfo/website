@@ -147,6 +147,7 @@ def build():
             emit(outpath,body,locale,labels[0],labels[1])
     # Preserve theme and Nuwa CSS/JS/images for exact styling. Prefer original assets over rewrites.
     shutil.copytree(ROOT/'static',OUT/'static')
+    if (ROOT/'content/assets').is_dir():shutil.copytree(ROOT/'content/assets',OUT/'assets')
     (OUT/'robots.txt').write_text('User-agent: *\nDisallow: /\n',encoding='utf-8')
     (OUT/'_headers').write_text('/*\n  X-Robots-Tag: noindex, nofollow\n  X-Content-Type-Options: nosniff\n',encoding='utf-8')
     print('built',len(list(OUT.rglob('index.html'))),'HTML pages;',len(articles),'archive articles')
