@@ -2,3 +2,6 @@ site/
 __pycache__/
 .venv/
 .DS_Store
+
+# Licensed static asset files are restored from the committed private .assets parts.
+static/

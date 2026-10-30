@@ -45,3 +45,5 @@ python -m http.server 8000 --directory site
 4. 保留 Django／購物車服務，在**新站完全驗收後**才切換 `www`、根網域，並移植／設定 301 redirect。
 
 **授權**：ThemeForest 付費模板及附帶字體與圖片不可當成開源素材散布；保留此私有 Repo。非上游授權者，不應將這些資源移入公開 Repo。
+
+## 私有版型資源\n\n購買樣板、Nuwa 調整後 CSS／JS、原始圖片及匯出的文章封面以 `.assets/part-*` 的二進位 Git blobs 放在**私有** Repository。`build.py` 首次建置時會將它們還原到 `static/`；`static/` 不需個別 commit。這些是供本網站使用的素材，請勿當作開源模板散布。字體檔沒有包含在資源包中，預覽時使用 CSS 的字體 fallback。\n

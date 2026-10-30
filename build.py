@@ -6,7 +6,7 @@ pages are noindex until the site is deliberately switched to PUBLIC_LAUNCH=1.
 from __future__ import annotations
 from pathlib import Path
 from collections import defaultdict
-import os,re,shutil,yaml,html
+import os,re,shutil,yaml,html,tarfile,io
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 import mistune
 ROOT=Path(__file__).resolve().parent
@@ -79,7 +79,21 @@ def emit(path,body,locale,title,desc,canonical=None):
 
 def render_page(tpl,ctx):return ENV.get_template(tpl).render(**ctx)
 
+def ensure_assets():
+    """Rehydrate private licensed template assets from compact Git blobs."""
+    if (ROOT/'static/css/main.css').is_file():return
+    parts=sorted((ROOT/'.assets').glob('part-*'))
+    if not parts:raise FileNotFoundError('Missing licensed static assets; see README')
+    compressed=b''.join(p.read_bytes() for p in parts)
+    with tarfile.open(fileobj=io.BytesIO(compressed),mode='r:gz') as tar:
+        for member in tar.getmembers():
+            target=(ROOT/member.name).resolve()
+            if not target.is_relative_to(ROOT.resolve()) or not member.name.startswith('static/') or not (member.isfile() or member.isdir()):
+                raise ValueError('Unsafe asset archive member: '+member.name)
+        tar.extractall(ROOT)
+
 def build():
+    ensure_assets()
     if OUT.exists():shutil.rmtree(OUT)
     OUT.mkdir()
     for locale,prefix in LOCALES.items():
