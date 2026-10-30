@@ -101,7 +101,7 @@ def build():
         base=Path(prefix)
         ctx=dict(root=root,nav=NAV[locale],copy=HOME[locale])
         home=render_page('home.html.j2',ctx)
-        emit(base/'index.html',home,locale,'首頁',HOME[locale]['services_intro'])
+        emit(base/'index.html',home,locale,NAV[locale]['home'],HOME[locale]['services_intro'])
         for name,(title,body) in PAGES[locale].items():
             # Markdown is the editable source of truth, like Company Notes.
             src=ROOT/'content'/locale/'pages'/f'{name}.md'
