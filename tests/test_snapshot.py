@@ -48,6 +48,40 @@ class SnapshotTests(unittest.TestCase):
         self.assertFalse((OUT/'shop').exists())
         self.assertFalse((OUT/'captcha').exists())
         self.assertIn('noindex',(OUT/'_headers').read_text())
+    def test_blog_has_no_legacy_comments_likes_or_public_views(self):
+        """None of the captured posts should expose nonfunctional counters/forms."""
+        from bs4 import BeautifulSoup
+        pages=list(OUT.rglob('blog/**/*.html'))
+        self.assertGreater(len(pages),70)
+        checked=0
+        for path in pages:
+            soup=BeautifulSoup(path.read_text(encoding='utf-8'),'html.parser')
+            self.assertFalse(
+                soup.select('.comments, .comment-respond, .leave-reply, '
+                    '.post-additional-info, form.leave-comment-form, '
+                    'form[action*="/comments/add"]'),
+                str(path),
+            )
+            for li in soup.select('.article-info li'):
+                self.assertFalse(
+                    re.fullmatch(
+                        r'\s*(?:瀏覽|浏览|觀看|观看|留言|評論|评论|'
+                        r'按讚|点赞|瀏覽數|浏览量|views?|likes?|comments?)'
+                        r'\s*[:：]?\s*\d*\s*',
+                        li.get_text(' ',strip=True), re.I,
+                    ),
+                    str(path),
+                )
+            checked+=1
+        self.assertGreater(checked,70)
+        # The article's useful metadata is not removed.
+        index=BeautifulSoup((OUT/'zh-hant/blog/index.html').read_text(encoding='utf-8'),'html.parser')
+        info=index.select_one('.article-info')
+        self.assertIsNotNone(info)
+        self.assertIn('作者',info.get_text(' ',strip=True))
+        self.assertIn('日期',info.get_text(' ',strip=True))
+
+
     def test_archive_has_detail_pages(self):
         pages=list((OUT/'zh-hant/blog').rglob('index.html'))
         self.assertGreater(len(pages),70)

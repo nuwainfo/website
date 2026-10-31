@@ -97,6 +97,12 @@ The preview build also emits a top-level `404.html` so Cloudflare Pages returns 
 
 `python build.py` automatically disables that obsolete URL-rewrite handler **in the output copy only**, preserving the older placeholder DOM helpers and the private licensed source archive. Tests verify that the generated homepage's CSS links exist and that the unsafe handler is absent. Do not re-enable the `#2982` runtime URL-rewriting block. For further investigation, see [migration notes](docs/migration.md).
 
+## Blog interaction policy
+
+The Blog is a simple, static publication: article body, cover, author, date, category and tags. Historical HTML has its old **comments, comment forms, public view counters and like counts** removed during every build, including Blog archive/listing pages and new Markdown posts. The website does not provide or require a comments/likes/views backend. This avoids dead links to the former Django `/comments/add` endpoint and prevents obsolete engagement statistics from being shown as current data.
+
+Do not add Blog engagement UI back without an explicit product requirement. Existing static page markup and the licensed TopTen CSS/JS remain otherwise unchanged.
+
 ## Operational limits
 
 - The `snapshot` is a **captured HTML website**, not an interactive CMS. Login, shopping cart, checkout, forms, CAPTCHA and backend search still need a server or explicit separate service. They are **not** migrated by static hosting.

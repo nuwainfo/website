@@ -76,3 +76,7 @@ Push reviewed changes to `main` → GitHub Actions verifies the build → Cloudf
 `data/markdown-baseline.json` records the import's baseline content hashes. It is **not** a cache to regenerate after each edit. If a source file's hash is unchanged, the captured page is retained exactly (except for normalized static-asset URLs); once edited, it becomes the Markdown authority for that page.
 
 Never paste keys, contact submissions, commercial order data, customer attachments, or server configurations into Markdown. Keep the repository private because it includes the purchased TopTen theme.
+
+## Blog comments and counters
+
+The static Blog intentionally does not offer comments, public view counts or likes. `build_snapshot.py` strips old comments, forms and counters from every generated Blog page after Markdown content has been applied. Authors, dates, categories, tags, covers and article text remain visible. There is no historical comment import or engagement backend to maintain. Do not restore the retired Django `/comments/add` form.
