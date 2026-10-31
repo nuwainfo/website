@@ -93,7 +93,7 @@ HTTrack snapshot + licensed TopTen assets (private archives)
 
 ## CSS and JavaScript compatibility
 
-The original Django CMS used `static/js/FixTemplate.js` to fix placeholder markup and to rewrite local CSS/JS paths at runtime. In static hosting, the URL rewrite can remove the working stylesheets **after page load** (the screen briefly looks correct, then turns into unstyled links).
+The preview build also emits a top-level `404.html` so Cloudflare Pages returns a real 404 for missing files instead of SPA HTML fallback.\n\nThe original Django CMS used `static/js/FixTemplate.js` to fix placeholder markup and to rewrite local CSS/JS paths at runtime. In static hosting, the URL rewrite can remove the working stylesheets **after page load** (the screen briefly looks correct, then turns into unstyled links).
 
 `python build.py` automatically disables that obsolete URL-rewrite handler **in the output copy only**, preserving the older placeholder DOM helpers and the private licensed source archive. Tests verify that the generated homepage's CSS links exist and that the unsafe handler is absent. Do not re-enable the `#2982` runtime URL-rewriting block. For further investigation, see [migration notes](docs/migration.md).
 

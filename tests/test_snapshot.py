@@ -38,6 +38,12 @@ class SnapshotTests(unittest.TestCase):
         for tag in css:
             self.assertTrue((OUT/tag['href'].lstrip('/')).is_file(),tag['href'])
 
+    def test_missing_asset_requests_cannot_be_served_as_html_spa_fallback(self):
+        self.assertTrue((OUT/'404.html').is_file())
+        body=(OUT/'404.html').read_text(encoding='utf-8')
+        self.assertIn('404',body)
+        self.assertIn('noindex',body)
+
     def test_no_fake_dynamic_pages(self):
         self.assertFalse((OUT/'shop').exists())
         self.assertFalse((OUT/'captcha').exists())

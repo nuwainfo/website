@@ -110,6 +110,14 @@ def build():
     normalize_static_urls()
     disable_obsolete_cms_asset_rewriter()
     # Keep current production domain intact, and refuse crawlers during review.
+    # Avoid Cloudflare Pages SPA fallback serving HTML (200) for missing CSS/JS.
+    # Unknown paths must return a genuine 404 instead of an index.html document.
+    (OUT / '404.html').write_text(
+        '<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">'
+        '<meta name="robots" content="noindex"><title>404 | Nuwa</title></head>'
+        '<body><h1>404 - Page not found</h1><p><a href="/zh-hant/">Home</a></p></body></html>\n',
+        encoding='utf-8',
+    )
     (OUT / 'robots.txt').write_text('User-agent: *\nDisallow: /\n', encoding='utf8')
     (OUT / '_headers').write_text('/*\n  X-Robots-Tag: noindex, nofollow\n', encoding='utf8')
     # Preview-only: point dynamic shopping links to the still-live Django site.
