@@ -1,44 +1,78 @@
-# Content editing and publishing workflow
+# Editing content and publishing — Nuwa website
 
-## Two distinct modes (do not confuse them)
+This document describes the **working** default build, not the abandoned redesign prototype.
 
-### `snapshot` — current production preview
+## How the site is generated
 
-`python build.py` reproduces captured HTTP HTML **exactly as the old site rendered it at crawl time**. It is meant to establish reliable visual parity. Its page content is in the compressed `.snapshot/` source; `content/**/*.md` does **not** rewrite the snapshot automatically. This is intentional: bulk Markdown re-rendering would change markup, margins, typography and CSS selectors and break the 1:1 requirement.
+The original Django CMS site was captured by HTTrack. Those HTML pages (including purchased TopTen classes, navigation, sliders, header and footer) provide the exact starting structure. The build first reconstructs the capture, normalizes CSS/JS/image URLs to root-absolute `/static/...` and `/media/...`, then overlays **only Markdown files that differ from the original recorded fingerprint**.
 
-To update an original page during parity review: edit the upstream HTML/theme and regenerate the snapshot source, then build and compare. Avoid new service copy until visual parity has been accepted.
+Consequently:
 
-### `editorial` — existing alternative prototype (not for 1:1)
+- An unchanged imported article or corporate page renders as the original captured HTML.
+- An edited Markdown article updates the text/body **inside the original page shell** on rebuild.
+- A new Markdown article generates a detail page from the captured TopTen article layout and a listing card inside the original Blog listing.
+- The commercial shop, login, original search and Django CMS's administrative interface are **not** implemented by this build.
 
-`python build.py --mode editorial` builds the earlier Markdown + Jinja concept. Its content is in `content/{locale}/pages/*.md` and `content/zh-hant/blog/archive/*.md`; `build_editorial.py` handles article processing and templates. This output has *different* structure and text and must not replace the preview unless specifically approved.
+## Change the current About or Services page
 
-## Planned Markdown transition after parity acceptance
+Files:
 
-The intended end state is a version-controlled Markdown CMS with the original TopTen **DOM structure** preserved:
+- `content/zh-hant/pages/about.md` → `/zh-hant/about_us/`
+- `content/zh-hant/pages/services.md` → `/zh-hant/service/`
 
-1. Choose a single page type (e.g. blog detail) and extract its original header, footer, article and sidebar into Jinja template partials without changing their HTML or class names.
-2. Extract captured body text/HTML into Markdown with frontmatter (`title`, `date`, `slug`, `category`, `tags`, `featured_image`, `featured`, `status`). Preserve inline HTML where needed for exact rendering.
-3. Render the new page and compare it against the snapshot at desktop/mobile widths.
-4. After sign-off, enable that page type in the actual build; then repeat for listing and homepage pages.
-5. Create new posts in Markdown, commit/push, let GitHub Actions/Cloudflare Pages rebuild them. No CMS server required.
+These two Markdown files intentionally include the original `<section class="large-padding ...">` markup. The purchased template's nested classes are the layout, not noise. For *copy-only* changes, change text within the existing headings and paragraphs while keeping their HTML scaffolding. The builder reuses the original page's navigation, hero and footer.
 
-Suggested frontmatter for *future* Blog posts:
+For an entirely new layout inside the page, replace the body with normal Markdown. The generator then places it in a TopTen `container > row > col-lg-12` section; **that is an explicit design change**, not 1:1 parity.
+
+## Edit one of the 99 old Blog articles
+
+1. Find the source in `content/zh-hant/blog/archive/`. Filenames are import identifiers; `slug:` in frontmatter determines its original URL.
+2. Update the source Markdown/HTML. Most imported bodies contain HTML from the original CMS export; you can use regular Markdown for new sections and retain inline HTML where styling matters.
+3. Run `python build.py`. Only the edited article is rendered into its captured TopTen `post-details-content` layout. Original bylines, header, sidebar and footer remain unless changed separately.
+4. Check `/zh-hant/blog/<slug>/`, original links, and local images.
+
+Do not rename a legacy `slug` casually: old links and SEO need a redirect plan.
+
+## Publish a new post
+
+For Traditional Chinese create `content/zh-hant/blog/posts/YYYY-MM-DD-your-slug.md` with:
 
 ```yaml
 ---
-title: 實際文章標題
+title: 文章標題
+slug: your-slug
 date: 2026-11-01
-slug: article-slug
-category: Field Notes
-tags: [MCP, Grok Bot]
-featured_image: /static/blog-covers/my-cover.webp
+author: 女媧資訊
+description: 簡短摘要
+categories: [企業 AI]
+tags: [MCP, ERPNext]
+featured_image: /static/blog-covers/your-cover.webp
 featured: false
 status: review
 ---
 ```
 
-Cover files live in the private repository's static media tree. `review` means visible draft only after the reviewer approves that behavior; `draft: true` should be excluded. This metadata-driven workflow requires connecting the original TopTen listing/card templates to the article catalogue; **do not assume it is already active in `snapshot` mode**.
+Use normal Markdown below frontmatter. Supported fields are optional except `title` and `slug`; use a lowercase ASCII slug (`[a-z0-9-]`). An image URL must point to an asset included in the private theme source. `draft: true` prevents publication. Change to `status: published` after actual human verification; there is no automatic fact-checking.
 
-## Publishing standard
+Optional translations: create corresponding files under `content/en/blog/posts/` and `content/zh-hans/blog/posts/` using the same `slug`. No automatic translation is performed. The legacy captured site contains its original zh-Hant pages; an edited Markdown file is not automatically translated.
 
-Before publishing: verify facts, image usage rights, proper links, dates, translations, attribution, and sensitive data. AI assistance for polishing/translation is allowed but should not misrepresent first-hand experience. Blog posts may link to Company Notes, MailTrigger and FFL as relevant.
+The listing keeps existing captured articles in their original order and inserts new articles above them, with `featured: true` taking priority over other new articles. No fabricated views/likes/comments are added. The old homepage and old blog category/tag archives remain captured HTML — fully dynamic categorization of the *legacy* homepage is future work and should be explicitly reviewed before activation.
+
+## Preview and deployment
+
+```bash
+pip install -r requirements.txt
+python build.py
+python -m unittest discover -s tests -v
+python -m http.server 8000 --directory site
+```
+
+Open `/zh-hant/`, `/zh-hant/about_us/`, `/zh-hant/service/`, `/zh-hant/blog/`, and the edited post path. Inspect DevTools → Network for failed CSS, JS or image loads. Cloudflare Pages should run the same build and serve the output directory `site`.
+
+Push reviewed changes to `main` → GitHub Actions verifies the build → Cloudflare Pages updates `*.pages.dev`. Production DNS and Django remain untouched until a separate approved cutover.
+
+## Important details
+
+`data/markdown-baseline.json` records the import's baseline content hashes. It is **not** a cache to regenerate after each edit. If a source file's hash is unchanged, the captured page is retained exactly (except for normalized static-asset URLs); once edited, it becomes the Markdown authority for that page.
+
+Never paste keys, contact submissions, commercial order data, customer attachments, or server configurations into Markdown. Keep the repository private because it includes the purchased TopTen theme.

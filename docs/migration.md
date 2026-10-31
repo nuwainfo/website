@@ -20,3 +20,17 @@ Visual and behavioral comparison must cover the same viewport size, font loading
 ## Prior prototype
 
 `build_editorial.py`, `content/`, `templates/` contain the previous AI-services proposal and Markdown archive. It is NOT the 1:1 baseline. Reuse that code later as a reference only after approving original pages.
+
+## 2026-10-31: Static asset repair and Markdown integration
+
+After the first Cloudflare preview, the captured homepage appeared unstyled (default blue links and visible TopTen logo). The capture used relative `../static/...` resource paths. The default snapshot build now rewrites captured CSS/JS/media references to root-absolute URLs and checks that all five primary TopTen stylesheets exist in the output. This addresses a major class of path-resolution failures; the actual Cloudflare Pages response headers and browser Network tab still need checking on the deployed preview.
+
+The default build also now uses `markdown_overlay.py`:
+
+- Original `about_us` and `service` page sections have been imported to Markdown **with the original HTML section markup intact**.
+- All 99 previously imported archival Markdown posts are wired to their original `/zh-hant/blog/<slug>/` page layouts.
+- Unchanged imported sources retain the exact original HTML content, while edited Markdown content is rendered within the purchased theme shell. Fingerprints are stored in `data/markdown-baseline.json`.
+- New posts in `content/<locale>/blog/posts/*.md` build to new pages and appear in the original Blog listing; additional locales remain optional.
+- The previous AI-services redesign remains separate (`build.py --mode editorial`) and is not the preview default.
+
+No change has been made to the production DNS or original Django CMS. Image, font, and dynamic-function verification remains required before approval.

@@ -1,65 +1,106 @@
-# 女媧資訊官網｜網站原始碼
+# Nuwa Information — corporate website
 
-Nuwa Information corporate website: a **static-site build hosted by Cloudflare Pages**. Repository is private because it includes a licensed TopTen (ThemeForest) design and Nuwa-owned assets.
+Private source for the [Nuwa Information](https://www.nuwainfo.com/) website. This repository generates a **static site** using Python, Markdown and the licensed TopTen HTML/CSS/JS theme. It does **not** require Django CMS or a database to build and publish content.
 
-## Start here
+**Deployment status:** the preview is built at [website-1w3.pages.dev](https://website-1w3.pages.dev/). The production `www.nuwainfo.com` and its Django/shop backends remain unchanged. Preview pages have `noindex` headers and should not be treated as a finished production cutover.
 
-- Current release mode: **`snapshot`**, preserving the original Django CMS website as captured on 2026-10-31 by HTTrack. No copy, imagery, menu or design changes are intentional.
-- Preview: Cloudflare Pages `*.pages.dev`. The production `www.nuwainfo.com` DNS and original Django site are **not modified** by this repository.
-- Online shop, login, checkout, and server forms are **not migrated**. They require a separate backend or reverse proxy when production moves.
-- **`build.py` is the build entry point**. GitHub Actions validates it; Cloudflare Pages runs the same command.
+## First-time setup
 
-## Local development
-
-Python 3.12+ recommended.
+Requires Python 3.12+:
 
 ```bash
 python -m pip install -r requirements.txt
 python build.py
-python -m http.server 8000 --directory site
+python -m unittest discover -s tests -v
+python -m http.server --directory site 8000
 ```
 
-Open `http://localhost:8000/zh-hant/`. The default `/` follows the original site's locale redirect. Preview mode remains `noindex` even on Cloudflare Pages. To compare the former prototype, run `python build.py --mode editorial` (this is **not** the accepted legacy design; do not deploy it by default).
+Open `http://localhost:8000/zh-hant/`. Use a local HTTP server, **not** `file://`: the captured TopTen CSS/JS and assets are served from absolute `/static/...` and `/media/...` URLs.
 
-### Directory map
+For Cloudflare Pages: **Build command** `pip install -r requirements.txt && python build.py`, **output directory** `site`, production branch `main`. GitHub Actions checks the same build and source files on push. The Cloudflare preview remains isolated from the old live domain.
 
-| Path | Responsibility |
-| --- | --- |
-| `build.py` | Stable build command / mode selector |
-| `build_snapshot.py` | **Current** build: reconstructs the mirrored HTML and static assets |
-| `.snapshot/*.part` | Private, compressed original HTTrack HTML/assets, split for Git storage |
-| `.assets/*.part` | Licensed TopTen/Nuwa shared asset package from prior import |
-| `static/` | Decompressed local assets (generated; not committed) |
-| `site/` | Output directory deployed by Cloudflare Pages (generated) |
-| `build_editorial.py`, `templates/`, `content/` | Alternate Markdown/Jinja prototype **not used in snapshot builds** |
-| `.github/workflows/build.yml` | Repository checks and downloadable build artifact |
-| `docs/` | Editorial workflow, snapshot provenance, migration decisions, launch checklist |
+## Where content lives
 
-## Editing guide
+| Source | Published route | How it works |
+| --- | --- | --- |
+| `content/zh-hant/pages/about.md` | `/zh-hant/about_us/` | Editable original About sections; TopTen header/footer untouched |
+| `content/zh-hant/pages/services.md` | `/zh-hant/service/` | Editable original Services sections; TopTen layout preserved |
+| `content/zh-hant/blog/archive/*.md` | `/zh-hant/blog/<original-slug>/` | 99 imported legacy posts, with original URL, author, date and content |
+| `content/zh-hant/blog/posts/*.md` | `/zh-hant/blog/<slug>/` | New Markdown posts published and added to the captured Blog listing |
+| `content/en/blog/posts/*.md` | `/en/blog/<slug>/` | Optional new English-language posts |
+| `content/zh-hans/blog/posts/*.md` | `/zh-hans/blog/<slug>/` | Optional new Simplified Chinese posts |
+| `site/` | Build output | Generated, never edited or committed |
 
-**While visual 1:1 acceptance is underway, do not edit the captured HTML just to change copy.** The current site is the baseline. Once the current version is approved, introduce explicit content overrides or promote selected routes to Markdown/Jinja templates. See [Content authoring and staged conversion](docs/content-authoring.md).
+### Editing existing pages
 
-For changes to a front-end asset or snapshot, update the licensed source and re-import the original snapshot with `python tools/import_httrack.py /path/to/HTTrack.zip` (see [Source import](docs/source-import.md)). Review the resulting diff. Do not manually edit compressed `.part` files.
+1. Edit the relevant `.md` in `content/zh-hant/pages/` or `content/zh-hant/blog/archive/`.
+2. Run `python build.py`. The generator updates the content area **inside the existing captured TopTen page shell**; site-wide navigation, CSS and footer are left alone.
+3. Preview the exact page, commit, and push to `main`. GitHub Actions validates and Cloudflare Pages rebuilds the preview.
 
-The former Markdown/Jinja prototype may be worked on separately using `python build.py --mode editorial`; the default build must remain `snapshot` until the migration plan is explicitly approved.
+For **1:1 migration parity**, existing content files are fingerprinted in `data/markdown-baseline.json`. As long as a file is unchanged, the original captured HTML is left intact. The first time it is edited, its Markdown content is rendered into the preserved page structure. This prevents inadvertent changes to old marketing text during migration. Do **not** update the baseline merely to hide changes.
 
-## Continuous deployment
+The imported About/Services `.md` files intentionally contain **raw HTML sections inside Markdown**: this preserves the original purchased theme's precise Bootstrap/TopTen layout. Edit text within the tags to retain the layout. Alternatively, replace the body with ordinary Markdown (`#`, `##`, paragraphs, links); this uses a single standard TopTen content section and naturally changes the *inside-page* layout. The header/footer remain the same.
 
-1. Commit to the private GitHub repository `nuwainfo/website` on a feature branch.
-2. GitHub Actions runs `pip install -r requirements.txt && python build.py` and validates critical URLs and the preview noindex policy.
-3. Open a PR and review visual differences. Merge to `main` only after validation.
-4. Cloudflare Pages builds `main` with `pip install -r requirements.txt && python build.py`, output directory `site`.
-5. View the independent `*.pages.dev` URL. **Do not bind the production domain before sign-off**.
+### Publishing a new Blog post
 
-## Next engineering work
+Create `content/zh-hant/blog/posts/2026-11-01-my-article.md`:
 
-- Compare desktop/mobile homepage, service pages, blog listings and long-form article pages to the original site.
-- Validate missing/third-party image assets, font licensing and dynamic form behavior.
-- Map historical URLs and plan old `/shop` routing before DNS cutover.
-- Choose page types and the markdown-to-original-layout renderer incrementally (no bulk visual rewrite).
+```markdown
+---
+title: 新文章標題
+slug: my-article
+date: 2026-11-01
+author: 女媧資訊
+description: 文章摘要
+categories: [技術實作]
+tags: [MCP, AI]
+featured_image: /static/blog-covers/your-cover.webp
+featured: false
+status: review
+---
 
-See [Migration log](docs/migration.md) and [Cutover checklist](docs/cutover-checklist.md).
+## 文章內文
 
-## Security and licensing
+這裡使用一般 Markdown。可用 **粗體**、連結和表格。
+```
 
-Never commit database dumps with personal data, `.env`, credentials, billing records, contact submissions, or CAPTCHA tokens. The ZIP was treated as untrusted input and dynamic user/shop routes are excluded from the snapshot. This is a private repository and licensed assets may not be redistributed as an open-source template. Keep a safe backup of Django CMS before removal.
+Place the image in the `static/` source asset pack / import procedure, and confirm it exists in the generated `site/static/`. Posts with `draft: true` are not included. New articles use the original Blog article/card CSS classes; they do **not** inherit fabricated old view counts, author details or likes. `featured: true` places a new post ahead of ordinary new articles in the Blog listing; the historical homepage remains unchanged until a separate, reviewed homepage editorial conversion.
+
+See [Content authoring](docs/content-authoring.md) for review steps and limitations.
+
+## Architecture
+
+```text
+HTTrack snapshot + licensed TopTen assets (private archives)
+      |                         Markdown sources
+      |                               |
+      +------ build.py -> build_snapshot.py -> markdown_overlay.py
+                                      |
+                                     site/
+                                      |
+                           Cloudflare Pages preview
+```
+
+- `build.py`: standard build entry point (`snapshot` is the default).
+- `build_snapshot.py`: decompresses the legacy HTML/assets; fixes asset URLs to absolute local paths; asserts required stylesheets exist.
+- `markdown_overlay.py`: replaces edited Markdown content *inside* captured page shells; creates new Blog post pages and listing cards.
+- `data/markdown-baseline.json`: original editor-source fingerprints for snapshot parity.
+- `.snapshot/*.part`: private compressed HTTrack HTML/assets; do not hand-edit.
+- `.assets/*.part`: private licensed TopTen/Nuwa source assets; fonts may be excluded because of license restrictions.
+- `tools/seed_markdown.py`: one-time/re-import helper for captured About/Services sections; **do not run casually** because it resets the baseline.
+- `build_editorial.py`/`templates/`: an earlier **unapproved alternative** prototype, not the deployment build.
+- `.github/workflows/build.yml`: automated verification.
+
+## Operational limits
+
+- The `snapshot` is a **captured HTML website**, not an interactive CMS. Login, shopping cart, checkout, forms, CAPTCHA and backend search still need a server or explicit separate service. They are **not** migrated by static hosting.
+- Historical HTML routes and old images are preserved where captured; the original Django database and commerce backend are not migrated.
+- Preview is `noindex`; **do not switch DNS** before validating mobile/desktop visual parity, legacy URLs, assets, external links, HTTPS and shopping routing.
+- Preserve the license: this repository must remain **private**. Do not publish the purchased theme's source as an open-source project.
+
+## Documentation
+
+- [Content editing workflow](docs/content-authoring.md)
+- [Migration history and current limitations](docs/migration.md)
+- [HTTrack source import](docs/source-import.md)
+- [Production cutover checklist](docs/cutover-checklist.md)

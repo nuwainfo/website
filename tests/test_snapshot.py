@@ -1,18 +1,29 @@
-"""Snapshot parity and output-safety tests (run after python build.py)."""
+"""Verify the legacy shell and local assets; tests run after python build.py."""
 from __future__ import annotations
 from pathlib import Path
-import unittest,zipfile,io
+import unittest,zipfile,io,re
 ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'site'
 
 class SnapshotTests(unittest.TestCase):
     def test_critical_routes_exist(self):
-        for rel in ['index.html','zh-hant/index.html','zh-hant/blog/index.html','static/css/main.css','static/css/MyStyle.css','_headers','robots.txt','_redirects']:
+        for rel in ['index.html','zh-hant/index.html','zh-hant/about_us/index.html','zh-hant/service/index.html','zh-hant/blog/index.html','static/css/main.css','static/css/MyStyle.css','_headers','robots.txt','_redirects']:
             self.assertTrue((OUT/rel).is_file(),rel)
-    def test_original_homepage_html_unchanged(self):
+    def test_original_homepage_copy_and_dom(self):
         payload=b''.join(p.read_bytes() for p in sorted((ROOT/'.snapshot').glob('html-*.part')))
-        with zipfile.ZipFile(io.BytesIO(payload)) as z: original=z.read('zh-hant/index.html')
-        self.assertEqual(original,(OUT/'zh-hant/index.html').read_bytes())
-        self.assertIn(b'Search Engine Optimization!',original)
+        with zipfile.ZipFile(io.BytesIO(payload)) as z:original=z.read('zh-hant/index.html').decode('utf-8')
+        built=(OUT/'zh-hant/index.html').read_text()
+        # Only the root-relative asset URL repair is allowed in the baseline.
+        norm=original
+        for base in ('static','media'):
+            norm=re.sub(r'(["\'])(?:\.\./)+'+base+r'/',r'\1/'+base+'/',norm)
+        norm=re.sub(r'(["\'])(?:\.\./)+(ajax\.googleapis\.com|www\.prismglobalmarketing\.com)/',r'\1/\2/',norm)
+        self.assertEqual(norm,built)
+        self.assertIn('Search Engine Optimization!',built)
+    def test_assets_have_absolute_urls(self):
+        html=(OUT/'zh-hant/index.html').read_text()
+        for asset in ['css/vendors/Bootstrap/bootstrap.min.css','css/plugins/navigation.min.css','css/main.css','css/theme-font.min.css','css/MyStyle.css']:
+            self.assertIn('href="/static/'+asset+'"',html)
+            self.assertGreater((OUT/'static'/asset).stat().st_size,100)
     def test_no_fake_dynamic_pages(self):
         self.assertFalse((OUT/'shop').exists())
         self.assertFalse((OUT/'captcha').exists())
@@ -20,5 +31,11 @@ class SnapshotTests(unittest.TestCase):
     def test_archive_has_detail_pages(self):
         pages=list((OUT/'zh-hant/blog').rglob('index.html'))
         self.assertGreater(len(pages),70)
+    def test_editorial_baseline_and_sources(self):
+        import json
+        hashes=json.loads((ROOT/'data/markdown-baseline.json').read_text())
+        self.assertEqual(len(hashes),101)
+        self.assertTrue((ROOT/'content/zh-hant/pages/about.md').is_file())
+        self.assertTrue((ROOT/'content/zh-hant/pages/services.md').is_file())
 
 if __name__=='__main__':unittest.main()

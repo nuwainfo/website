@@ -6,6 +6,7 @@ introduced one page at a time *after* the baseline is approved.
 """
 from __future__ import annotations
 from pathlib import Path
+import re
 import io, zipfile, shutil, hashlib, json
 
 ROOT = Path(__file__).resolve().parent
@@ -37,6 +38,33 @@ def extract_archive(category: str) -> int:
     return count
 
 
+def normalize_static_urls():
+    """Use absolute local asset URLs across all snapshot path depths.
+
+    HTTrack generated ../static and ../../static links relative to each crawled
+    URL. A CDN's slash-canonicalization can otherwise break every stylesheet.
+    """
+    expressions=[
+        (re.compile(r'(?P<q>["\'])(?:\.\./)+static/'),r'\g<q>/static/'),
+        (re.compile(r'(?P<q>["\'])(?:\.\./)+media/'),r'\g<q>/media/'),
+        (re.compile(r'(?P<q>["\'])(?:\.\./)+(ajax\.googleapis\.com|www\.prismglobalmarketing\.com)/'),r'\g<q>/\2/'),
+    ]
+    checked=0
+    for page in OUT.rglob('*.html'):
+        if not page.is_file():continue
+        body=page.read_text(encoding='utf-8',errors='replace')
+        new=body
+        for pat,repl in expressions:new=pat.sub(repl,new)
+        if new!=body:page.write_text(new,encoding='utf-8')
+        checked+=1
+    required=('css/vendors/Bootstrap/bootstrap.min.css','css/plugins/navigation.min.css','css/main.css','css/theme-font.min.css','css/MyStyle.css')
+    missing=[p for p in required if not (OUT/'static'/p).is_file()]
+    if missing:raise AssertionError('Required licensed stylesheets missing: '+', '.join(missing))
+    home=(OUT/'zh-hant'/'index.html').read_text(encoding='utf8')
+    for p in required:
+        if '/static/'+p not in home:raise AssertionError('Wrong stylesheet URL /static/'+p)
+    print(f'Normalized asset URLs on {checked} HTML documents; required stylesheets verified')
+
 def build():
     if OUT.exists(): shutil.rmtree(OUT)
     OUT.mkdir()
@@ -48,6 +76,9 @@ def build():
         shutil.copytree(static, OUT / 'static', dirs_exist_ok=True)
     pages = extract_archive('html')
     assets = extract_archive('assets')
+    from markdown_overlay import apply
+    apply()
+    normalize_static_urls()
     # Keep current production domain intact, and refuse crawlers during review.
     (OUT / 'robots.txt').write_text('User-agent: *\nDisallow: /\n', encoding='utf8')
     (OUT / '_headers').write_text('/*\n  X-Robots-Tag: noindex, nofollow\n', encoding='utf8')
