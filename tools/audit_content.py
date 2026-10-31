@@ -52,6 +52,8 @@ def scan(site=SITE):
     counts = Counter()
     samples = {}
     for page in site.rglob('*.html'):
+        if not page.is_file():
+            continue  # HTTrack may create directories literally named index.html
         rel = page.relative_to(site).as_posix()
         raw = page.read_text(encoding='utf8', errors='replace')
         counts['all_html'] += 1
