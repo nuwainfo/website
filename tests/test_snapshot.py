@@ -82,6 +82,22 @@ class SnapshotTests(unittest.TestCase):
         self.assertIn('日期',info.get_text(' ',strip=True))
 
 
+    def test_reconstructed_about_and_services_have_provenance(self):
+        from bs4 import BeautifulSoup
+        cases = [
+            ('about_us', '關於女媧資訊', ['To be continue', 'We Work for Your Profit']),
+            ('service', '女媧資訊｜服務介紹（歷史資料）', ['FULL SERVICES OF OUR DIGITAL AGENCY', 'Our Product Based Services']),
+        ]
+        for route, title, forbidden in cases:
+            doc = BeautifulSoup((OUT/'zh-hant'/route/'index.html').read_text(encoding='utf-8'), 'html.parser')
+            self.assertEqual(doc.select_one('.crumina-stunning-header h1').get_text(' ',strip=True), title)
+            self.assertIn(title, doc.title.get_text(' ',strip=True))
+            self.assertIn(title, doc.select_one('.breadcrumbs-item.trail-end').get_text(' ',strip=True))
+            body = ' '.join(x.get_text(' ',strip=True) for x in doc.select('section.large-padding'))
+            self.assertIn('2018', body)
+            for phrase in forbidden:
+                self.assertNotIn(phrase, body)
+
     def test_archive_has_detail_pages(self):
         pages=list((OUT/'zh-hant/blog').rglob('index.html'))
         self.assertGreater(len(pages),70)

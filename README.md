@@ -110,6 +110,14 @@ Do not add Blog engagement UI back without an explicit product requirement. Exis
 - Preview is `noindex`; **do not switch DNS** before validating mobile/desktop visual parity, legacy URLs, assets, external links, HTTPS and shopping routing.
 - Preserve the license: this repository must remain **private**. Do not publish the purchased theme's source as an open-source project.
 
+## Editorial provenance and content verification
+
+The first source import intentionally captured the old Django/TopTen DOM. **That does not mean the captured text is company-authored content.** In particular, the original CMS published About Us and Services pages include paid-template demonstration prose. The generated `about.md` and `services.md` now use company-authored 2018 historical material, explicitly marked `status: historical-review`. They are **not** a statement of current services.
+
+Run `python tools/audit_content.py` after `python build.py` to review remaining non-migrated pages. The audit fails for regressions to the repaired About and Services pages, and warns for the homepage and five legacy service detail pages. The preview is not approved for production domain cutover until those warnings have received editorial decisions.
+
+See [Content source audit](docs/content-audit.md) for evidence, route-by-route status, and outstanding review.
+
 ## Documentation
 
 - [Content editing workflow](docs/content-authoring.md)

@@ -29,6 +29,8 @@ jobs:
           python -c "from pathlib import Path; p=list(Path('site/zh-hant/blog').rglob('index.html')); assert len(p)>70, len(p)"
       - name: Snapshot regression tests
         run: python -m unittest discover -s tests -v
+      - name: Audit captured company content and provenance
+        run: python tools/audit_content.py
       - uses: actions/upload-artifact@v4
         with:
           name: nuwainfo-1to1-preview

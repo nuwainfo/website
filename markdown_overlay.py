@@ -60,7 +60,15 @@ def overlay_pages(hashes):
         dest=OUT/'zh-hant'/route/'index.html'
         if not dest.is_file():raise ValueError(f'Original page missing: {dest}')
         doc=soup_doc(dest);replace_sections(doc,body)
-        # Page banner and original global frame are deliberately untouched.
+        # The original TopTen page chrome remains, but the Markdown title
+        # must replace demo headings in the page banner and breadcrumb.
+        title=str(meta.get('title') or '').strip()
+        if title:
+            if doc.title: doc.title.string=f'{title} | Nuwa Information'
+            heading=doc.select_one('.crumina-stunning-header h1.page-title')
+            if heading: heading.string=title
+            crumb=doc.select_one('.crumina-stunning-header .breadcrumbs-item.trail-end > span:last-child')
+            if crumb: crumb.string=title
         write_doc(dest,doc);touched.append(str(dest.relative_to(OUT)))
     return touched
 

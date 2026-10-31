@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Audit static Nuwa public-facing content for unreplaced TopTen demo copy.
+
+Run after python build.py. This audit is intentionally conservative: known
+unmigrated pages are WARNs, while regressions on migrated pages are errors.
+No Django database dump is required or copied into this repository.
+"""
+from pathlib import Path
+import argparse
+import sys
+from bs4 import BeautifulSoup
+
+SITE = Path(__file__).resolve().parents[1] / 'site'
+ROUTES = {
+    '/zh-hant/': ('homepage', ['Search Engine Optimization!', 'Our Pricing Packages']),
+    '/zh-hant/about_us/': ('historical-source', ['Short Story About Our Company', 'To be continue', 'We Work for Your Profit', 'PPC Marketing']),
+    '/zh-hant/service/': ('historical-source', ['FULL SERVICES OF OUR DIGITAL AGENCY', 'Our Product Based Services', 'FREE SEO ANALYSIS']),
+    '/zh-hant/service/seo/': ('legacy-demo', ['Search Engine Optimization']),
+    '/zh-hant/service/local-seo/': ('legacy-demo', ['Quality Skills']),
+    '/zh-hant/service/email-marketing/': ('legacy-demo', ['The Best Email Marketing Strategy']),
+    '/zh-hant/service/social-media-marketing/': ('legacy-demo', ['Social Media Marketing']),
+    '/zh-hant/service/ppc-management/': ('legacy-demo', ['Pay Per Click']),
+}
+
+def scan(site=SITE):
+    errors = []
+    for route,(label,phrases) in ROUTES.items():
+        page=site / route.lstrip('/') / 'index.html'
+        if not page.exists():
+            errors.append(f'MISSING {route}')
+            print(f'[ERROR] {route}: missing HTML')
+            continue
+        doc=BeautifulSoup(page.read_text(encoding='utf8'),'html.parser')
+        # Inspect the page content rather than the global nav, which may
+        # legitimately link to old service names during this preview phase.
+        body=' '.join(s.get_text(' ',strip=True) for s in doc.select('section.large-padding, section.large-padding-top, .crumina-stunning-header'))
+        matches=[word for word in phrases if word.casefold() in body.casefold()]
+        if label=='historical-source':
+            if matches:
+                errors.append(f'UNMIGRATED {route}: {", ".join(matches)}')
+                print(f'[ERROR] {route}: TopTen demo copy remains ({", ".join(matches)})')
+            elif '2018' not in body:
+                errors.append(f'MISSING PROVENANCE {route}')
+                print(f'[ERROR] {route}: missing historical content provenance')
+            else:
+                print(f'[OK]    {route}: company history sourced to 2018 article; requires editorial review')
+        else:
+            print(f'[WARN]  {route}: {label}; detected legacy template material: {", ".join(matches) if matches else "requires manual review"}')
+    return errors
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--site',type=Path,default=SITE)
+    args=parser.parse_args()
+    failures=scan(args.site)
+    if failures:
+        for issue in failures:print('  '+issue,file=sys.stderr)
+        sys.exit(1)
+    print('Content audit passed for reconstructed pages. Warnings remain until editorial migration is complete.')
