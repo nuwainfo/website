@@ -144,7 +144,7 @@ def new_article_card(template_doc,post,uri):
     else:
         title=card.find(['h2','h3'])
         if title:
-            title.clear();a=card.new_tag('a',href=uri);a.string=str(post['title']);title.append(a)
+            title.clear();a=BeautifulSoup('<a></a>','html.parser').a;a['href']=uri;a.string=str(post['title']);title.append(a)
     for a in card.select('a[href]'):
         if a.get_text(' ',strip=True)==str(post['title']):a['href']=uri
     # Discard the *old* article's metrics, author, category and sidebar widgets.
@@ -154,7 +154,7 @@ def new_article_card(template_doc,post,uri):
     if data:
         data.clear()
         for text in text_list(post):
-            li=card.new_tag('li');li.string=text;data.append(li)
+            li=BeautifulSoup('<li></li>','html.parser').li;li.string=text;data.append(li)
     thumb=card.select_one('.post-thumb')
     if thumb and thumb.select_one('a'):
         thumb.a['href']=uri

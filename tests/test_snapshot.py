@@ -31,6 +31,21 @@ class SnapshotTests(unittest.TestCase):
     def test_archive_has_detail_pages(self):
         pages=list((OUT/'zh-hant/blog').rglob('index.html'))
         self.assertGreater(len(pages),70)
+    def test_new_blog_card_never_inherits_old_article_metrics(self):
+        from bs4 import BeautifulSoup
+        from markdown_overlay import new_article_card
+        template=BeautifulSoup((OUT/'zh-hant/blog/index.html').read_text(),'html.parser')
+        data={'title':'測試新文章','slug':'a-new-post','date':'2026-10-31','author':'作者甲',
+              'categories':['AI'],'tags':['MCP'],
+              'featured_image':'/static/blog-covers/3247535d449f53ad.webp'}
+        card=new_article_card(template,data,'/zh-hant/blog/a-new-post/')
+        content=card.get_text(' ',strip=True)
+        for fragment in ('測試新文章','作者甲','2026-10-31','AI','MCP'):
+            self.assertIn(fragment,content)
+        self.assertNotIn('瀏覽：',content)
+        self.assertNotIn('按讚：',content)
+        self.assertNotIn('How',content)
+        self.assertEqual(card.select_one('h2.post-title a')['href'],'/zh-hant/blog/a-new-post/')
     def test_editorial_baseline_and_sources(self):
         import json
         hashes=json.loads((ROOT/'data/markdown-baseline.json').read_text())
