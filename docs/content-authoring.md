@@ -24,7 +24,7 @@ These two Markdown files intentionally include the original `<section class="lar
 
 For an entirely new layout inside the page, replace the body with normal Markdown. The generator then places it in a TopTen `container > row > col-lg-12` section; **that is an explicit design change**, not 1:1 parity.
 
-## Edit one of the 99 old Blog articles
+## Edit one of the 101 old Blog articles
 
 1. Find the source in `content/zh-hant/blog/archive/`. Filenames are import identifiers; `slug:` in frontmatter determines its original URL.
 2. Update the source Markdown/HTML. Most imported bodies contain HTML from the original CMS export; you can use regular Markdown for new sections and retain inline HTML where styling matters.

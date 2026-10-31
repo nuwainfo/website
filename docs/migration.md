@@ -28,7 +28,7 @@ After the first Cloudflare preview, the captured homepage appeared unstyled (def
 The default build also now uses `markdown_overlay.py`:
 
 - Original `about_us` and `service` page sections have been imported to Markdown **with the original HTML section markup intact**.
-- All 99 previously imported archival Markdown posts are wired to their original `/zh-hant/blog/<slug>/` page layouts.
+- All 99 previously imported archival Markdown posts plus 2 separately captured internship articles are wired to their original `/zh-hant/blog/<slug>/` page layouts.
 - Unchanged imported sources retain the exact original HTML content, while edited Markdown content is rendered within the purchased theme shell. Fingerprints are stored in `data/markdown-baseline.json`.
 - New posts in `content/<locale>/blog/posts/*.md` build to new pages and appear in the original Blog listing; additional locales remain optional.
 - The previous AI-services redesign remains separate (`build.py --mode editorial`) and is not the preview default.

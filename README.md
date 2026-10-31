@@ -25,7 +25,7 @@ For Cloudflare Pages: **Build command** `pip install -r requirements.txt && pyth
 | --- | --- | --- |
 | `content/zh-hant/pages/about.md` | `/zh-hant/about_us/` | Editable original About sections; TopTen header/footer untouched |
 | `content/zh-hant/pages/services.md` | `/zh-hant/service/` | Editable original Services sections; TopTen layout preserved |
-| `content/zh-hant/blog/archive/*.md` | `/zh-hant/blog/<original-slug>/` | 99 imported legacy posts, with original URL, author, date and content |
+| `content/zh-hant/blog/archive/*.md` | `/zh-hant/blog/<original-slug>/` | 101 imported legacy posts, with original URL, author, date and content |
 | `content/zh-hant/blog/posts/*.md` | `/zh-hant/blog/<slug>/` | New Markdown posts published and added to the captured Blog listing |
 | `content/en/blog/posts/*.md` | `/en/blog/<slug>/` | Optional new English-language posts |
 | `content/zh-hans/blog/posts/*.md` | `/zh-hans/blog/<slug>/` | Optional new Simplified Chinese posts |

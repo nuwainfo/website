@@ -34,7 +34,7 @@ class SnapshotTests(unittest.TestCase):
     def test_editorial_baseline_and_sources(self):
         import json
         hashes=json.loads((ROOT/'data/markdown-baseline.json').read_text())
-        self.assertEqual(len(hashes),101)
+        self.assertEqual(len(hashes),103)
         self.assertTrue((ROOT/'content/zh-hant/pages/about.md').is_file())
         self.assertTrue((ROOT/'content/zh-hant/pages/services.md').is_file())
 
