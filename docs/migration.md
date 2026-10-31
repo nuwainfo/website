@@ -34,3 +34,9 @@ The default build also now uses `markdown_overlay.py`:
 - The previous AI-services redesign remains separate (`build.py --mode editorial`) and is not the preview default.
 
 No change has been made to the production DNS or original Django CMS. Image, font, and dynamic-function verification remains required before approval.
+
+## 2026-10-31: Fix CSS disappearing after page load
+
+The original Django-CMS `static/js/FixTemplate.js` contains a `#2982` workaround that scans every `<link>` and `<script>` on DOM-ready and rewrites local URLs by prefixing `CMS_STATIC`. In the HTTrack snapshot, `CMS_STATIC` points to a pseudo-file like `/static/index.html`; this produces invalid stylesheet paths. Cloudflare Pages may serve an HTML fallback for these requests, triggering the workaround's success callback and replacing **valid** stylesheet URLs after they were already loaded. This explains the observed flash of correct styling followed by completely unstyled markup.
+
+The build now modifies **only the output copy** of `FixTemplate.js`: it retains its legacy CMS placeholder markup fixes, while removing the unsafe `#2982` CSS/JS URL rewriting handler. The licensed source archive remains unchanged. A regression test verifies that the resulting script cannot mutate stylesheet URLs after load and that the homepage references real local CSS files. The production Django site and DNS are not touched.

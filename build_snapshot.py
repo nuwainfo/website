@@ -65,6 +65,35 @@ def normalize_static_urls():
         if '/static/'+p not in home:raise AssertionError('Wrong stylesheet URL /static/'+p)
     print(f'Normalized asset URLs on {checked} HTML documents; required stylesheets verified')
 
+def disable_obsolete_cms_asset_rewriter():
+    """Disable the old Django-CMS workaround that dynamically changes CSS/JS URLs.
+
+    The static snapshot has already normalized all CSS/JS links to /static/.
+    FixTemplate.js still tries to prefix them with CMS_STATIC (an HTTrack
+    /static/index.html placeholder). On Cloudflare Pages, missing paths can
+    resolve to the HTML fallback with HTTP 200, which makes the legacy jQuery
+    success callback replace valid CSS hrefs *after* first paint. The page
+    then flashes from correctly styled to completely unstyled.
+
+    Keep the earlier CMS placeholder DOM fixes; remove ONLY the last handler
+    which rewrites <link> and <script> URLs.
+    """
+    script = OUT / 'static/js/FixTemplate.js'
+    if not script.is_file():
+        raise FileNotFoundError(f'Expected legacy workaround script: {script}')
+    source = script.read_text(encoding='utf-8')
+    marker = '// Fix template use js to render link #2982.'
+    unsafe = "var allLink = $j('link, script').each"
+    if source.count(marker) != 1 or source.count(unsafe) != 1:
+        raise ValueError('Legacy FixTemplate.js has changed; inspect it before publishing')
+    safe = source[:source.index(marker)].rstrip()
+    safe += '\n\n// Static-site migration: removed CMS-only asset-link rewriting (#2982).\n'
+    script.write_text(safe, encoding='utf-8')
+    if unsafe in script.read_text(encoding='utf-8'):
+        raise AssertionError('CMS asset URL mutation is still present')
+    print('Disabled obsolete Django-CMS CSS/JS URL mutation (FixTemplate.js)')
+
+
 def build():
     if OUT.exists(): shutil.rmtree(OUT)
     OUT.mkdir()
@@ -79,6 +108,7 @@ def build():
     from markdown_overlay import apply
     apply()
     normalize_static_urls()
+    disable_obsolete_cms_asset_rewriter()
     # Keep current production domain intact, and refuse crawlers during review.
     (OUT / 'robots.txt').write_text('User-agent: *\nDisallow: /\n', encoding='utf8')
     (OUT / '_headers').write_text('/*\n  X-Robots-Tag: noindex, nofollow\n', encoding='utf8')

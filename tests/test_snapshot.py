@@ -24,6 +24,20 @@ class SnapshotTests(unittest.TestCase):
         for asset in ['css/vendors/Bootstrap/bootstrap.min.css','css/plugins/navigation.min.css','css/main.css','css/theme-font.min.css','css/MyStyle.css']:
             self.assertIn('href="/static/'+asset+'"',html)
             self.assertGreater((OUT/'static'/asset).stat().st_size,100)
+    def test_cms_shim_does_not_rewrite_working_css_after_load(self):
+        """CSS must not flash away when the legacy CMS DOM-ready code executes."""
+        script=(OUT/'static/js/FixTemplate.js').read_text(encoding='utf-8')
+        self.assertIn('FixCMS:cmsboilerplatetagstart=',script)
+        self.assertNotIn("var allLink = $j('link, script').each",script)
+        self.assertNotIn("tag.attr('href', newHref)",script)
+        self.assertNotIn("CMS_STATIC + href",script)
+        from bs4 import BeautifulSoup
+        soup=BeautifulSoup((OUT/'zh-hant/index.html').read_text(encoding='utf-8'),'html.parser')
+        css=soup.select('link[rel="stylesheet"][href^="/static/"]')
+        self.assertGreaterEqual(len(css),5)
+        for tag in css:
+            self.assertTrue((OUT/tag['href'].lstrip('/')).is_file(),tag['href'])
+
     def test_no_fake_dynamic_pages(self):
         self.assertFalse((OUT/'shop').exists())
         self.assertFalse((OUT/'captcha').exists())
