@@ -1,4 +1,4 @@
-name: Validate static preview
+name: Validate Nuwa preview
 on:
   push:
     branches: [main]
@@ -17,18 +17,21 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: python build.py
-      - name: Validate generated routes and legacy archive
+      - name: Verify faithful site and preview safety
         run: |
           test -f site/index.html
-          test -f site/en/index.html
-          test -f site/zh-hans/index.html
-          test -f site/blog/index.html
+          test -f site/zh-hant/index.html
+          test -f site/zh-hant/blog/index.html
           test -f site/static/css/main.css
-          test -f site/static/css/MyStyle.css
-          python -c "from pathlib import Path; p=list(Path('site/zh/blog').glob('*/index.html')); assert len(p)>=90, len(p); print('legacy articles:',len(p))"
+          test -f site/_headers
+          grep -q 'Search Engine Optimization!' site/zh-hant/index.html
+          grep -q 'noindex' site/_headers
+          python -c "from pathlib import Path; p=list(Path('site/zh-hant/blog').rglob('index.html')); assert len(p)>70, len(p)"
+      - name: Snapshot regression tests
+        run: python -m unittest discover -s tests -v
       - uses: actions/upload-artifact@v4
         with:
-          name: nuwainfo-preview-site
+          name: nuwainfo-1to1-preview
           path: site/
-# Cloudflare Pages: build command "pip install -r requirements.txt && python build.py"; output "site".
-# No deployment secrets in git, and NEVER auto-point the live domain during preview.
+# Cloudflare Pages: pip install -r requirements.txt && python build.py -> site
+# No custom domain during review. DNS, existing Django CMS and shop are untouched.

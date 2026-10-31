@@ -1,0 +1,71 @@
+"""Faithfully publish the HTTrack rendering, preserving its DOM, CSS, artwork and copy.
+
+This baseline deliberately does NOT transform the old website into Markdown.
+The HTML snapshots are the visual acceptance baseline. Markdown overlays can be
+introduced one page at a time *after* the baseline is approved.
+"""
+from __future__ import annotations
+from pathlib import Path
+import io, zipfile, shutil, hashlib, json
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / 'site'
+
+
+def extract_archive(category: str) -> int:
+    base = ROOT / '.snapshot'
+    pieces = sorted(base.glob(f'{category}-[0-9][0-9][0-9].part'))
+    if not pieces:
+        raise FileNotFoundError(f'Missing .snapshot/{category}-NNN.part; see docs/source-import.md')
+    packed = b''.join(p.read_bytes() for p in pieces)
+    manifest_path = base / 'manifest.json'
+    if manifest_path.is_file():
+        details = json.loads(manifest_path.read_text(encoding='utf8')).get(category,{})
+        if details.get('sha256') != hashlib.sha256(packed).hexdigest():
+            raise ValueError(f'Corrupted {category} snapshot source parts')
+    count = 0
+    with zipfile.ZipFile(io.BytesIO(packed)) as z:
+        for member in z.infolist():
+            if member.is_dir(): continue
+            name = member.filename.replace('\\', '/')
+            dest = (OUT / name).resolve()
+            if not dest.is_relative_to(OUT.resolve()) or name.startswith('/'):
+                raise ValueError(f'Invalid snapshot path {name}')
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(z.read(member))
+            count += 1
+    return count
+
+
+def build():
+    if OUT.exists(): shutil.rmtree(OUT)
+    OUT.mkdir()
+    # Base licensed TopTen assets are also used by the optional editorial mode.
+    from build_editorial import ensure_assets
+    ensure_assets()
+    static = ROOT / 'static'
+    if static.exists():
+        shutil.copytree(static, OUT / 'static', dirs_exist_ok=True)
+    pages = extract_archive('html')
+    assets = extract_archive('assets')
+    # Keep current production domain intact, and refuse crawlers during review.
+    (OUT / 'robots.txt').write_text('User-agent: *\nDisallow: /\n', encoding='utf8')
+    (OUT / '_headers').write_text('/*\n  X-Robots-Tag: noindex, nofollow\n', encoding='utf8')
+    # Preview-only: point dynamic shopping links to the still-live Django site.
+    # REMOVE/REPLACE before production DNS cutover to avoid a redirect loop.
+    (OUT / '_redirects').write_text('/shop/* https://www.nuwainfo.com/shop/:splat 302\n', encoding='utf8')
+    # Shop is a separate dynamic service, not a usable part of a static snapshot.
+    # An HTML link in the snapshot may still point to /shop; do not generate a fake checkout.
+    for banned in ('shop', 'captcha', 'cdn-cgi'):
+        target = OUT / banned
+        if target.exists():shutil.rmtree(target)
+    # This is an offline snapshot, not an HTTP reverse proxy for /shop.
+    home = OUT / 'zh-hant' / 'index.html'
+    if not home.is_file():raise AssertionError('Missing original Traditional Chinese homepage')
+    if 'Search Engine Optimization!' not in home.read_text(encoding='utf8'):
+        raise AssertionError('HTTrack original homepage changed: 1:1 baseline invalid')
+    article_count = len(list((OUT / 'zh-hant' / 'blog').rglob('index.html')))
+    print(f'HTTrack snapshot ready: {pages} HTML, {assets} assets, {article_count} blog-related routes')
+    print('Site output:',OUT)
+
+if __name__ == '__main__':build()
