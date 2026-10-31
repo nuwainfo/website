@@ -46,6 +46,29 @@ def scan(site=SITE):
                 print(f'[OK]    {route}: company history sourced to 2018 article; requires editorial review')
         else:
             print(f'[WARN]  {route}: {label}; detected legacy template material: {", ".join(matches) if matches else "requires manual review"}')
+    # Mechanical sweep of every captured HTML page, beyond the manually
+    # inventoried core pages. This warns about obsolete shared theme chrome.
+    from collections import Counter
+    counts = Counter()
+    samples = {}
+    for page in site.rglob('*.html'):
+        rel = page.relative_to(site).as_posix()
+        raw = page.read_text(encoding='utf8', errors='replace')
+        counts['all_html'] += 1
+        if '/blog/' in '/' + rel:
+            counts['blog_html'] += 1
+        for label, token in (
+            ('TopTen demo subtitle', 'Cool HTML Template'),
+            ('TopTen contact email', 'info@topten.com'),
+            ('Demo street address', '795 South Park Avenue'),
+        ):
+            if token in raw:
+                counts[label] += 1
+                samples.setdefault(label, rel)
+    print(f"[INFO] Broad sweep: {counts['all_html']} HTML files, {counts['blog_html']} Blog-related HTML files")
+    for label in ('TopTen demo subtitle', 'TopTen contact email', 'Demo street address'):
+        if counts[label]:
+            print(f"[WARN]  {label}: present in {counts[label]} HTML files; example {samples[label]} — global chrome needs a separate cleanup")
     return errors
 
 if __name__=='__main__':
