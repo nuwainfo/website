@@ -13,8 +13,8 @@ from bs4 import BeautifulSoup
 SITE = Path(__file__).resolve().parents[1] / 'site'
 ROUTES = {
     '/zh-hant/': ('homepage', ['Search Engine Optimization!', 'Our Pricing Packages']),
-    '/zh-hant/about_us/': ('historical-source', ['Short Story About Our Company', 'To be continue', 'We Work for Your Profit', 'PPC Marketing']),
-    '/zh-hant/service/': ('historical-source', ['FULL SERVICES OF OUR DIGITAL AGENCY', 'Our Product Based Services', 'FREE SEO ANALYSIS']),
+    '/zh-hant/about_us/': ('snapshot-source', ['Our Vision', 'Short Story About Our Company', 'To be continue', 'We Work for Your Profit']),
+    '/zh-hant/service/': ('snapshot-source', ['FULL SERVICES OF OUR DIGITAL AGENCY', 'Our Product Based Services', 'FREE SEO ANALYSIS']),
     '/zh-hant/service/seo/': ('legacy-demo', ['Search Engine Optimization']),
     '/zh-hant/service/local-seo/': ('legacy-demo', ['Quality Skills']),
     '/zh-hant/service/email-marketing/': ('legacy-demo', ['The Best Email Marketing Strategy']),
@@ -35,15 +35,23 @@ def scan(site=SITE):
         # legitimately link to old service names during this preview phase.
         body=' '.join(s.get_text(' ',strip=True) for s in doc.select('section.large-padding, section.large-padding-top, .crumina-stunning-header'))
         matches=[word for word in phrases if word.casefold() in body.casefold()]
-        if label=='historical-source':
-            if matches:
-                errors.append(f'UNMIGRATED {route}: {", ".join(matches)}')
-                print(f'[ERROR] {route}: TopTen demo copy remains ({", ".join(matches)})')
-            elif '2018' not in body:
-                errors.append(f'MISSING PROVENANCE {route}')
-                print(f'[ERROR] {route}: missing historical content provenance')
+        if label=='snapshot-source':
+            # When source Markdown is unchanged, require the exact captured editorial text,
+            # including demo text which was actually displayed by the source website.
+            from hashlib import sha256
+            import json
+            repo=Path(__file__).resolve().parents[1]
+            name='about' if '/about_us/' in route else 'services'
+            md=repo/'content'/'zh-hant'/'pages'/f'{name}.md'
+            hashes=json.loads((repo/'data/markdown-baseline.json').read_text(encoding='utf-8'))
+            unchanged=sha256(md.read_bytes()).hexdigest()==hashes[md.relative_to(repo).as_posix()]
+            if unchanged and len(matches)!=len(phrases):
+                errors.append(f'SNAPSHOT CONTENT MISMATCH {route}')
+                print(f'[ERROR] {route}: captured original passages are missing')
+            elif unchanged:
+                print(f'[OK]    {route}: captured original text is present')
             else:
-                print(f'[OK]    {route}: company history sourced to 2018 article; requires editorial review')
+                print(f'[INFO]  {route}: deliberately edited Markdown page; snapshot comparison skipped')
         else:
             print(f'[WARN]  {route}: {label}; detected legacy template material: {", ".join(matches) if matches else "requires manual review"}')
     # Mechanical sweep of every captured HTML page, beyond the manually
@@ -81,4 +89,4 @@ if __name__=='__main__':
     if failures:
         for issue in failures:print('  '+issue,file=sys.stderr)
         sys.exit(1)
-    print('Content audit passed for reconstructed pages. Warnings remain until editorial migration is complete.')
+    print('Content audit passed: original HTTrack copy retained on unchanged pages.')

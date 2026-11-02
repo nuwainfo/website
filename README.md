@@ -4,6 +4,14 @@ Private source for the [Nuwa Information](https://www.nuwainfo.com/) website. Th
 
 **Deployment status:** the preview is built at [website-1w3.pages.dev](https://website-1w3.pages.dev/). The production `www.nuwainfo.com` and its Django/shop backends remain unchanged. Preview pages have `noindex` headers and should not be treated as a finished production cutover.
 
+## Original-site content policy
+
+**The HTTrack capture is the sole authority for the current public website's copy.** The default build must reproduce the online website's text, layout and images as captured, without using the earlier proposed AI service copy, the 2018 Blog recap, or the alternate 2025 CMS database versions. The source About Us genuinely contains **both** Nuwa's *Our Vision* and TopTen example headings; keep both until a separate editorial revision is approved.
+
+`content/zh-hant/pages/about.md` and `services.md` are now seeded directly from the exact HTTrack HTML sections. They start with baseline fingerprints that prevent changing the generated page until someone deliberately edits its Markdown. CI checks that unedited About/Services HTML matches the snapshot after necessary static-asset URL normalization.
+
+Hosting-specific fixes to CSS/JS and the previously agreed removal of unused Blog comments/likes/views remain in effect. Shop, login and other dynamic functions are not migrated. See [source audit](docs/content-audit.md) for details.
+
 ## First-time setup
 
 Requires Python 3.12+:

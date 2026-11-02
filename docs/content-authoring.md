@@ -2,6 +2,8 @@
 
 This document describes the **working** default build, not the abandoned redesign prototype.
 
+> **Source rule:** The original About Us and Services Markdown files are direct exports of the HTTrack HTML, including the Nuwa and TopTen text that was visible online. They are not reconstructions from the CMS database or 2018 Blog. Keep them unchanged during 1:1 migration verification; an intentional Markdown edit overrides the original page on the next build.
+
 ## How the site is generated
 
 The original Django CMS site was captured by HTTrack. Those HTML pages (including purchased TopTen classes, navigation, sliders, header and footer) provide the exact starting structure. The build first reconstructs the capture, normalizes CSS/JS/image URLs to root-absolute `/static/...` and `/media/...`, then overlays **only Markdown files that differ from the original recorded fingerprint**.
