@@ -1,0 +1,24 @@
+{
+  "site_name": "Nuwa Information",
+  "site_url": "https://www.nuwainfo.com/",
+  "locales": [
+    {
+      "key": "zh-hant",
+      "prefix": "zh-hant",
+      "language": "zh-Hant",
+      "description": "女媧資訊"
+    },
+    {
+      "key": "en",
+      "prefix": "en",
+      "language": "en",
+      "description": "Nuwa Information"
+    },
+    {
+      "key": "zh-hans",
+      "prefix": "zh-hans",
+      "language": "zh-Hans",
+      "description": "女娲信息"
+    }
+  ]
+}
