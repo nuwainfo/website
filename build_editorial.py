@@ -113,7 +113,7 @@ def build():
         post=dict(title=meta['title'],slug=meta['slug'],date=str(meta['date']),author=meta['author'],cover=meta.get('featured_image',''),description=meta.get('description',''),body=body,url='/zh/blog/'+meta['slug']+'/',archived=True)
         articles.append(post)
         page=render_page('article.html.j2',dict(article=post))
-        emit(Path('zh')/'blog'/meta['slug']/'index.html',page,'zh-hant',meta['title'],meta['description'],canonical='https://www.nuwainfo.com/zh/blog/'+meta['slug']+'/')
+        emit(Path('zh')/'blog'/meta['slug']/'index.html',page,'zh-hant',post['title'],post['description'],canonical='https://www.nuwainfo.com/zh/blog/'+meta['slug']+'/')
     articles.sort(key=lambda p:(p['date'],p['title']),reverse=True)
     per_page=12
     for locale,prefix in LOCALES.items():
