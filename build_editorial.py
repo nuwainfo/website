@@ -6,10 +6,12 @@ pages are noindex until the site is deliberately switched to PUBLIC_LAUNCH=1.
 from __future__ import annotations
 from pathlib import Path
 from collections import defaultdict
-import os,re,shutil,yaml,html,tarfile,io
+import os,re,shutil,yaml,html
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 import mistune
-from nuwa_cms import ArticleCatalog, MarkdownDocument, Pagination, Renderer, SiteBuilder
+from nuwa_cms import MarkdownDocument, Pagination, Renderer, SiteBuilder
+from LicensedAssets import LicensedAssets
+from NuwaArticleCatalog import NuwaArticleCatalog
 ROOT=Path(__file__).resolve().parent
 ENV=Environment(loader=FileSystemLoader(str(ROOT/'templates')),autoescape=select_autoescape(['html','j2']))
 MD=mistune.create_markdown(plugins=['table','strikethrough'])
@@ -73,26 +75,14 @@ def emit(site, path,body,locale,title,desc,canonical=None):
 
 def render_page(tpl,ctx):return ENV.get_template(tpl).render(**ctx)
 
-def ensure_assets(root: Path):
-    """Rehydrate private licensed template assets from compact Git blobs."""
-    if (root/'static/css/main.css').is_file():return
-    parts=sorted((root/'.assets').glob('part-*'))
-    if not parts:raise FileNotFoundError('Missing licensed static assets; see README')
-    compressed=b''.join(p.read_bytes() for p in parts)
-    with tarfile.open(fileobj=io.BytesIO(compressed),mode='r:gz') as tar:
-        for member in tar.getmembers():
-            target=(root/member.name).resolve()
-            if not target.is_relative_to(root.resolve()) or not member.name.startswith('static/') or not (member.isfile() or member.isdir()):
-                raise ValueError('Unsafe asset archive member: '+member.name)
-        tar.extractall(root)
-
-
 class EditorialRenderer(Renderer):
     def __init__(self, root: Path):
         self.root = root
 
     def prepare(self):
-        ensure_assets(self.root)
+        NuwaArticleCatalog.validateSources(self.root, LOCALES)
+
+        LicensedAssets(self.root).ensure()
 
     def render(self, output):
         site = output.directory
@@ -130,7 +120,7 @@ class EditorialRenderer(Renderer):
                     'zh-hans':('文章及历史归档','历史文章的原文为繁体中文。','下一页')}[locale]
             # Fresh articles are Markdown with the same metadata model as Company Notes.
             fresh=[]
-            catalog = ArticleCatalog(self.root / 'content' / locale / 'blog/posts', recursive=False)
+            catalog = NuwaArticleCatalog(self.root, locale)
 
             for article in catalog.visibleArticles():
                 meta, body = article.metadata, article.body

@@ -8,7 +8,8 @@ from __future__ import annotations
 from pathlib import Path
 import hashlib,json,re,html
 import mistune
-from nuwa_cms import ArticleCatalog, ArticleIndex, MarkdownDocument
+from nuwa_cms import ArticleIndex, MarkdownDocument
+from NuwaArticleCatalog import NuwaArticleCatalog
 from bs4 import BeautifulSoup
 
 from SiteConfig import NuwaSiteConfig
@@ -172,11 +173,7 @@ def overlay_fresh_posts(root, site):
     config = NuwaSiteConfig(root)
 
     for locale in config.locales.values():
-        folder = root / 'content' / locale.key / 'blog' / 'posts'
-        if not folder.exists():
-            continue
-
-        catalog = ArticleCatalog(folder, recursive=False)
+        catalog = NuwaArticleCatalog(root, locale.key)
         available = ArticleIndex(catalog.readArticles()).featuredFirst
 
         for article in available:

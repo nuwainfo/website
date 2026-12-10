@@ -4,7 +4,8 @@ from pathlib import Path
 import re
 
 from bs4 import BeautifulSoup
-from nuwa_cms import ArticleCatalog, PageSEO, SiteFeeds
+from nuwa_cms import PageSEO, SiteFeeds
+from NuwaArticleCatalog import NuwaArticleCatalog
 
 from SiteConfig import NuwaSiteConfig
 
@@ -19,8 +20,7 @@ class SitePublishing:
         self.seo = PageSEO(self.config)
 
     def _catalog(self, localeKey):
-        directory = self.root / 'content' / localeKey / 'blog' / 'posts'
-        return ArticleCatalog(directory, recursive=False)
+        return NuwaArticleCatalog(self.root, localeKey)
 
     def writeFeeds(self):
         SiteFeeds(self.config, self._catalog).write(self.site)

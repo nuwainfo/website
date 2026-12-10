@@ -10,7 +10,12 @@ import re
 import io, zipfile, shutil, hashlib, json
 
 from nuwa_cms import Renderer, SiteBuilder
+from LicensedAssets import LicensedAssets
+from NuwaArticleCatalog import NuwaArticleCatalog
+from SiteConfig import NuwaSiteConfig
 from SitePublishing import SitePublishing
+from markdown_overlay import apply
+from strip_blog_engagement import remove_engagement
 
 ROOT = Path(__file__).resolve().parent
 
@@ -101,8 +106,9 @@ class SnapshotRenderer(Renderer):
         self.root = root
 
     def prepare(self):
-        from build_editorial import ensure_assets
-        ensure_assets(self.root)
+        NuwaArticleCatalog.validateSources(self.root, NuwaSiteConfig(self.root).locales)
+
+        LicensedAssets(self.root).ensure()
 
     def render(self, output):
         site = output.directory
@@ -113,12 +119,10 @@ class SnapshotRenderer(Renderer):
         pages = extract_archive(self.root, site, 'html')
         assets = extract_archive(self.root, site, 'assets')
 
-        from markdown_overlay import apply
         apply(self.root, site)
         normalize_static_urls(site)
         disable_obsolete_cms_asset_rewriter(site)
 
-        from strip_blog_engagement import remove_engagement
         remove_engagement(site)
 
         home = site / 'zh-hant' / 'index.html'
