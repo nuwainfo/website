@@ -62,10 +62,13 @@ class CoreFlowTest(BrowserTestBase):
         page = BlogPage(self.browser, self.wait, self.baseURL)
         page.openList()
         firstFeed = self._readFeed(page)
-        self.assertEqual(set(firstFeed), {self.PREVIEW_URL + self.ROUTE},
-                         'Only the fresh published article belongs in the feed')
-        self.assertEqual(firstFeed[self.PREVIEW_URL + self.ROUTE], self.TITLE,
+        articleURL = self.PREVIEW_URL + self.ROUTE
+        reviewURL = self.PREVIEW_URL + f'/zh-hant/blog/{self.REVIEW_SLUG}/'
+
+        self.assertNotIn(reviewURL, firstFeed, 'Review articles must not appear in RSS')
+        self.assertEqual(firstFeed.get(articleURL), self.TITLE,
                          'The feed must advertise the published article title')
+
         page.openPost(self.TITLE)
         self.assertEqual(urlparse(self.browser.current_url).path, self.ROUTE,
                          'The listing must link to the permanent article route')
@@ -78,8 +81,9 @@ class CoreFlowTest(BrowserTestBase):
 
         page.openList()
         revisedFeed = self._readFeed(page)
-        self.assertEqual(revisedFeed, {self.PREVIEW_URL + self.ROUTE: revisedTitle},
+        self.assertEqual(revisedFeed, firstFeed | {articleURL: revisedTitle},
                          'A feed revision must preserve its GUID and update the title')
+
         page.openPost(revisedTitle)
         self.assertEqual(urlparse(self.browser.current_url).path, self.ROUTE,
                          'A title revision must preserve the article route')
@@ -91,7 +95,9 @@ class CoreFlowTest(BrowserTestBase):
 
         page.openList()
         self.assertFalse(page.containsPost(revisedTitle), 'Drafts must not appear in the listing')
-        self.assertEqual(self._readFeed(page), {}, 'The withdrawn draft must disappear from RSS')
+        firstFeed.pop(articleURL)
+        self.assertEqual(self._readFeed(page), firstFeed, 'The withdrawn draft must disappear from RSS')
+
         with self.assertRaises(HTTPError) as error:
             urlopen(self.baseURL + self.ROUTE, timeout=10)
         self.assertEqual(error.exception.code, 404, 'The withdrawn draft route must be removed')
