@@ -9,15 +9,14 @@ from pathlib import Path
 import re
 import io, zipfile, shutil, hashlib, json
 
-from nuwa_cms import BuildDirectory
+from nuwa_cms import Renderer, SiteBuilder
 from SitePublishing import SitePublishing
 
 ROOT = Path(__file__).resolve().parent
-OUT = ROOT / 'site'
 
 
-def extract_archive(category: str) -> int:
-    base = ROOT / '.snapshot'
+def extract_archive(root: Path, site: Path, category: str) -> int:
+    base = root / '.snapshot'
     pieces = sorted(base.glob(f'{category}-[0-9][0-9][0-9].part'))
     if not pieces:
         raise FileNotFoundError(f'Missing .snapshot/{category}-NNN.part; see docs/source-import.md')
@@ -32,8 +31,8 @@ def extract_archive(category: str) -> int:
         for member in z.infolist():
             if member.is_dir(): continue
             name = member.filename.replace('\\', '/')
-            dest = (OUT / name).resolve()
-            if not dest.is_relative_to(OUT.resolve()) or name.startswith('/'):
+            dest = (site / name).resolve()
+            if not dest.is_relative_to(site.resolve()) or name.startswith('/'):
                 raise ValueError(f'Invalid snapshot path {name}')
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(z.read(member))
@@ -41,7 +40,7 @@ def extract_archive(category: str) -> int:
     return count
 
 
-def normalize_static_urls():
+def normalize_static_urls(site: Path):
     """Use absolute local asset URLs across all snapshot path depths.
 
     HTTrack generated ../static and ../../static links relative to each crawled
@@ -53,7 +52,7 @@ def normalize_static_urls():
         (re.compile(r'(?P<q>["\'])(?:\.\./)+(ajax\.googleapis\.com|www\.prismglobalmarketing\.com)/'),r'\g<q>/\2/'),
     ]
     checked=0
-    for page in OUT.rglob('*.html'):
+    for page in site.rglob('*.html'):
         if not page.is_file():continue
         body=page.read_text(encoding='utf-8',errors='replace')
         new=body
@@ -61,14 +60,14 @@ def normalize_static_urls():
         if new!=body:page.write_text(new,encoding='utf-8')
         checked+=1
     required=('css/vendors/Bootstrap/bootstrap.min.css','css/plugins/navigation.min.css','css/main.css','css/theme-font.min.css','css/MyStyle.css')
-    missing=[p for p in required if not (OUT/'static'/p).is_file()]
+    missing=[p for p in required if not (site/'static'/p).is_file()]
     if missing:raise AssertionError('Required licensed stylesheets missing: '+', '.join(missing))
-    home=(OUT/'zh-hant'/'index.html').read_text(encoding='utf8')
+    home=(site/'zh-hant'/'index.html').read_text(encoding='utf8')
     for p in required:
         if '/static/'+p not in home:raise AssertionError('Wrong stylesheet URL /static/'+p)
     print(f'Normalized asset URLs on {checked} HTML documents; required stylesheets verified')
 
-def disable_obsolete_cms_asset_rewriter():
+def disable_obsolete_cms_asset_rewriter(site: Path):
     """Disable the old Django-CMS workaround that dynamically changes CSS/JS URLs.
 
     The static snapshot has already normalized all CSS/JS links to /static/.
@@ -81,7 +80,7 @@ def disable_obsolete_cms_asset_rewriter():
     Keep the earlier CMS placeholder DOM fixes; remove ONLY the last handler
     which rewrites <link> and <script> URLs.
     """
-    script = OUT / 'static/js/FixTemplate.js'
+    script = site / 'static/js/FixTemplate.js'
     if not script.is_file():
         raise FileNotFoundError(f'Expected legacy workaround script: {script}')
     source = script.read_text(encoding='utf-8')
@@ -97,52 +96,71 @@ def disable_obsolete_cms_asset_rewriter():
     print('Disabled obsolete Django-CMS CSS/JS URL mutation (FixTemplate.js)')
 
 
+class SnapshotRenderer(Renderer):
+    def __init__(self, root: Path):
+        self.root = root
+
+    def prepare(self):
+        from build_editorial import ensure_assets
+        ensure_assets(self.root)
+
+    def render(self, output):
+        site = output.directory
+        static = self.root / 'static'
+        if static.exists():
+            output.copyAssets(static, Path('static'))
+
+        pages = extract_archive(self.root, site, 'html')
+        assets = extract_archive(self.root, site, 'assets')
+
+        from markdown_overlay import apply
+        apply(self.root, site)
+        normalize_static_urls(site)
+        disable_obsolete_cms_asset_rewriter(site)
+
+        from strip_blog_engagement import remove_engagement
+        remove_engagement(site)
+        home = site / 'zh-hant' / 'index.html'
+        if not home.is_file():
+            raise AssertionError('Missing original Traditional Chinese homepage')
+        if 'Search Engine Optimization!' not in home.read_text(encoding='utf8'):
+            raise AssertionError('HTTrack original homepage changed: 1:1 baseline invalid')
+
+        articleCount = len(list((site / 'zh-hant' / 'blog').rglob('index.html')))
+        print(f'HTTrack snapshot ready: {pages} HTML, {assets} assets, {articleCount} blog-related routes')
+
+    def publishMetadata(self, output):
+        SitePublishing(self.root, output.directory).writeFeeds()
+
+    def writeHostingFiles(self, output):
+        site = output.directory
+
+        # Keep current production domain intact, and refuse crawlers during review.
+        # Avoid Cloudflare Pages SPA fallback serving HTML (200) for missing CSS/JS.
+        # Unknown paths must return a genuine 404 instead of an index.html document.
+        (site / '404.html').write_text(
+            '<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">'
+            '<meta name="robots" content="noindex"><title>404 | Nuwa</title></head>'
+            '<body><h1>404 - Page not found</h1><p><a href="/zh-hant/">Home</a></p></body></html>\n',
+            encoding='utf-8',
+        )
+        (site / 'robots.txt').write_text('User-agent: *\nDisallow: /\n', encoding='utf8')
+        (site / '_headers').write_text('/*\n  X-Robots-Tag: noindex, nofollow\n', encoding='utf8')
+        # Preview-only: point dynamic shopping links to the still-live Django site.
+        # REMOVE/REPLACE before production DNS cutover to avoid a redirect loop.
+        (site / '_redirects').write_text('/shop/* https://www.nuwainfo.com/shop/:splat 302\n', encoding='utf8')
+        # Shop is a separate dynamic service, not a usable part of a static snapshot.
+        # An HTML link in the snapshot may still point to /shop; do not generate a fake checkout.
+        for banned in ('shop', 'captcha', 'cdn-cgi'):
+            target = site / banned
+            if target.exists():shutil.rmtree(target)
+
+        print('Site output:', site)
+
+
 def build():
-    output = BuildDirectory(OUT)
-    output.reset()
+    SiteBuilder(ROOT / 'site', SnapshotRenderer(ROOT)).build()
 
-    # Base licensed TopTen assets are also used by the optional editorial mode.
-    from build_editorial import ensure_assets
-    ensure_assets()
-    static = ROOT / 'static'
-    if static.exists():
-        output.copyAssets(static, Path('static'))
 
-    pages = extract_archive('html')
-    assets = extract_archive('assets')
-    from markdown_overlay import apply
-    apply()
-    normalize_static_urls()
-    disable_obsolete_cms_asset_rewriter()
-    from strip_blog_engagement import remove_engagement
-    remove_engagement(OUT)
-    SitePublishing(ROOT, OUT).writeFeeds()
-    # Keep current production domain intact, and refuse crawlers during review.
-    # Avoid Cloudflare Pages SPA fallback serving HTML (200) for missing CSS/JS.
-    # Unknown paths must return a genuine 404 instead of an index.html document.
-    (OUT / '404.html').write_text(
-        '<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">'
-        '<meta name="robots" content="noindex"><title>404 | Nuwa</title></head>'
-        '<body><h1>404 - Page not found</h1><p><a href="/zh-hant/">Home</a></p></body></html>\n',
-        encoding='utf-8',
-    )
-    (OUT / 'robots.txt').write_text('User-agent: *\nDisallow: /\n', encoding='utf8')
-    (OUT / '_headers').write_text('/*\n  X-Robots-Tag: noindex, nofollow\n', encoding='utf8')
-    # Preview-only: point dynamic shopping links to the still-live Django site.
-    # REMOVE/REPLACE before production DNS cutover to avoid a redirect loop.
-    (OUT / '_redirects').write_text('/shop/* https://www.nuwainfo.com/shop/:splat 302\n', encoding='utf8')
-    # Shop is a separate dynamic service, not a usable part of a static snapshot.
-    # An HTML link in the snapshot may still point to /shop; do not generate a fake checkout.
-    for banned in ('shop', 'captcha', 'cdn-cgi'):
-        target = OUT / banned
-        if target.exists():shutil.rmtree(target)
-    # This is an offline snapshot, not an HTTP reverse proxy for /shop.
-    home = OUT / 'zh-hant' / 'index.html'
-    if not home.is_file():raise AssertionError('Missing original Traditional Chinese homepage')
-    if 'Search Engine Optimization!' not in home.read_text(encoding='utf8'):
-        raise AssertionError('HTTrack original homepage changed: 1:1 baseline invalid')
-    article_count = len(list((OUT / 'zh-hant' / 'blog').rglob('index.html')))
-    print(f'HTTrack snapshot ready: {pages} HTML, {assets} assets, {article_count} blog-related routes')
-    print('Site output:',OUT)
-
-if __name__ == '__main__':build()
+if __name__ == '__main__':
+    build()

@@ -9,9 +9,8 @@ from collections import defaultdict
 import os,re,shutil,yaml,html,tarfile,io
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 import mistune
-from nuwa_cms import ArticleCatalog, BuildDirectory, MarkdownDocument, Pagination
+from nuwa_cms import ArticleCatalog, MarkdownDocument, Pagination, Renderer, SiteBuilder
 ROOT=Path(__file__).resolve().parent
-OUT=ROOT/'site'
 ENV=Environment(loader=FileSystemLoader(str(ROOT/'templates')),autoescape=select_autoescape(['html','j2']))
 MD=mistune.create_markdown(plugins=['table','strikethrough'])
 LOCALES={'zh-hant':'','en':'en','zh-hans':'zh-hans'}
@@ -61,8 +60,8 @@ PAGES={
  }
 }
 
-def emit(path,body,locale,title,desc,canonical=None):
-    outfile=OUT/path
+def emit(site, path,body,locale,title,desc,canonical=None):
+    outfile=site/path
     outfile.parent.mkdir(parents=True,exist_ok=True)
     root='/' if locale=='zh-hant' else f'/{locale}/'
     ctx=dict(lang={'zh-hant':'zh-Hant','zh-hans':'zh-Hans','en':'en'}[locale],root=root,nav=NAV[locale],title=title,
@@ -74,79 +73,95 @@ def emit(path,body,locale,title,desc,canonical=None):
 
 def render_page(tpl,ctx):return ENV.get_template(tpl).render(**ctx)
 
-def ensure_assets():
+def ensure_assets(root: Path):
     """Rehydrate private licensed template assets from compact Git blobs."""
-    if (ROOT/'static/css/main.css').is_file():return
-    parts=sorted((ROOT/'.assets').glob('part-*'))
+    if (root/'static/css/main.css').is_file():return
+    parts=sorted((root/'.assets').glob('part-*'))
     if not parts:raise FileNotFoundError('Missing licensed static assets; see README')
     compressed=b''.join(p.read_bytes() for p in parts)
     with tarfile.open(fileobj=io.BytesIO(compressed),mode='r:gz') as tar:
         for member in tar.getmembers():
-            target=(ROOT/member.name).resolve()
-            if not target.is_relative_to(ROOT.resolve()) or not member.name.startswith('static/') or not (member.isfile() or member.isdir()):
+            target=(root/member.name).resolve()
+            if not target.is_relative_to(root.resolve()) or not member.name.startswith('static/') or not (member.isfile() or member.isdir()):
                 raise ValueError('Unsafe asset archive member: '+member.name)
-        tar.extractall(ROOT)
+        tar.extractall(root)
+
+class EditorialRenderer(Renderer):
+    def __init__(self, root: Path):
+        self.root = root
+
+    def prepare(self):
+        ensure_assets(self.root)
+
+    def render(self, output):
+        site = output.directory
+
+        for locale,prefix in LOCALES.items():
+            root='/' if not prefix else '/'+prefix+'/'
+            base=Path(prefix)
+            ctx=dict(root=root,nav=NAV[locale],copy=HOME[locale])
+            home=render_page('home.html.j2',ctx)
+            emit(site, base/'index.html',home,locale,NAV[locale]['home'],HOME[locale]['services_intro'])
+            for name,(title,body) in PAGES[locale].items():
+                # Markdown is the editable source of truth, like Company Notes.
+                src=self.root/'content'/locale/'pages'/f'{name}.md'
+                if not src.is_file():
+                    src.parent.mkdir(parents=True,exist_ok=True)
+                    src.write_text('---\ntitle: '+yaml.safe_dump(title,allow_unicode=True).strip()+'\n---\n\n'+body+'\n',encoding='utf-8')
+                data,text=MarkdownDocument.readParts(src)
+                page=render_page('page.html.j2',dict(heading=data.get('title',title),content_html=MD(text)))
+                emit(site, base/name/'index.html',page,locale,data.get('title',title),text[:180])
+        articles=[]
+        for md in sorted((self.root/'content/zh-hant/blog/archive').glob('*.md')):
+            meta,body=MarkdownDocument.readParts(md)
+            post=dict(title=meta['title'],slug=meta['slug'],date=str(meta['date']),author=meta['author'],cover=meta.get('featured_image',''),description=meta.get('description',''),body=body,url='/zh/blog/'+meta['slug']+'/',archived=True)
+            articles.append(post)
+            page=render_page('article.html.j2',dict(article=post))
+            emit(site, Path('zh')/'blog'/meta['slug']/'index.html',page,'zh-hant',post['title'],post['description'],canonical='https://www.nuwainfo.com/zh/blog/'+meta['slug']+'/')
+        articles.sort(key=lambda p:(p['date'],p['title']),reverse=True)
+        per_page=12
+        for locale,prefix in LOCALES.items():
+            root='/' if not prefix else '/'+prefix+'/'
+            labels={'zh-hant':('文章與歷史封存','舊站文章保留原始發表日期與作者；新的 AI 系統實戰文章會逐步加入。','下一頁'),
+                    'en':('Articles and archive','Historical articles are in Traditional Chinese.','Next page'),
+                    'zh-hans':('文章及历史归档','历史文章的原文为繁体中文。','下一页')}[locale]
+            # Fresh articles are Markdown with the same metadata model as Company Notes.
+            fresh=[]
+            catalog = ArticleCatalog(self.root / 'content' / locale / 'blog/posts', recursive=False)
+
+            for article in catalog.visibleArticles():
+                meta, body = article.metadata, article.body
+                slug = article.slug
+                post=dict(title=meta['title'],slug=slug,date=str(meta['date']),author=meta.get('author','Nuwa Information'),cover=meta.get('featured_image',''),description=meta.get('description',''),body=MD(body),url=root+'blog/'+slug+'/',archived=False)
+                fresh.append(post)
+                page=render_page('article.html.j2',dict(article=post))
+                emit(site, Path(prefix)/'blog'/slug/'index.html',page,locale,post['title'],post['description'])
+            combined=sorted(articles+fresh,key=lambda p:(p['date'],p['title']),reverse=True)
+            for page in Pagination(combined, per_page).pages:
+                page_no = page.number
+                subset = page.items
+                nextpage = (root+'blog/page/'+str(page_no+1)+'/') if page.hasNext else ''
+                body=render_page('blog.html.j2',dict(heading=labels[0],note=labels[1],posts=subset,next_label=labels[2],next_page=nextpage,has_more=bool(nextpage)))
+                if page_no==1:outpath=Path(prefix)/'blog/index.html'
+                else:outpath=Path(prefix)/'blog/page'/str(page_no)/'index.html'
+                emit(site, outpath,body,locale,labels[0],labels[1])
+        # Preserve theme and Nuwa CSS/JS/images for exact styling. Prefer original assets over rewrites.
+        output.copyAssets(self.root / 'static', Path('static'))
+        if (self.root / 'content/assets').is_dir():
+            output.copyAssets(self.root / 'content/assets', Path('assets'))
+
+        print('built', len(list(site.rglob('index.html'))), 'HTML pages;', len(articles), 'archive articles')
+
+    def writeHostingFiles(self, output):
+        site = output.directory
+
+        (site/'robots.txt').write_text('User-agent: *\nDisallow: /\n',encoding='utf-8')
+        (site/'_headers').write_text('/*\n  X-Robots-Tag: noindex, nofollow\n  X-Content-Type-Options: nosniff\n',encoding='utf-8')
+
 
 def build():
-    ensure_assets()
-    output = BuildDirectory(OUT)
-    output.reset()
+    SiteBuilder(ROOT / 'site', EditorialRenderer(ROOT)).build()
 
-    for locale,prefix in LOCALES.items():
-        root='/' if not prefix else '/'+prefix+'/'
-        base=Path(prefix)
-        ctx=dict(root=root,nav=NAV[locale],copy=HOME[locale])
-        home=render_page('home.html.j2',ctx)
-        emit(base/'index.html',home,locale,NAV[locale]['home'],HOME[locale]['services_intro'])
-        for name,(title,body) in PAGES[locale].items():
-            # Markdown is the editable source of truth, like Company Notes.
-            src=ROOT/'content'/locale/'pages'/f'{name}.md'
-            if not src.is_file():
-                src.parent.mkdir(parents=True,exist_ok=True)
-                src.write_text('---\ntitle: '+yaml.safe_dump(title,allow_unicode=True).strip()+'\n---\n\n'+body+'\n',encoding='utf-8')
-            data,text=MarkdownDocument.readParts(src)
-            page=render_page('page.html.j2',dict(heading=data.get('title',title),content_html=MD(text)))
-            emit(base/name/'index.html',page,locale,data.get('title',title),text[:180])
-    articles=[]
-    for md in sorted((ROOT/'content/zh-hant/blog/archive').glob('*.md')):
-        meta,body=MarkdownDocument.readParts(md)
-        post=dict(title=meta['title'],slug=meta['slug'],date=str(meta['date']),author=meta['author'],cover=meta.get('featured_image',''),description=meta.get('description',''),body=body,url='/zh/blog/'+meta['slug']+'/',archived=True)
-        articles.append(post)
-        page=render_page('article.html.j2',dict(article=post))
-        emit(Path('zh')/'blog'/meta['slug']/'index.html',page,'zh-hant',post['title'],post['description'],canonical='https://www.nuwainfo.com/zh/blog/'+meta['slug']+'/')
-    articles.sort(key=lambda p:(p['date'],p['title']),reverse=True)
-    per_page=12
-    for locale,prefix in LOCALES.items():
-        root='/' if not prefix else '/'+prefix+'/'
-        labels={'zh-hant':('文章與歷史封存','舊站文章保留原始發表日期與作者；新的 AI 系統實戰文章會逐步加入。','下一頁'),
-                'en':('Articles and archive','Historical articles are in Traditional Chinese.','Next page'),
-                'zh-hans':('文章及历史归档','历史文章的原文为繁体中文。','下一页')}[locale]
-        # Fresh articles are Markdown with the same metadata model as Company Notes.
-        fresh=[]
-        catalog = ArticleCatalog(ROOT / 'content' / locale / 'blog/posts', recursive=False)
 
-        for article in catalog.visibleArticles():
-            meta, body = article.metadata, article.body
-            slug = article.slug
-            post=dict(title=meta['title'],slug=slug,date=str(meta['date']),author=meta.get('author','Nuwa Information'),cover=meta.get('featured_image',''),description=meta.get('description',''),body=MD(body),url=root+'blog/'+slug+'/',archived=False)
-            fresh.append(post)
-            page=render_page('article.html.j2',dict(article=post))
-            emit(Path(prefix)/'blog'/slug/'index.html',page,locale,post['title'],post['description'])
-        combined=sorted(articles+fresh,key=lambda p:(p['date'],p['title']),reverse=True)
-        for page in Pagination(combined, per_page).pages:
-            page_no = page.number
-            subset = page.items
-            nextpage = (root+'blog/page/'+str(page_no+1)+'/') if page.hasNext else ''
-            body=render_page('blog.html.j2',dict(heading=labels[0],note=labels[1],posts=subset,next_label=labels[2],next_page=nextpage,has_more=bool(nextpage)))
-            if page_no==1:outpath=Path(prefix)/'blog/index.html'
-            else:outpath=Path(prefix)/'blog/page'/str(page_no)/'index.html'
-            emit(outpath,body,locale,labels[0],labels[1])
-    # Preserve theme and Nuwa CSS/JS/images for exact styling. Prefer original assets over rewrites.
-    output.copyAssets(ROOT / 'static', Path('static'))
-    if (ROOT / 'content/assets').is_dir():
-        output.copyAssets(ROOT / 'content/assets', Path('assets'))
-    (OUT/'robots.txt').write_text('User-agent: *\nDisallow: /\n',encoding='utf-8')
-    (OUT/'_headers').write_text('/*\n  X-Robots-Tag: noindex, nofollow\n  X-Content-Type-Options: nosniff\n',encoding='utf-8')
-    print('built',len(list(OUT.rglob('index.html'))),'HTML pages;',len(articles),'archive articles')
-
-if __name__=='__main__':build()
+if __name__ == '__main__':
+    build()

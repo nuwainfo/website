@@ -13,14 +13,11 @@ from bs4 import BeautifulSoup
 
 from SiteConfig import NuwaSiteConfig
 
-ROOT=Path(__file__).resolve().parent
-OUT=ROOT/'site'
 MD=mistune.create_markdown(escape=False,plugins=['table','strikethrough'])
-BASELINE=ROOT/'data'/'markdown-baseline.json'
 
 
-def changed(p:Path,hashes:dict)->bool:
-    return hashlib.sha256(p.read_bytes()).hexdigest()!=hashes.get(p.relative_to(ROOT).as_posix())
+def changed(p:Path,hashes:dict,root:Path)->bool:
+    return hashlib.sha256(p.read_bytes()).hexdigest()!=hashes.get(p.relative_to(root).as_posix())
 
 def soup_doc(p:Path):return BeautifulSoup(p.read_text(encoding='utf-8'),'html.parser')
 def write_doc(p:Path,soup):p.write_text(str(soup),encoding='utf-8')
@@ -42,14 +39,14 @@ def replace_sections(doc,body):
         old[0].insert_before(wrap.section)
     for section in old:section.decompose()
 
-def overlay_pages(hashes):
+def overlay_pages(root, site, hashes):
     touched=[]
     for name,route in [('about','about_us'),('services','service')]:
-        md=ROOT/'content'/'zh-hant'/'pages'/f'{name}.md'
+        md=root/'content'/'zh-hant'/'pages'/f'{name}.md'
         if not md.exists():continue
-        if not changed(md,hashes):continue
+        if not changed(md,hashes,root):continue
         meta,body=MarkdownDocument.readParts(md)
-        dest=OUT/'zh-hant'/route/'index.html'
+        dest=site/'zh-hant'/route/'index.html'
         if not dest.is_file():raise ValueError(f'Original page missing: {dest}')
         doc=soup_doc(dest);replace_sections(doc,body)
         # The original TopTen page chrome remains, but the Markdown title
@@ -61,11 +58,11 @@ def overlay_pages(hashes):
             if heading: heading.string=title
             crumb=doc.select_one('.crumina-stunning-header .breadcrumbs-item.trail-end > span:last-child')
             if crumb: crumb.string=title
-        write_doc(dest,doc);touched.append(str(dest.relative_to(OUT)))
+        write_doc(dest,doc);touched.append(str(dest.relative_to(site)))
     return touched
 
-def blog_detail_template():
-    candidates=sorted((OUT/'zh-hant'/'blog').glob('*/index.html'))
+def blog_detail_template(site):
+    candidates=sorted((site/'zh-hant'/'blog').glob('*/index.html'))
     for p in candidates:
         d=soup_doc(p)
         if d.select_one('article.entry .post-details-content') and d.select_one('h2.post-title'):
@@ -118,13 +115,13 @@ def change_article(doc,meta,body,*,new_post=False):
             desc=head.find('meta',attrs={'name':'description'})
             if desc:desc['content']=str(meta.get('description',''))
 
-def overlay_archive(hashes):
+def overlay_archive(root, site, hashes):
     touched=[]
-    for md in sorted((ROOT/'content/zh-hant/blog/archive').glob('*.md')):
-        if not changed(md,hashes):continue
+    for md in sorted((root/'content/zh-hant/blog/archive').glob('*.md')):
+        if not changed(md,hashes,root):continue
         meta,body=MarkdownDocument.readParts(md)
         slug=str(meta['slug']).strip('/')
-        dest=OUT/'zh-hant'/'blog'/slug/'index.html'
+        dest=site/'zh-hant'/'blog'/slug/'index.html'
         if not dest.is_file():raise ValueError(f'Captured archive route absent: {slug}')
         doc=soup_doc(dest)
         change_article(doc,meta,body)
@@ -163,19 +160,19 @@ def new_article_card(template_doc,post,uri):
     if pic and cover:pic['src']=cover;pic['alt']=str(post['title'])
     return card
 
-def overlay_fresh_posts():
+def overlay_fresh_posts(root, site):
     total=0
     # Use a captured article as the template; no new modernized layout.
-    sample=blog_detail_template()
-    listing=OUT/'zh-hant'/'blog'/'index.html'
+    sample=blog_detail_template(site)
+    listing=site/'zh-hant'/'blog'/'index.html'
     listing_doc=soup_doc(listing)
     card_host=listing_doc.select_one('article.entry.post-standard')
     if card_host is None:raise ValueError('No captured Blog listing cards')
 
-    config = NuwaSiteConfig(ROOT)
+    config = NuwaSiteConfig(root)
 
     for locale in config.locales.values():
-        folder = ROOT / 'content' / locale.key / 'blog' / 'posts'
+        folder = root / 'content' / locale.key / 'blog' / 'posts'
         if not folder.exists():
             continue
 
@@ -187,7 +184,7 @@ def overlay_fresh_posts():
             doc=BeautifulSoup(str(sample),'html.parser')
             meta = dict(meta, language=locale.language)
             change_article(doc,meta,body,new_post=True)
-            dst = OUT / locale.prefix / article.route / 'index.html'
+            dst = site / locale.prefix / article.route / 'index.html'
             if dst.exists():raise ValueError(f'Slug conflicts with existing legacy route: {dst}')
             dst.parent.mkdir(parents=True,exist_ok=True)
             write_doc(dst,doc)
@@ -203,9 +200,11 @@ def overlay_fresh_posts():
 
     return total
 
-def apply():
-    hashes=json.loads(BASELINE.read_text(encoding='utf-8')) if BASELINE.exists() else {}
-    pages=overlay_pages(hashes)
-    posts=overlay_archive(hashes)
-    fresh=overlay_fresh_posts()
+def apply(root: Path, site: Path):
+    baseline = root / 'data/markdown-baseline.json'
+    hashes = json.loads(baseline.read_text(encoding='utf-8')) if baseline.exists() else {}
+
+    pages = overlay_pages(root, site, hashes)
+    posts = overlay_archive(root, site, hashes)
+    fresh = overlay_fresh_posts(root, site)
     print(f'Markdown overlays: {len(pages)} pages, {len(posts)} legacy articles edited, {fresh} new locale posts')
