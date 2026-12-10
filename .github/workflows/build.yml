@@ -37,5 +37,18 @@ jobs:
         with:
           name: nuwainfo-1to1-preview
           path: site/
+  editorial:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt -r REQUIREMENTS_TEST.txt
+      - name: Test the complete editorial archive build
+        run: python -m unittest tests.EditorialBuildTest -v
+      - name: Verify optional editorial pagination in Chrome
+        run: python -m unittest tests.EditorialPaginationTest -v
 # Cloudflare Pages: pip install -r requirements.txt && python build.py -> site
 # No custom domain during review. DNS, existing Django CMS and shop are untouched.

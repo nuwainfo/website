@@ -49,5 +49,9 @@ class BlogPage:
     def articleText(self):
         return self.wait.until(EC.visibility_of_element_located(self.BODY)).text
 
+    def postPosition(self, title):
+        links = self.browser.find_elements(By.CSS_SELECTOR, 'article.entry .post-title a')
+        return [link.text for link in links].index(title)
+
     def containsPost(self, title):
         return bool(self.browser.find_elements(By.LINK_TEXT, title))

@@ -9,7 +9,7 @@ from collections import defaultdict
 import os,re,shutil,yaml,html,tarfile,io
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 import mistune
-from nuwa_cms import ArticleCatalog, BuildDirectory, MarkdownDocument
+from nuwa_cms import ArticleCatalog, BuildDirectory, MarkdownDocument, Pagination
 ROOT=Path(__file__).resolve().parent
 OUT=ROOT/'site'
 ENV=Environment(loader=FileSystemLoader(str(ROOT/'templates')),autoescape=select_autoescape(['html','j2']))
@@ -113,7 +113,7 @@ def build():
         post=dict(title=meta['title'],slug=meta['slug'],date=str(meta['date']),author=meta['author'],cover=meta.get('featured_image',''),description=meta.get('description',''),body=body,url='/zh/blog/'+meta['slug']+'/',archived=True)
         articles.append(post)
         page=render_page('article.html.j2',dict(article=post))
-        emit(Path('zh')/'blog'/meta['slug']/'index.html',page,'zh-hant',meta['title'],meta['description'],canonical='https://www.nuwainfo.com/zh/blog/'+meta['slug']+'/')
+        emit(Path('zh')/'blog'/meta['slug']/'index.html',page,'zh-hant',post['title'],post['description'],canonical='https://www.nuwainfo.com/zh/blog/'+meta['slug']+'/')
     articles.sort(key=lambda p:(p['date'],p['title']),reverse=True)
     per_page=12
     for locale,prefix in LOCALES.items():
@@ -133,10 +133,10 @@ def build():
             page=render_page('article.html.j2',dict(article=post))
             emit(Path(prefix)/'blog'/slug/'index.html',page,locale,post['title'],post['description'])
         combined=sorted(articles+fresh,key=lambda p:(p['date'],p['title']),reverse=True)
-        page_total=(len(combined)+per_page-1)//per_page
-        for page_no in range(1,page_total+1):
-            subset=combined[(page_no-1)*per_page:page_no*per_page]
-            nextpage=(root+'blog/page/'+str(page_no+1)+'/') if page_no<page_total else ''
+        for page in Pagination(combined, per_page).pages:
+            page_no = page.number
+            subset = page.items
+            nextpage = (root+'blog/page/'+str(page_no+1)+'/') if page.hasNext else ''
             body=render_page('blog.html.j2',dict(heading=labels[0],note=labels[1],posts=subset,next_label=labels[2],next_page=nextpage,has_more=bool(nextpage)))
             if page_no==1:outpath=Path(prefix)/'blog/index.html'
             else:outpath=Path(prefix)/'blog/page'/str(page_no)/'index.html'
