@@ -8,7 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 import hashlib,json,re,html
 import mistune
-from nuwa_cms import ArticleCatalog, MarkdownDocument
+from nuwa_cms import ArticleCatalog, ArticleIndex, MarkdownDocument
 from bs4 import BeautifulSoup
 
 from SiteConfig import NuwaSiteConfig
@@ -180,10 +180,7 @@ def overlay_fresh_posts():
             continue
 
         catalog = ArticleCatalog(folder, recursive=False)
-        available = sorted(catalog.visibleArticles(),
-                           key=lambda article: (int(bool(article.metadata.get('featured', False))),
-                                                str(article.metadata.get('date', ''))),
-                           reverse=True)
+        available = ArticleIndex(catalog.readArticles()).featuredFirst
 
         for article in available:
             meta, body = article.metadata, article.body

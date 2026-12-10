@@ -53,7 +53,7 @@ class CoreFlowTest(BrowserTestBase):
 
         cls._writeArticle(cls.TITLE, cls.BODY)
         cls._writeArticle('Review pending article', 'Pending editorial review.',
-                          slug=cls.REVIEW_SLUG, status='review')
+                          slug=cls.REVIEW_SLUG, status='review', featured=True)
         cls._build()
         super().setUpClass()
 
@@ -61,6 +61,8 @@ class CoreFlowTest(BrowserTestBase):
         """A reader opens a new article, reads its revision, then no longer finds a draft."""
         page = BlogPage(self.browser, self.wait, self.baseURL)
         page.openList()
+        self.assertLess(page.postPosition('Review pending article'), page.postPosition(self.TITLE),
+                        'A featured review article must precede an ordinary article')
         firstFeed = self._readFeed(page)
         articleURL = self.PREVIEW_URL + self.ROUTE
         reviewURL = self.PREVIEW_URL + f'/zh-hant/blog/{self.REVIEW_SLUG}/'
@@ -114,7 +116,7 @@ class CoreFlowTest(BrowserTestBase):
         return {item.findtext('guid'): item.findtext('title') for item in channel.findall('item')}
 
     @classmethod
-    def _writeArticle(cls, title, body, *, draft=False, slug=None, status='published'):
+    def _writeArticle(cls, title, body, *, draft=False, slug=None, status='published', featured=False):
         slug = slug or cls.SLUG
         directory = cls.root / 'content/zh-hant/blog/posts'
         directory.mkdir(parents=True, exist_ok=True)
@@ -122,6 +124,7 @@ class CoreFlowTest(BrowserTestBase):
             'title': title, 'slug': slug, 'date': '2026-12-10',
             'author': 'Nuwa test author', 'description': 'CMS publication acceptance fixture',
             'categories': ['AI'], 'tags': ['CMS'], 'status': status, 'draft': draft,
+            'featured': featured,
             'featured_image': '/static/blog-covers/3247535d449f53ad.webp'
         }
         path = directory / f'2026-12-10-{slug}.md'
