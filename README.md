@@ -145,3 +145,11 @@ indexing behavior is implied by this dependency.
 Run `pip install -r REQUIREMENTS_TEST.txt` and `python -m unittest tests.CoreFlowTest -v`
 for the real-browser publish, revise and withdraw flow. It uses a temporary copy
 of the website and cannot publish fixture content to the deployed preview.
+
+## Preview RSS
+
+Fresh published Markdown articles appear in localized `feed.xml` files. Review and
+draft articles are excluded, and archived legacy articles remain outside the feed.
+Feed discovery appears in blog listing and fresh article heads; the preview feed
+URLs target the stable Pages preview domain, not the current Django production site.
+The preview remains noindex and does not publish a search sitemap.

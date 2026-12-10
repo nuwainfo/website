@@ -21,6 +21,7 @@ from tempfile import TemporaryDirectory
 from urllib.error import HTTPError
 from urllib.parse import urlparse
 from urllib.request import urlopen
+from xml.etree import ElementTree
 import shutil
 import subprocess
 import sys
@@ -36,6 +37,8 @@ class CoreFlowTest(BrowserTestBase):
     TITLE = 'CMS publishing acceptance article'
     BODY = 'Original publication body for the CMS acceptance flow.'
     ROUTE = f'/zh-hant/blog/{SLUG}/'
+    REVIEW_SLUG = 'cms-review-flow-test'
+    PREVIEW_URL = 'https://website-1w3.pages.dev'
     pageLoadStrategy = 'eager'
 
     @classmethod
@@ -49,6 +52,8 @@ class CoreFlowTest(BrowserTestBase):
         cls.siteDirectory = cls.root / 'site'
 
         cls._writeArticle(cls.TITLE, cls.BODY)
+        cls._writeArticle('Review pending article', 'Pending editorial review.',
+                          slug=cls.REVIEW_SLUG, status='review')
         cls._build()
         super().setUpClass()
 
@@ -56,6 +61,14 @@ class CoreFlowTest(BrowserTestBase):
         """A reader opens a new article, reads its revision, then no longer finds a draft."""
         page = BlogPage(self.browser, self.wait, self.baseURL)
         page.openList()
+        firstFeed = self._readFeed(page)
+        articleURL = self.PREVIEW_URL + self.ROUTE
+        reviewURL = self.PREVIEW_URL + f'/zh-hant/blog/{self.REVIEW_SLUG}/'
+
+        self.assertNotIn(reviewURL, firstFeed, 'Review articles must not appear in RSS')
+        self.assertEqual(firstFeed.get(articleURL), self.TITLE,
+                         'The feed must advertise the published article title')
+
         page.openPost(self.TITLE)
         self.assertEqual(urlparse(self.browser.current_url).path, self.ROUTE,
                          'The listing must link to the permanent article route')
@@ -67,6 +80,10 @@ class CoreFlowTest(BrowserTestBase):
         self._build()
 
         page.openList()
+        revisedFeed = self._readFeed(page)
+        self.assertEqual(revisedFeed, firstFeed | {articleURL: revisedTitle},
+                         'A feed revision must preserve its GUID and update the title')
+
         page.openPost(revisedTitle)
         self.assertEqual(urlparse(self.browser.current_url).path, self.ROUTE,
                          'A title revision must preserve the article route')
@@ -78,21 +95,36 @@ class CoreFlowTest(BrowserTestBase):
 
         page.openList()
         self.assertFalse(page.containsPost(revisedTitle), 'Drafts must not appear in the listing')
+        firstFeed.pop(articleURL)
+        self.assertEqual(self._readFeed(page), firstFeed, 'The withdrawn draft must disappear from RSS')
+
         with self.assertRaises(HTTPError) as error:
             urlopen(self.baseURL + self.ROUTE, timeout=10)
         self.assertEqual(error.exception.code, 404, 'The withdrawn draft route must be removed')
 
+    def _readFeed(self, page):
+        feedURL = page.feedURL
+        self.assertEqual(feedURL, self.PREVIEW_URL + '/zh-hant/feed.xml',
+                         'Feed discovery must stay on the preview domain')
+
+        with urlopen(self.baseURL + urlparse(feedURL).path, timeout=10) as response:
+            self.assertEqual(response.status, 200, 'The reader must be able to retrieve the feed')
+            channel = ElementTree.parse(response).find('channel')
+
+        return {item.findtext('guid'): item.findtext('title') for item in channel.findall('item')}
+
     @classmethod
-    def _writeArticle(cls, title, body, *, draft=False):
+    def _writeArticle(cls, title, body, *, draft=False, slug=None, status='published'):
+        slug = slug or cls.SLUG
         directory = cls.root / 'content/zh-hant/blog/posts'
         directory.mkdir(parents=True, exist_ok=True)
         metadata = {
-            'title': title, 'slug': cls.SLUG, 'date': '2026-12-10',
+            'title': title, 'slug': slug, 'date': '2026-12-10',
             'author': 'Nuwa test author', 'description': 'CMS publication acceptance fixture',
-            'categories': ['AI'], 'tags': ['CMS'], 'status': 'published', 'draft': draft,
+            'categories': ['AI'], 'tags': ['CMS'], 'status': status, 'draft': draft,
             'featured_image': '/static/blog-covers/3247535d449f53ad.webp'
         }
-        path = directory / f'2026-12-10-{cls.SLUG}.md'
+        path = directory / f'2026-12-10-{slug}.md'
         path.write_text('---\n' + yaml.safe_dump(metadata, allow_unicode=True) +
                         '---\n\n' + body + '\n', encoding='utf-8')
 
