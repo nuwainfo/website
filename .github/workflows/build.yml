@@ -37,5 +37,9 @@ jobs:
         with:
           name: nuwainfo-1to1-preview
           path: site/
+      - name: Verify optional editorial pagination
+        run: |
+          python build.py --mode editorial
+          python -m unittest tests.EditorialPaginationTest -v
 # Cloudflare Pages: pip install -r requirements.txt && python build.py -> site
 # No custom domain during review. DNS, existing Django CMS and shop are untouched.
