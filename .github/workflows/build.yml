@@ -42,7 +42,7 @@ jobs:
 
   core:
     needs: resolve
-    uses: nuwainfo/nuwa-cms/.github/workflows/test.yml@15752feeb3724801fd7083a3ca530116131469160622fe4bbb545565fbbcf24a
+    uses: nuwainfo/nuwa-cms/.github/workflows/test.yml@50d60f7b453d8c055300985bbc789c707bb492ea38dcd36f0ac47a8d5775ec3f
     with:
       cmsRevision: ${{ needs.resolve.outputs.cmsRevision }}
 
