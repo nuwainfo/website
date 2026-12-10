@@ -28,7 +28,6 @@ import sys
 
 import yaml
 
-from nuwa_cms import Article, MarkdownDocument
 from nuwa_cms.testing import BrowserTestBase
 from tests.Pages import BlogPage
 
@@ -108,25 +107,27 @@ class CoreFlowTest(BrowserTestBase):
         finally:
             broken.unlink()
 
-        # A valid new article colliding with a legacy route fails during rendering.
-        archive = self.root / 'content/zh-hant/blog/archive'
-        legacySlugs = (MarkdownDocument.readMetadata(path)['slug'] for path in sorted(archive.glob('*.md')))
-        legacyRoute = next(slug for slug in legacySlugs if Article.SLUG.fullmatch(slug)
-                           and (self.siteDirectory / 'zh-hant/blog' / slug / 'index.html').is_file())
-        self._writeArticle('Conflicting legacy route', 'A conflicting article.', slug=legacyRoute)
-        conflict = self.root / 'content/zh-hant/blog/posts' / f'2026-12-10-{legacyRoute}.md'
+        # An interrupted snapshot import must not replace the reader's last complete site.
+        archive = next(iter(sorted((self.root / '.snapshot').glob('html-*.part'))))
+        originalSize = archive.stat().st_size
+        with archive.open('ab') as stream:
+            stream.write(b'corrupted snapshot source')
+
         try:
             result = subprocess.run([sys.executable, 'build.py'], cwd=self.root,
                                     capture_output=True, text=True)
-            self.assertNotEqual(result.returncode, 0, 'Conflicting legacy routes must fail rendering')
-            self.assertIn('Slug conflicts', result.stderr, 'Failure must report the conflicting route')
+            self.assertNotEqual(result.returncode, 0, 'Corrupted snapshot sources must fail rendering')
+            self.assertIn('Corrupted html snapshot', result.stderr, 'Failure must report the corrupted source')
+
             page.openList()
             page.openPost(revisedTitle)
             self.assertIn(revisedBody, page.articleText, 'A render failure must retain the last good article')
+
             page.openList()
             self.assertEqual(self._readFeed(page), revisedFeed, 'A render failure must retain the last good feed')
         finally:
-            conflict.unlink()
+            with archive.open('r+b') as stream:
+                stream.truncate(originalSize)
 
         self._writeArticle(revisedTitle, revisedBody, draft=True)
         self._build()
