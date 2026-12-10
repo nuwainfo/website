@@ -107,6 +107,28 @@ class CoreFlowTest(BrowserTestBase):
         finally:
             broken.unlink()
 
+        # A valid new article colliding with a legacy route fails during rendering.
+        archive = self.siteDirectory / 'zh-hant/blog'
+        legacyRoute = next(path.parent.name for path in sorted(archive.glob('*/index.html'))
+                           if path.parent.name not in (self.SLUG, self.REVIEW_SLUG)
+                           and path.parent.name.isascii()
+                           and all(part.isalnum() and part.islower() or part.isdigit()
+                                   for part in path.parent.name.split('-')))
+        self._writeArticle('Conflicting legacy route', 'A conflicting article.', slug=legacyRoute)
+        conflict = self.root / 'content/zh-hant/blog/posts' / f'2026-12-10-{legacyRoute}.md'
+        try:
+            result = subprocess.run([sys.executable, 'build.py'], cwd=self.root,
+                                    capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0, 'Conflicting legacy routes must fail rendering')
+            self.assertIn('Slug conflicts', result.stderr, 'Failure must report the conflicting route')
+            page.openList()
+            page.openPost(revisedTitle)
+            self.assertIn(revisedBody, page.articleText, 'A render failure must retain the last good article')
+            page.openList()
+            self.assertEqual(self._readFeed(page), revisedFeed, 'A render failure must retain the last good feed')
+        finally:
+            conflict.unlink()
+
         self._writeArticle(revisedTitle, revisedBody, draft=True)
         self._build()
 

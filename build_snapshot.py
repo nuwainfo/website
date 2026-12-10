@@ -163,11 +163,9 @@ class SnapshotRenderer(Renderer):
             if target.exists():
                 shutil.rmtree(target)
 
-        print('Site output:', site)
-
-
 def build():
-    SiteBuilder(ROOT / 'site', SnapshotRenderer(ROOT)).build()
+    site = SiteBuilder(ROOT / 'site', SnapshotRenderer(ROOT)).build()
+    print('Site output:', site)
 
 
 if __name__ == '__main__':
