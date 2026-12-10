@@ -86,6 +86,7 @@ def ensure_assets(root: Path):
                 raise ValueError('Unsafe asset archive member: '+member.name)
         tar.extractall(root)
 
+
 class EditorialRenderer(Renderer):
     def __init__(self, root: Path):
         self.root = root
@@ -111,6 +112,7 @@ class EditorialRenderer(Renderer):
                 data,text=MarkdownDocument.readParts(src)
                 page=render_page('page.html.j2',dict(heading=data.get('title',title),content_html=MD(text)))
                 emit(site, base/name/'index.html',page,locale,data.get('title',title),text[:180])
+
         articles=[]
         for md in sorted((self.root/'content/zh-hant/blog/archive').glob('*.md')):
             meta,body=MarkdownDocument.readParts(md)
@@ -119,6 +121,7 @@ class EditorialRenderer(Renderer):
             page=render_page('article.html.j2',dict(article=post))
             emit(site, Path('zh')/'blog'/meta['slug']/'index.html',page,'zh-hant',post['title'],post['description'],canonical='https://www.nuwainfo.com/zh/blog/'+meta['slug']+'/')
         articles.sort(key=lambda p:(p['date'],p['title']),reverse=True)
+
         per_page=12
         for locale,prefix in LOCALES.items():
             root='/' if not prefix else '/'+prefix+'/'
@@ -145,6 +148,7 @@ class EditorialRenderer(Renderer):
                 if page_no==1:outpath=Path(prefix)/'blog/index.html'
                 else:outpath=Path(prefix)/'blog/page'/str(page_no)/'index.html'
                 emit(site, outpath,body,locale,labels[0],labels[1])
+
         # Preserve theme and Nuwa CSS/JS/images for exact styling. Prefer original assets over rewrites.
         output.copyAssets(self.root / 'static', Path('static'))
         if (self.root / 'content/assets').is_dir():

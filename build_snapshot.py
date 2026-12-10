@@ -120,6 +120,7 @@ class SnapshotRenderer(Renderer):
 
         from strip_blog_engagement import remove_engagement
         remove_engagement(site)
+
         home = site / 'zh-hant' / 'index.html'
         if not home.is_file():
             raise AssertionError('Missing original Traditional Chinese homepage')
@@ -146,14 +147,17 @@ class SnapshotRenderer(Renderer):
         )
         (site / 'robots.txt').write_text('User-agent: *\nDisallow: /\n', encoding='utf8')
         (site / '_headers').write_text('/*\n  X-Robots-Tag: noindex, nofollow\n', encoding='utf8')
+
         # Preview-only: point dynamic shopping links to the still-live Django site.
         # REMOVE/REPLACE before production DNS cutover to avoid a redirect loop.
         (site / '_redirects').write_text('/shop/* https://www.nuwainfo.com/shop/:splat 302\n', encoding='utf8')
+
         # Shop is a separate dynamic service, not a usable part of a static snapshot.
         # An HTML link in the snapshot may still point to /shop; do not generate a fake checkout.
         for banned in ('shop', 'captcha', 'cdn-cgi'):
             target = site / banned
-            if target.exists():shutil.rmtree(target)
+            if target.exists():
+                shutil.rmtree(target)
 
         print('Site output:', site)
 
