@@ -91,6 +91,7 @@ def build():
     ensure_assets()
     output = BuildDirectory(OUT)
     output.reset()
+
     for locale,prefix in LOCALES.items():
         root='/' if not prefix else '/'+prefix+'/'
         base=Path(prefix)
@@ -123,6 +124,7 @@ def build():
         # Fresh articles are Markdown with the same metadata model as Company Notes.
         fresh=[]
         catalog = ArticleCatalog(ROOT / 'content' / locale / 'blog/posts', recursive=False)
+
         for article in catalog.visibleArticles():
             meta, body = article.metadata, article.body
             slug = article.slug

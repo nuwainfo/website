@@ -99,12 +99,14 @@ def disable_obsolete_cms_asset_rewriter():
 def build():
     output = BuildDirectory(OUT)
     output.reset()
+
     # Base licensed TopTen assets are also used by the optional editorial mode.
     from build_editorial import ensure_assets
     ensure_assets()
     static = ROOT / 'static'
     if static.exists():
         output.copyAssets(static, Path('static'))
+
     pages = extract_archive('html')
     assets = extract_archive('assets')
     from markdown_overlay import apply

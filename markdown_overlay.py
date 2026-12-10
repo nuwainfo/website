@@ -169,6 +169,7 @@ def overlay_fresh_posts():
     listing_doc=soup_doc(listing)
     card_host=listing_doc.select_one('article.entry.post-standard')
     if card_host is None:raise ValueError('No captured Blog listing cards')
+
     for locale in LANGS:
         folder=ROOT/'content'/locale/'blog'/'posts'
         if not folder.exists():continue
@@ -177,6 +178,7 @@ def overlay_fresh_posts():
                            key=lambda article: (int(bool(article.metadata.get('featured', False))),
                                                 str(article.metadata.get('date', ''))),
                            reverse=True)
+
         for article in available:
             slug = article.slug
             meta, body = article.metadata, article.body
@@ -187,10 +189,12 @@ def overlay_fresh_posts():
             if dst.exists():raise ValueError(f'Slug conflicts with existing legacy route: {dst}')
             dst.parent.mkdir(parents=True,exist_ok=True)
             write_doc(dst,doc)
+
             if locale=='zh-hant':
                 card=new_article_card(listing_doc,meta,f'/zh-hant/blog/{slug}/')
                 card_host.insert_before(card)
             total+=1
+
     if total:write_doc(listing,listing_doc)
     return total
 

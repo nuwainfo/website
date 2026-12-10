@@ -65,6 +65,7 @@ class CoreFlowTest(BrowserTestBase):
         revisedBody = 'Revised publication body for the CMS acceptance flow.'
         self._writeArticle(revisedTitle, revisedBody)
         self._build()
+
         page.openList()
         page.openPost(revisedTitle)
         self.assertEqual(urlparse(self.browser.current_url).path, self.ROUTE,
@@ -74,6 +75,7 @@ class CoreFlowTest(BrowserTestBase):
 
         self._writeArticle(revisedTitle, revisedBody, draft=True)
         self._build()
+
         page.openList()
         self.assertFalse(page.containsPost(revisedTitle), 'Drafts must not appear in the listing')
         with self.assertRaises(HTTPError) as error:
