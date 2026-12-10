@@ -153,3 +153,15 @@ draft articles are excluded, and archived legacy articles remain outside the fee
 Feed discovery appears in blog listing and fresh article heads; the preview feed
 URLs target the stable Pages preview domain, not the current Django production site.
 The preview remains noindex and does not publish a search sitemap.
+
+## Cross-repository CMS compatibility gate
+
+The private `Validate Nuwa preview` workflow resolves one immutable CMS SHA and
+runs the core suite, Company Notes full validation, Nuwa snapshot and Nuwa
+editorial suites together. Normal pushes/PRs use the committed dependency pin.
+The daily schedule and manual dispatch test public CMS main (or an explicitly
+reviewed candidate SHA). No credentials are forwarded, no candidate artifact is
+uploaded and no public website is deployed by the compatibility run. Only run
+reviewed CMS revisions against this private repository. To release, run the gate
+for the candidate, inspect all four results, then update both consumer pins in
+reviewed PRs and merge after their checks pass. Candidate tests do not change pins.
