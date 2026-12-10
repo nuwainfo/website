@@ -9,6 +9,7 @@ from collections import defaultdict
 import os,re,shutil,yaml,html,tarfile,io
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 import mistune
+from nuwa_cms import ArticleCatalog, BuildDirectory, MarkdownDocument
 ROOT=Path(__file__).resolve().parent
 OUT=ROOT/'site'
 ENV=Environment(loader=FileSystemLoader(str(ROOT/'templates')),autoescape=select_autoescape(['html','j2']))
@@ -60,12 +61,6 @@ PAGES={
  }
 }
 
-def load_frontmatter(path):
-    raw=path.read_text(encoding='utf-8')
-    if not raw.startswith('---\n'):raise ValueError(f'{path} frontmatter missing')
-    front,body=raw[4:].split('\n---\n',1)
-    return yaml.safe_load(front),body
-
 def emit(path,body,locale,title,desc,canonical=None):
     outfile=OUT/path
     outfile.parent.mkdir(parents=True,exist_ok=True)
@@ -94,8 +89,8 @@ def ensure_assets():
 
 def build():
     ensure_assets()
-    if OUT.exists():shutil.rmtree(OUT)
-    OUT.mkdir()
+    output = BuildDirectory(OUT)
+    output.reset()
     for locale,prefix in LOCALES.items():
         root='/' if not prefix else '/'+prefix+'/'
         base=Path(prefix)
@@ -108,12 +103,12 @@ def build():
             if not src.is_file():
                 src.parent.mkdir(parents=True,exist_ok=True)
                 src.write_text('---\ntitle: '+yaml.safe_dump(title,allow_unicode=True).strip()+'\n---\n\n'+body+'\n',encoding='utf-8')
-            data,text=load_frontmatter(src)
+            data,text=MarkdownDocument.readParts(src)
             page=render_page('page.html.j2',dict(heading=data.get('title',title),content_html=MD(text)))
             emit(base/name/'index.html',page,locale,data.get('title',title),text[:180])
     articles=[]
     for md in sorted((ROOT/'content/zh-hant/blog/archive').glob('*.md')):
-        meta,body=load_frontmatter(md)
+        meta,body=MarkdownDocument.readParts(md)
         post=dict(title=meta['title'],slug=meta['slug'],date=str(meta['date']),author=meta['author'],cover=meta.get('featured_image',''),description=meta.get('description',''),body=body,url='/zh/blog/'+meta['slug']+'/',archived=True)
         articles.append(post)
         page=render_page('article.html.j2',dict(article=post))
@@ -127,11 +122,10 @@ def build():
                 'zh-hans':('文章及历史归档','历史文章的原文为繁体中文。','下一页')}[locale]
         # Fresh articles are Markdown with the same metadata model as Company Notes.
         fresh=[]
-        for mdfile in sorted((ROOT/'content'/locale/'blog/posts').glob('*.md')):
-            meta,body=load_frontmatter(mdfile)
-            if meta.get('draft',False):continue
-            slug=str(meta['slug']).strip('/')
-            if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*',slug):raise ValueError(f'Invalid post slug {mdfile}: {slug}')
+        catalog = ArticleCatalog(ROOT / 'content' / locale / 'blog/posts', recursive=False)
+        for article in catalog.visibleArticles():
+            meta, body = article.metadata, article.body
+            slug = article.slug
             post=dict(title=meta['title'],slug=slug,date=str(meta['date']),author=meta.get('author','Nuwa Information'),cover=meta.get('featured_image',''),description=meta.get('description',''),body=MD(body),url=root+'blog/'+slug+'/',archived=False)
             fresh.append(post)
             page=render_page('article.html.j2',dict(article=post))
@@ -146,8 +140,9 @@ def build():
             else:outpath=Path(prefix)/'blog/page'/str(page_no)/'index.html'
             emit(outpath,body,locale,labels[0],labels[1])
     # Preserve theme and Nuwa CSS/JS/images for exact styling. Prefer original assets over rewrites.
-    shutil.copytree(ROOT/'static',OUT/'static')
-    if (ROOT/'content/assets').is_dir():shutil.copytree(ROOT/'content/assets',OUT/'assets')
+    output.copyAssets(ROOT / 'static', Path('static'))
+    if (ROOT / 'content/assets').is_dir():
+        output.copyAssets(ROOT / 'content/assets', Path('assets'))
     (OUT/'robots.txt').write_text('User-agent: *\nDisallow: /\n',encoding='utf-8')
     (OUT/'_headers').write_text('/*\n  X-Robots-Tag: noindex, nofollow\n  X-Content-Type-Options: nosniff\n',encoding='utf-8')
     print('built',len(list(OUT.rglob('index.html'))),'HTML pages;',len(articles),'archive articles')

@@ -132,3 +132,12 @@ See [Content source audit](docs/content-audit.md) for evidence, route-by-route s
 - [Migration history and current limitations](docs/migration.md)
 - [HTTrack source import](docs/source-import.md)
 - [Production cutover checklist](docs/cutover-checklist.md)
+
+## Shared publishing library
+
+[Nuwa CMS](https://github.com/nuwainfo/nuwa-cms) provides Markdown/frontmatter parsing,
+article discovery, draft filtering, article identity and output-directory management.
+The reviewed revision is pinned in `requirements.txt`. The snapshot and editorial
+renderers use that installed library while retaining the private TopTen assets,
+legacy article URLs and the preview's noindex policy. No production cutover or new
+indexing behavior is implied by this dependency.

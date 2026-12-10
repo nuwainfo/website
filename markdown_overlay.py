@@ -7,25 +7,15 @@ New posts reuse the legacy blog-detail/card DOM with existing theme classes.
 from __future__ import annotations
 from pathlib import Path
 import hashlib,json,re,html
-import yaml,mistune
+import mistune
+from nuwa_cms import ArticleCatalog, MarkdownDocument
 from bs4 import BeautifulSoup
 
 ROOT=Path(__file__).resolve().parent
 OUT=ROOT/'site'
 MD=mistune.create_markdown(escape=False,plugins=['table','strikethrough'])
 BASELINE=ROOT/'data'/'markdown-baseline.json'
-VALID_SLUG=re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
 LANGS={'zh-hant':'zh-hant','en':'en','zh-hans':'zh-hans'}
-
-def frontmatter(p:Path):
-    raw=p.read_text(encoding='utf-8')
-    if not raw.startswith('---\n'):
-        raise ValueError(f'{p}: YAML frontmatter required')
-    m=re.match(r'\A---\n(.*?)\n---\n(.*)',raw,re.S)
-    if not m:raise ValueError(f'{p}: invalid frontmatter delimiter')
-    data=yaml.safe_load(m.group(1)) or {}
-    if not isinstance(data,dict):raise ValueError(f'{p}: frontmatter must be mapping')
-    return data,m.group(2)
 
 def changed(p:Path,hashes:dict)->bool:
     return hashlib.sha256(p.read_bytes()).hexdigest()!=hashes.get(p.relative_to(ROOT).as_posix())
@@ -56,7 +46,7 @@ def overlay_pages(hashes):
         md=ROOT/'content'/'zh-hant'/'pages'/f'{name}.md'
         if not md.exists():continue
         if not changed(md,hashes):continue
-        meta,body=frontmatter(md)
+        meta,body=MarkdownDocument.readParts(md)
         dest=OUT/'zh-hant'/route/'index.html'
         if not dest.is_file():raise ValueError(f'Original page missing: {dest}')
         doc=soup_doc(dest);replace_sections(doc,body)
@@ -130,7 +120,7 @@ def overlay_archive(hashes):
     touched=[]
     for md in sorted((ROOT/'content/zh-hant/blog/archive').glob('*.md')):
         if not changed(md,hashes):continue
-        meta,body=frontmatter(md)
+        meta,body=MarkdownDocument.readParts(md)
         slug=str(meta['slug']).strip('/')
         dest=OUT/'zh-hant'/'blog'/slug/'index.html'
         if not dest.is_file():raise ValueError(f'Captured archive route absent: {slug}')
@@ -182,20 +172,18 @@ def overlay_fresh_posts():
     for locale in LANGS:
         folder=ROOT/'content'/locale/'blog'/'posts'
         if not folder.exists():continue
-        available=[]
-        for src in folder.glob('*.md'):
-            meta,body=frontmatter(src)
-            if meta.get('draft') is not True:
-                available.append((src,meta,body))
-        available.sort(key=lambda x:(int(bool(x[1].get('featured',False))),str(x[1].get('date',''))),reverse=True)
-        for src,meta,body in available:
-            if meta.get('draft') is True:continue
-            slug=str(meta.get('slug',''))
-            if not VALID_SLUG.fullmatch(slug):raise ValueError(f'Invalid slug {slug} in {src}')
+        catalog = ArticleCatalog(folder, recursive=False)
+        available = sorted(catalog.visibleArticles(),
+                           key=lambda article: (int(bool(article.metadata.get('featured', False))),
+                                                str(article.metadata.get('date', ''))),
+                           reverse=True)
+        for article in available:
+            slug = article.slug
+            meta, body = article.metadata, article.body
             doc=BeautifulSoup(str(sample),'html.parser')
             meta=dict(meta,language={'zh-hant':'zh-Hant','en':'en','zh-hans':'zh-Hans'}[locale])
             change_article(doc,meta,body,new_post=True)
-            dst=OUT/locale/'blog'/slug/'index.html'
+            dst = OUT / locale / article.route / 'index.html'
             if dst.exists():raise ValueError(f'Slug conflicts with existing legacy route: {dst}')
             dst.parent.mkdir(parents=True,exist_ok=True)
             write_doc(dst,doc)

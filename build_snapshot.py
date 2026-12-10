@@ -9,6 +9,8 @@ from pathlib import Path
 import re
 import io, zipfile, shutil, hashlib, json
 
+from nuwa_cms import BuildDirectory
+
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / 'site'
 
@@ -95,14 +97,14 @@ def disable_obsolete_cms_asset_rewriter():
 
 
 def build():
-    if OUT.exists(): shutil.rmtree(OUT)
-    OUT.mkdir()
+    output = BuildDirectory(OUT)
+    output.reset()
     # Base licensed TopTen assets are also used by the optional editorial mode.
     from build_editorial import ensure_assets
     ensure_assets()
     static = ROOT / 'static'
     if static.exists():
-        shutil.copytree(static, OUT / 'static', dirs_exist_ok=True)
+        output.copyAssets(static, Path('static'))
     pages = extract_archive('html')
     assets = extract_archive('assets')
     from markdown_overlay import apply
