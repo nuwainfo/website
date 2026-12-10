@@ -42,13 +42,13 @@ jobs:
 
   core:
     needs: resolve
-    uses: nuwainfo/nuwa-cms/.github/workflows/test.yml@50d60f7b453d8c055300985bbc789c707bb492ea38dcd36f0ac47a8d5775ec3f
+    uses: nuwainfo/nuwa-cms/.github/workflows/test.yml@49c3bf1e1df9571febc6dad24ab2b19302974070bde77eb41dfe6100ac725fa2
     with:
       cmsRevision: ${{ needs.resolve.outputs.cmsRevision }}
 
   companyNotes:
     needs: resolve
-    uses: company-notes/website/.github/workflows/validate.yml@9a02170b08ecca1472c80e1a3797c832ecf2087c
+    uses: company-notes/website/.github/workflows/validate.yml@d5985f67ab32830a3957838f256358bac9966774
     with:
       sourceRef: main
       cmsRevision: ${{ needs.resolve.outputs.cmsRevision }}
@@ -78,10 +78,8 @@ jobs:
           grep -q 'Search Engine Optimization!' site/zh-hant/index.html
           grep -q 'noindex' site/_headers
           python -c "from pathlib import Path; p=list(Path('site/zh-hant/blog').rglob('index.html')); assert len(p)>70, len(p)"
-      - name: Snapshot regression tests
-        run: python -m unittest tests.SnapshotTest -v
-      - name: Test article publishing and revisions in real Chrome
-        run: python -m unittest tests.CoreFlowTest -v
+      - name: Run the complete snapshot and real Chrome acceptance suite
+        run: python -m tests.AcceptanceSuites
       - name: Audit captured company content and provenance
         run: python tools/audit_content.py
       - uses: actions/upload-artifact@v4
@@ -103,9 +101,28 @@ jobs:
       - uses: nuwainfo/nuwa-cms/.github/actions/install-consumer@15752feeb3724801fd7083a3ca530116131469160622fe4bbb545565fbbcf24a
         with:
           cmsRevision: ${{ needs.resolve.outputs.cmsRevision }}
-      - name: Test the complete editorial archive build
-        run: python -m unittest tests.EditorialBuildTest -v
-      - name: Verify optional editorial pagination in Chrome
-        run: python -m unittest tests.EditorialPaginationTest -v
+      - name: Run the complete editorial build and Chrome acceptance suite
+        run: python -m tests.AcceptanceSuites --editorial
+  releaseGate:
+    name: Private CMS release gate
+    if: always()
+    needs: [resolve, core, companyNotes, build, editorial]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every acceptance suite to succeed
+        env:
+          RESOLVE_RESULT: ${{ needs.resolve.result }}
+          CORE_RESULT: ${{ needs.core.result }}
+          COMPANY_RESULT: ${{ needs.companyNotes.result }}
+          SNAPSHOT_RESULT: ${{ needs.build.result }}
+          EDITORIAL_RESULT: ${{ needs.editorial.result }}
+          CMS_REVISION: ${{ needs.resolve.outputs.cmsRevision }}
+        shell: bash
+        run: |
+          printf 'Revision: %s\nResolve: %s\nCore: %s\nCompany Notes: %s\nSnapshot: %s\nEditorial: %s\n' "$CMS_REVISION" "$RESOLVE_RESULT" "$CORE_RESULT" "$COMPANY_RESULT" "$SNAPSHOT_RESULT" "$EDITORIAL_RESULT"
+          [[ "$CMS_REVISION" =~ ^[0-9a-f]{64}$ ]]
+          for result in "$RESOLVE_RESULT" "$CORE_RESULT" "$COMPANY_RESULT" "$SNAPSHOT_RESULT" "$EDITORIAL_RESULT"; do
+            test "$result" = success
+          done
 # Cloudflare Pages: pip install -r requirements.txt && python build.py -> site
 # No custom domain during review. DNS, existing Django CMS and shop are untouched.

@@ -25,40 +25,40 @@ class SnapshotTest(unittest.TestCase):
         for base in ('static','media'):
             norm=re.sub(r'(["\'])(?:\.\./)+'+base+r'/',r'\1/'+base+'/',norm)
         norm=re.sub(r'(["\'])(?:\.\./)+(ajax\.googleapis\.com|www\.prismglobalmarketing\.com)/',r'\1/\2/',norm)
-        self.assertEqual(norm,built)
-        self.assertIn('Search Engine Optimization!',built)
+        self.assertEqual(norm, built, 'The unchanged homepage must match the original snapshot')
+        self.assertIn('Search Engine Optimization!', built, 'Original homepage copy must remain visible')
     def testAssetsHaveAbsoluteUrls(self):
         html=(OUT/'zh-hant/index.html').read_text()
         for asset in ['css/vendors/Bootstrap/bootstrap.min.css','css/plugins/navigation.min.css','css/main.css','css/theme-font.min.css','css/MyStyle.css']:
-            self.assertIn('href="/static/'+asset+'"',html)
-            self.assertGreater((OUT/'static'/asset).stat().st_size,100)
-    def testCmsShimDoesNotRewriteWorkingCssAfterLoad(self):
+            self.assertIn('href="/static/'+asset+'"', html, f'Asset must have an absolute URL: {asset}')
+            self.assertGreater((OUT/'static'/asset).stat().st_size, 100, f'Asset must not be empty: {asset}')
+    def testCMSShimDoesNotRewriteWorkingCSSAfterLoad(self):
         """CSS must not flash away when the legacy CMS DOM-ready code executes."""
         script=(OUT/'static/js/FixTemplate.js').read_text(encoding='utf-8')
-        self.assertIn('FixCMS:cmsboilerplatetagstart=',script)
-        self.assertNotIn("var allLink = $j('link, script').each",script)
-        self.assertNotIn("tag.attr('href', newHref)",script)
-        self.assertNotIn("CMS_STATIC + href",script)
+        self.assertIn('FixCMS:cmsboilerplatetagstart=', script, 'Required legacy CMS placeholder must remain')
+        self.assertNotIn("var allLink = $j('link, script').each", script, 'The obsolete link rewrite must be removed')
+        self.assertNotIn("tag.attr('href', newHref)", script, 'The shim must not replace stylesheet URLs')
+        self.assertNotIn("CMS_STATIC + href", script, 'The shim must not prepend the obsolete static prefix')
         soup=BeautifulSoup((OUT/'zh-hant/index.html').read_text(encoding='utf-8'),'html.parser')
         css=soup.select('link[rel="stylesheet"][href^="/static/"]')
-        self.assertGreaterEqual(len(css),5)
+        self.assertGreaterEqual(len(css), 5, 'The original theme stylesheets must remain linked')
         for tag in css:
             self.assertTrue((OUT/tag['href'].lstrip('/')).is_file(),tag['href'])
 
     def testMissingAssetRequestsCannotBeServedAsHtmlSpaFallback(self):
-        self.assertTrue((OUT/'404.html').is_file())
+        self.assertTrue((OUT/'404.html').is_file(), 'A missing route must have a dedicated error page')
         body=(OUT/'404.html').read_text(encoding='utf-8')
-        self.assertIn('404',body)
-        self.assertIn('noindex',body)
+        self.assertIn('404', body, 'The error page must identify a missing route')
+        self.assertIn('noindex', body, 'The error page must not be indexed')
 
     def testNoFakeDynamicPages(self):
-        self.assertFalse((OUT/'shop').exists())
-        self.assertFalse((OUT/'captcha').exists())
-        self.assertIn('noindex',(OUT/'_headers').read_text())
+        self.assertFalse((OUT/'shop').exists(), 'The preview must not expose a fake shop')
+        self.assertFalse((OUT/'captcha').exists(), 'The preview must not expose a fake captcha')
+        self.assertIn('noindex', (OUT/'_headers').read_text(), 'Preview hosting must prohibit indexing')
     def testBlogHasNoLegacyCommentsLikesOrPublicViews(self):
         """None of the captured posts should expose nonfunctional counters/forms."""
         pages=list(OUT.rglob('blog/**/*.html'))
-        self.assertGreater(len(pages),70)
+        self.assertGreater(len(pages), 70, 'The historical blog archive must remain available')
         checked=0
         for path in pages:
             soup=BeautifulSoup(path.read_text(encoding='utf-8'),'html.parser')
@@ -79,16 +79,16 @@ class SnapshotTest(unittest.TestCase):
                     str(path),
                 )
             checked+=1
-        self.assertGreater(checked,70)
+        self.assertGreater(checked, 70, 'The audit must inspect the historical blog archive')
         # The article's useful metadata is not removed.
         index=BeautifulSoup((OUT/'zh-hant/blog/index.html').read_text(encoding='utf-8'),'html.parser')
         info=index.select_one('.article-info')
-        self.assertIsNotNone(info)
-        self.assertIn('作者',info.get_text(' ',strip=True))
-        self.assertIn('日期',info.get_text(' ',strip=True))
+        self.assertIsNotNone(info, 'The article listing must retain its metadata')
+        self.assertIn('作者', info.get_text(' ', strip=True), 'The article listing must show the author')
+        self.assertIn('日期', info.get_text(' ', strip=True), 'The article listing must show the date')
 
 
-    def testCompanyPagesEqualOriginalHttrackWhenUnedited(self):
+    def testCompanyPagesEqualOriginalHTTrackWhenUnedited(self):
         """Captured About/Services must not be replaced with invented or historical copy."""
         hashes=json.loads((ROOT/'data/markdown-baseline.json').read_text(encoding='utf-8'))
         packed=b''.join(p.read_bytes() for p in sorted((ROOT/'.snapshot').glob('html-*.part')))
@@ -110,7 +110,7 @@ class SnapshotTest(unittest.TestCase):
 
     def testArchiveHasDetailPages(self):
         pages=list((OUT/'zh-hant/blog').rglob('index.html'))
-        self.assertGreater(len(pages),70)
+        self.assertGreater(len(pages), 70, 'The historical blog archive must remain available')
     def testNewBlogCardNeverInheritsOldArticleMetrics(self):
         template=BeautifulSoup((OUT/'zh-hant/blog/index.html').read_text(),'html.parser')
         data={'title':'測試新文章','slug':'a-new-post','date':'2026-10-31','author':'作者甲',
@@ -119,15 +119,16 @@ class SnapshotTest(unittest.TestCase):
         card=MarkdownOverlay(ROOT, OUT).newArticleCard(template,data,'/zh-hant/blog/a-new-post/')
         content=card.get_text(' ',strip=True)
         for fragment in ('測試新文章','作者甲','2026-10-31','AI','MCP'):
-            self.assertIn(fragment,content)
-        self.assertNotIn('瀏覽：',content)
-        self.assertNotIn('按讚：',content)
-        self.assertNotIn('How',content)
-        self.assertEqual(card.select_one('h2.post-title a')['href'],'/zh-hant/blog/a-new-post/')
+            self.assertIn(fragment, content, f'The new article card must include {fragment}')
+        self.assertNotIn('瀏覽：', content, 'The new article must not inherit view counts')
+        self.assertNotIn('按讚：', content, 'The new article must not inherit like counts')
+        self.assertNotIn('How', content, 'The new article must not inherit the old title')
+        self.assertEqual(card.select_one('h2.post-title a')['href'], '/zh-hant/blog/a-new-post/',
+                         'The new card must link to the new article')
     def testEditorialBaselineAndSources(self):
         hashes=json.loads((ROOT/'data/markdown-baseline.json').read_text())
-        self.assertEqual(len(hashes),103)
-        self.assertTrue((ROOT/'content/zh-hant/pages/about.md').is_file())
-        self.assertTrue((ROOT/'content/zh-hant/pages/services.md').is_file())
+        self.assertEqual(len(hashes), 103, 'The reference capture must retain all baseline fingerprints')
+        self.assertTrue((ROOT/'content/zh-hant/pages/about.md').is_file(), 'About source must exist')
+        self.assertTrue((ROOT/'content/zh-hant/pages/services.md').is_file(), 'Services source must exist')
 
 if __name__=='__main__':unittest.main()
