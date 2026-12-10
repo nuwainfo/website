@@ -176,7 +176,9 @@ def overlay_fresh_posts():
 
     for locale in config.locales.values():
         folder = ROOT / 'content' / locale.key / 'blog' / 'posts'
-        if not folder.exists():continue
+        if not folder.exists():
+            continue
+
         catalog = ArticleCatalog(folder, recursive=False)
         available = sorted(catalog.visibleArticles(),
                            key=lambda article: (int(bool(article.metadata.get('featured', False))),
@@ -196,9 +198,12 @@ def overlay_fresh_posts():
             if locale.key == 'zh-hant':
                 card = new_article_card(listing_doc, meta, locale.path + article.route)
                 card_host.insert_before(card)
+
             total+=1
 
-    if total:write_doc(listing,listing_doc)
+    if total:
+        write_doc(listing,listing_doc)
+
     return total
 
 def apply():
