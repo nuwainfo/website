@@ -4,18 +4,69 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      cmsRevision:
+        description: Reviewed CMS SHA-256 commit (empty tests current public main)
+        required: false
+        type: string
+  schedule:
+    - cron: '21 20 * * *'
 permissions:
   contents: read
 jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      cmsRevision: ${{ steps.revision.outputs.cmsRevision }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Resolve one exact revision for every suite
+        id: revision
+        env:
+          REQUESTED_REVISION: ${{ inputs.cmsRevision }}
+          EVENT_NAME: ${{ github.event_name }}
+        shell: bash
+        run: |
+          if [[ -n "$REQUESTED_REVISION" ]]; then
+            revision="$REQUESTED_REVISION"
+          elif [[ "$EVENT_NAME" == schedule || "$EVENT_NAME" == workflow_dispatch ]]; then
+            revision="$(GIT_DEFAULT_HASH=sha256 git ls-remote https://github.com/nuwainfo/nuwa-cms.git refs/heads/main | cut -f1)"
+          else
+            revision="$(sed -nE 's|^nuwa-cms @ git\+https://github\.com/nuwainfo/nuwa-cms\.git@([0-9a-f]{64})$|\1|p' requirements.txt)"
+          fi
+          [[ "$revision" =~ ^[0-9a-f]{64}$ ]]
+          echo "cmsRevision=$revision" >> "$GITHUB_OUTPUT"
+          echo "Testing Nuwa CMS $revision"
+
+  core:
+    needs: resolve
+    uses: nuwainfo/nuwa-cms/.github/workflows/test.yml@50d60f7b453d8c055300985bbc789c707bb492ea38dcd36f0ac47a8d5775ec3f
+    with:
+      cmsRevision: ${{ needs.resolve.outputs.cmsRevision }}
+
+  companyNotes:
+    needs: resolve
+    uses: company-notes/website/.github/workflows/validate.yml@a4ef7c4b3d218f828b6ac9def6f9055cf00747c2
+    with:
+      sourceRef: main
+      cmsRevision: ${{ needs.resolve.outputs.cmsRevision }}
+
   build:
+    needs: resolve
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
           cache: pip
-      - run: pip install -r requirements.txt -r REQUIREMENTS_TEST.txt
+      - uses: nuwainfo/nuwa-cms/.github/actions/install-consumer@15752feeb3724801fd7083a3ca530116131469160622fe4bbb545565fbbcf24a
+        with:
+          cmsRevision: ${{ needs.resolve.outputs.cmsRevision }}
       - run: python build.py
       - name: Verify faithful site and preview safety
         run: |
@@ -34,18 +85,24 @@ jobs:
       - name: Audit captured company content and provenance
         run: python tools/audit_content.py
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
         with:
           name: nuwainfo-1to1-preview
           path: site/
   editorial:
+    needs: resolve
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
           cache: pip
-      - run: pip install -r requirements.txt -r REQUIREMENTS_TEST.txt
+      - uses: nuwainfo/nuwa-cms/.github/actions/install-consumer@15752feeb3724801fd7083a3ca530116131469160622fe4bbb545565fbbcf24a
+        with:
+          cmsRevision: ${{ needs.resolve.outputs.cmsRevision }}
       - name: Test the complete editorial archive build
         run: python -m unittest tests.EditorialBuildTest -v
       - name: Verify optional editorial pagination in Chrome
