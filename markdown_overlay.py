@@ -11,11 +11,13 @@ import mistune
 from nuwa_cms import ArticleCatalog, MarkdownDocument
 from bs4 import BeautifulSoup
 
+from SiteConfig import NuwaSiteConfig
+
 ROOT=Path(__file__).resolve().parent
 OUT=ROOT/'site'
 MD=mistune.create_markdown(escape=False,plugins=['table','strikethrough'])
 BASELINE=ROOT/'data'/'markdown-baseline.json'
-LANGS={'zh-hant':'zh-hant','en':'en','zh-hans':'zh-hans'}
+
 
 def changed(p:Path,hashes:dict)->bool:
     return hashlib.sha256(p.read_bytes()).hexdigest()!=hashes.get(p.relative_to(ROOT).as_posix())
@@ -170,8 +172,10 @@ def overlay_fresh_posts():
     card_host=listing_doc.select_one('article.entry.post-standard')
     if card_host is None:raise ValueError('No captured Blog listing cards')
 
-    for locale in LANGS:
-        folder=ROOT/'content'/locale/'blog'/'posts'
+    config = NuwaSiteConfig(ROOT)
+
+    for locale in config.locales.values():
+        folder = ROOT / 'content' / locale.key / 'blog' / 'posts'
         if not folder.exists():continue
         catalog = ArticleCatalog(folder, recursive=False)
         available = sorted(catalog.visibleArticles(),
@@ -180,18 +184,17 @@ def overlay_fresh_posts():
                            reverse=True)
 
         for article in available:
-            slug = article.slug
             meta, body = article.metadata, article.body
             doc=BeautifulSoup(str(sample),'html.parser')
-            meta=dict(meta,language={'zh-hant':'zh-Hant','en':'en','zh-hans':'zh-Hans'}[locale])
+            meta = dict(meta, language=locale.language)
             change_article(doc,meta,body,new_post=True)
-            dst = OUT / locale / article.route / 'index.html'
+            dst = OUT / locale.prefix / article.route / 'index.html'
             if dst.exists():raise ValueError(f'Slug conflicts with existing legacy route: {dst}')
             dst.parent.mkdir(parents=True,exist_ok=True)
             write_doc(dst,doc)
 
-            if locale=='zh-hant':
-                card=new_article_card(listing_doc,meta,f'/zh-hant/blog/{slug}/')
+            if locale.key == 'zh-hant':
+                card = new_article_card(listing_doc, meta, locale.path + article.route)
                 card_host.insert_before(card)
             total+=1
 
