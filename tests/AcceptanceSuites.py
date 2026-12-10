@@ -16,9 +16,11 @@ class AcceptanceSuites:
         discovered = {'tests.' + '.'.join(path.relative_to(directory).with_suffix('').parts)
                       for path in directory.rglob('*Test.py')}
         configured = cls.SNAPSHOT + cls.EDITORIAL
+
         if len(configured) != len(set(configured)) or discovered != set(configured):
             raise ValueError(f'Acceptance suite inventory differs: unassigned={discovered - set(configured)}, '
                              f'missing={set(configured) - discovered}, or duplicate module')
+
         if list(directory.rglob('test_*.py')):
             raise ValueError('Acceptance modules must use the CamelCase *Test.py naming convention')
 
@@ -29,6 +31,7 @@ class AcceptanceSuites:
         modules = cls.EDITORIAL if editorial else cls.SNAPSHOT
         suite = unittest.TestSuite()
         loader = unittest.TestLoader()
+
         for module in modules:
             tests = loader.loadTestsFromName(module)
             if not tests.countTestCases():

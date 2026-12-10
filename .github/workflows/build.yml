@@ -42,13 +42,13 @@ jobs:
 
   core:
     needs: resolve
-    uses: nuwainfo/nuwa-cms/.github/workflows/test.yml@50d60f7b453d8c055300985bbc789c707bb492ea38dcd36f0ac47a8d5775ec3f
+    uses: nuwainfo/nuwa-cms/.github/workflows/test.yml@49c3bf1e1df9571febc6dad24ab2b19302974070bde77eb41dfe6100ac725fa2
     with:
       cmsRevision: ${{ needs.resolve.outputs.cmsRevision }}
 
   companyNotes:
     needs: resolve
-    uses: company-notes/website/.github/workflows/validate.yml@9a02170b08ecca1472c80e1a3797c832ecf2087c
+    uses: company-notes/website/.github/workflows/validate.yml@d5985f67ab32830a3957838f256358bac9966774
     with:
       sourceRef: main
       cmsRevision: ${{ needs.resolve.outputs.cmsRevision }}
