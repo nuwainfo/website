@@ -28,6 +28,7 @@ import sys
 
 import yaml
 
+from nuwa_cms import Article, MarkdownDocument
 from nuwa_cms.testing import BrowserTestBase
 from tests.Pages import BlogPage
 
@@ -108,12 +109,10 @@ class CoreFlowTest(BrowserTestBase):
             broken.unlink()
 
         # A valid new article colliding with a legacy route fails during rendering.
-        archive = self.siteDirectory / 'zh-hant/blog'
-        legacyRoute = next(path.parent.name for path in sorted(archive.glob('*/index.html'))
-                           if path.parent.name not in (self.SLUG, self.REVIEW_SLUG)
-                           and path.parent.name.isascii()
-                           and all(part.isalnum() and part.islower() or part.isdigit()
-                                   for part in path.parent.name.split('-')))
+        archive = self.root / 'content/zh-hant/blog/archive'
+        legacySlugs = (MarkdownDocument.readMetadata(path)['slug'] for path in sorted(archive.glob('*.md')))
+        legacyRoute = next(slug for slug in legacySlugs if Article.SLUG.fullmatch(slug)
+                           and (self.siteDirectory / 'zh-hant/blog' / slug / 'index.html').is_file())
         self._writeArticle('Conflicting legacy route', 'A conflicting article.', slug=legacyRoute)
         conflict = self.root / 'content/zh-hant/blog/posts' / f'2026-12-10-{legacyRoute}.md'
         try:
