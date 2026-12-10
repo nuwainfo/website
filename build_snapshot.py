@@ -107,6 +107,7 @@ class SnapshotRenderer(Renderer):
 
     def prepare(self):
         NuwaArticleCatalog.validateSources(self.root, NuwaSiteConfig(self.root).locales)
+
         LicensedAssets(self.root).ensure()
 
     def render(self, output):

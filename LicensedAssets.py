@@ -18,6 +18,7 @@ class LicensedAssets:
             raise FileNotFoundError('Missing licensed static assets; see README')
 
         compressed = b''.join(part.read_bytes() for part in parts)
+
         with tarfile.open(fileobj=io.BytesIO(compressed), mode='r:gz') as archive:
             for member in archive.getmembers():
                 target = (self.root / member.name).resolve()

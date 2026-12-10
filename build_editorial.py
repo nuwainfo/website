@@ -81,6 +81,7 @@ class EditorialRenderer(Renderer):
 
     def prepare(self):
         NuwaArticleCatalog.validateSources(self.root, LOCALES)
+
         LicensedAssets(self.root).ensure()
 
     def render(self, output):
