@@ -14,7 +14,7 @@ from LicensedAssets import LicensedAssets
 from NuwaArticleCatalog import NuwaArticleCatalog
 from SiteConfig import NuwaSiteConfig
 from SitePublishing import SitePublishing
-from markdown_overlay import apply
+from markdown_overlay import MarkdownOverlay
 from strip_blog_engagement import remove_engagement
 
 ROOT = Path(__file__).resolve().parent
@@ -119,7 +119,7 @@ class SnapshotRenderer(Renderer):
         pages = extract_archive(self.root, site, 'html')
         assets = extract_archive(self.root, site, 'assets')
 
-        apply(self.root, site)
+        MarkdownOverlay(self.root, site).apply()
         normalize_static_urls(site)
         disable_obsolete_cms_asset_rewriter(site)
 
@@ -162,6 +162,7 @@ class SnapshotRenderer(Renderer):
             target = site / banned
             if target.exists():
                 shutil.rmtree(target)
+
 
 def build():
     site = SiteBuilder(ROOT / 'site', SnapshotRenderer(ROOT)).build()

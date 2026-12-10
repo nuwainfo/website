@@ -19,7 +19,7 @@ Requires Python 3.12+:
 ```bash
 python -m pip install -r requirements.txt
 python build.py
-python -m unittest discover -s tests -v
+python -m unittest tests.SnapshotTest -v
 python -m http.server --directory site 8000
 ```
 

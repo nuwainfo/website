@@ -14,194 +14,209 @@ from bs4 import BeautifulSoup
 
 from SiteConfig import NuwaSiteConfig
 
-MD=mistune.create_markdown(escape=False,plugins=['table','strikethrough'])
 
+class MarkdownOverlay:
+    def __init__(self, root: Path, site: Path):
+        self.root = root
+        self.site = site
+        self.markdown = mistune.create_markdown(escape=False, plugins=['table', 'strikethrough'])
 
-def changed(p:Path,hashes:dict,root:Path)->bool:
-    return hashlib.sha256(p.read_bytes()).hexdigest()!=hashes.get(p.relative_to(root).as_posix())
+    def _changed(self, p:Path, hashes:dict)->bool:
+        return hashlib.sha256(p.read_bytes()).hexdigest()!=hashes.get(p.relative_to(self.root).as_posix())
 
-def soup_doc(p:Path):return BeautifulSoup(p.read_text(encoding='utf-8'),'html.parser')
-def write_doc(p:Path,soup):p.write_text(str(soup),encoding='utf-8')
-def body_fragment(body:str):return BeautifulSoup(MD(body),'html.parser')
+    def _readDocument(self, p:Path):return BeautifulSoup(p.read_text(encoding='utf-8'),'html.parser')
 
-def replace_sections(doc,body):
-    old=[s for s in doc.select('section') if ('large-padding' in ' '.join(s.get('class',[])) or 'large-padding-top' in ' '.join(s.get('class',[])))]
-    if not old:raise ValueError('TopTen content sections missing')
-    fragment=body_fragment(body)
-    sections=[s for s in fragment.select('section') if s.parent and s.parent.name!='section']
-    if sections:
-        for s in sections:s.extract()
-        for s in sections:old[0].insert_before(s)
-    else:
-        # Plain Markdown works too. Keep the original layout's container/grid classes.
-        wrap=BeautifulSoup('<section class="large-padding"><div class="container"><div class="row"><div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 nuwa-md-content"></div></div></div></section>','html.parser')
-        block=wrap.select_one('.nuwa-md-content')
-        for child in list(fragment.contents):block.append(child.extract())
-        old[0].insert_before(wrap.section)
-    for section in old:section.decompose()
+    def _writeDocument(self, p:Path,soup):p.write_text(str(soup),encoding='utf-8')
 
-def overlay_pages(root, site, hashes):
-    touched=[]
-    for name,route in [('about','about_us'),('services','service')]:
-        md=root/'content'/'zh-hant'/'pages'/f'{name}.md'
-        if not md.exists():continue
-        if not changed(md,hashes,root):continue
-        meta,body=MarkdownDocument.readParts(md)
-        dest=site/'zh-hant'/route/'index.html'
-        if not dest.is_file():raise ValueError(f'Original page missing: {dest}')
-        doc=soup_doc(dest);replace_sections(doc,body)
-        # The original TopTen page chrome remains, but the Markdown title
-        # must replace demo headings in the page banner and breadcrumb.
-        title=str(meta.get('title') or '').strip()
-        if title:
-            if doc.title: doc.title.string=f'{title} | Nuwa Information'
-            heading=doc.select_one('.crumina-stunning-header h1.page-title')
-            if heading: heading.string=title
-            crumb=doc.select_one('.crumina-stunning-header .breadcrumbs-item.trail-end > span:last-child')
-            if crumb: crumb.string=title
-        write_doc(dest,doc);touched.append(str(dest.relative_to(site)))
-    return touched
+    def _bodyFragment(self, body:str):return BeautifulSoup(self.markdown(body),'html.parser')
 
-def blog_detail_template(site):
-    candidates=sorted((site/'zh-hant'/'blog').glob('*/index.html'))
-    for p in candidates:
-        d=soup_doc(p)
-        if d.select_one('article.entry .post-details-content') and d.select_one('h2.post-title'):
-            return d
-    raise RuntimeError('No captured blog detail template found')
+    def _replaceSections(self, doc,body):
+        old=[s for s in doc.select('section') if ('large-padding' in ' '.join(s.get('class',[])) or 'large-padding-top' in ' '.join(s.get('class',[])))]
+        if not old:raise ValueError('TopTen content sections missing')
 
-def text_list(meta):
-    categories=meta.get('categories') or []
-    if isinstance(categories,str):categories=[categories]
-    tags=meta.get('tags') or []
-    if isinstance(tags,str):tags=[tags]
-    return [f"作者：{meta.get('author','Nuwa Information')}",
-            f"日期：{meta.get('date','')}",
-            "分類："+'、'.join(str(t) for t in categories),
-            "標籤："+'、'.join(str(t) for t in tags)]
+        fragment=self._bodyFragment(body)
+        sections=[s for s in fragment.select('section') if s.parent and s.parent.name!='section']
+        if sections:
+            for s in sections:s.extract()
+            for s in sections:old[0].insert_before(s)
+        else:
+            # Plain Markdown works too. Keep the original layout's container/grid classes.
+            wrap=BeautifulSoup('<section class="large-padding"><div class="container"><div class="row"><div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 nuwa-md-content"></div></div></div></section>','html.parser')
+            block=wrap.select_one('.nuwa-md-content')
+            for child in list(fragment.contents):block.append(child.extract())
+            old[0].insert_before(wrap.section)
 
-def change_article(doc,meta,body,*,new_post=False):
-    target=doc.select_one('.post-details-content > div')
-    if target is None:raise ValueError('Original Blog body container missing')
-    title=meta.get('title','Untitled')
-    title_element=target.select_one('h2.post-title')
-    if title_element:title_element.string=str(title)
-    cover=meta.get('featured_image','')
-    first_image=target.select_one('img')
-    if cover and first_image:
-        first_image['src']=str(cover)
-        first_image['alt']=str(meta.get('featured_image_alt',title))
-    # Original entry hero, image, heading, metadata and sidebar stay in place.
-    # Only *article prose* after its metadata block is replaced.
-    heading=target.select_one('h2.post-title')
-    if heading is None:raise ValueError('Blog post title not found')
-    after=heading.find_next_sibling('div')
-    if after is None:raise ValueError('Blog post byline not found')
-    if new_post:
-        after.clear()
-        ul=doc.new_tag('ul',attrs={'class':'article-info'})
-        for text in text_list(meta):
-            li=doc.new_tag('li');li.string=text;ul.append(li)
-        after.append(ul)
-    for child in list(after.next_siblings):child.extract()
-    for node in list(body_fragment(body).contents):target.append(node.extract())
-    if doc.title:doc.title.string=str(title)+' | Nuwa Information'
-    page_h1=doc.select_one('.crumina-stunning-header h1')
-    if page_h1:page_h1.string=str(title)
-    if new_post:
-        if doc.html:doc.html['lang']=str(meta.get('language','zh-Hant'))
-        head=doc.head
-        if head:
-            for tag in head.select('link[rel=canonical]'):tag.decompose()
-            desc=head.find('meta',attrs={'name':'description'})
-            if desc:desc['content']=str(meta.get('description',''))
+        for section in old:section.decompose()
 
-def overlay_archive(root, site, hashes):
-    touched=[]
-    for md in sorted((root/'content/zh-hant/blog/archive').glob('*.md')):
-        if not changed(md,hashes,root):continue
-        meta,body=MarkdownDocument.readParts(md)
-        slug=str(meta['slug']).strip('/')
-        dest=site/'zh-hant'/'blog'/slug/'index.html'
-        if not dest.is_file():raise ValueError(f'Captured archive route absent: {slug}')
-        doc=soup_doc(dest)
-        change_article(doc,meta,body)
-        write_doc(dest,doc)
-        touched.append(slug)
-    return touched
+    def _overlayPages(self, hashes):
+        touched=[]
+        for name,route in [('about','about_us'),('services','service')]:
+            md=self.root/'content'/'zh-hant'/'pages'/f'{name}.md'
+            if not md.exists():continue
+            if not self._changed(md, hashes):continue
 
-def new_article_card(template_doc,post,uri):
-    old=template_doc.select_one('article.entry.post-standard')
-    if old is None:raise ValueError('Original Blog listing card missing')
-    card=BeautifulSoup(str(old),'html.parser').select_one('article')
-    if card is None:raise ValueError('Card clone failed')
-    # Reuse TopTen card styles, replace only semantic contents.
-    anchor=card.select_one('h2 a, h3 a, .post-title a')
-    if anchor:
-        anchor.string=str(post['title']);anchor['href']=uri
-    else:
-        title=card.find(['h2','h3'])
-        if title:
-            title.clear();a=BeautifulSoup('<a></a>','html.parser').a;a['href']=uri;a.string=str(post['title']);title.append(a)
-    for a in card.select('a[href]'):
-        if a.get_text(' ',strip=True)==str(post['title']):a['href']=uri
-    # Discard the *old* article's metrics, author, category and sidebar widgets.
-    for node in card.select('.post-additional-info,.author-pocket-post,.post-category-wrap'):
-        node.decompose()
-    data=card.select_one('.article-info')
-    if data:
-        data.clear()
-        for text in text_list(post):
-            li=BeautifulSoup('<li></li>','html.parser').li;li.string=text;data.append(li)
-    thumb=card.select_one('.post-thumb')
-    if thumb and thumb.select_one('a'):
-        thumb.a['href']=uri
-    cover=str(post.get('featured_image',''))
-    pic=card.select_one('img')
-    if pic and cover:pic['src']=cover;pic['alt']=str(post['title'])
-    return card
+            meta,body=MarkdownDocument.readParts(md)
+            dest=self.site/'zh-hant'/route/'index.html'
+            if not dest.is_file():raise ValueError(f'Original page missing: {dest}')
+            doc=self._readDocument(dest);self._replaceSections(doc,body)
+            # The original TopTen page chrome remains, but the Markdown title
+            # must replace demo headings in the page banner and breadcrumb.
+            title=str(meta.get('title') or '').strip()
+            if title:
+                if doc.title: doc.title.string=f'{title} | Nuwa Information'
+                heading=doc.select_one('.crumina-stunning-header h1.page-title')
+                if heading: heading.string=title
+                crumb=doc.select_one('.crumina-stunning-header .breadcrumbs-item.trail-end > span:last-child')
+                if crumb: crumb.string=title
+            self._writeDocument(dest,doc);touched.append(str(dest.relative_to(self.site)))
+        return touched
 
-def overlay_fresh_posts(root, site):
-    total=0
-    # Use a captured article as the template; no new modernized layout.
-    sample=blog_detail_template(site)
-    listing=site/'zh-hant'/'blog'/'index.html'
-    listing_doc=soup_doc(listing)
-    card_host=listing_doc.select_one('article.entry.post-standard')
-    if card_host is None:raise ValueError('No captured Blog listing cards')
+    def _blogDetailTemplate(self):
+        candidates=sorted((self.site/'zh-hant'/'blog').glob('*/index.html'))
+        for p in candidates:
+            d=self._readDocument(p)
+            if d.select_one('article.entry .post-details-content') and d.select_one('h2.post-title'):
+                return d
+        raise RuntimeError('No captured blog detail template found')
 
-    config = NuwaSiteConfig(root)
+    def _articleMetadataLines(self, meta):
+        categories=meta.get('categories') or []
+        if isinstance(categories,str):categories=[categories]
+        tags=meta.get('tags') or []
+        if isinstance(tags,str):tags=[tags]
+        return [f"作者：{meta.get('author','Nuwa Information')}",
+                f"日期：{meta.get('date','')}",
+                "分類："+'、'.join(str(t) for t in categories),
+                "標籤："+'、'.join(str(t) for t in tags)]
 
-    for locale in config.locales.values():
-        catalog = NuwaArticleCatalog(root, locale.key)
-        available = ArticleIndex(catalog.readArticles()).featuredFirst
+    def _changeArticle(self, doc,meta,body,*,newPost=False):
+        target=doc.select_one('.post-details-content > div')
+        if target is None:raise ValueError('Original Blog body container missing')
 
-        for article in available:
-            meta, body = article.metadata, article.body
-            doc=BeautifulSoup(str(sample),'html.parser')
-            meta = dict(meta, language=locale.language)
-            change_article(doc,meta,body,new_post=True)
-            dst = site / locale.prefix / article.route / 'index.html'
-            if dst.exists():raise ValueError(f'Slug conflicts with existing legacy route: {dst}')
-            dst.parent.mkdir(parents=True,exist_ok=True)
-            write_doc(dst,doc)
+        title=meta.get('title','Untitled')
+        titleElement=target.select_one('h2.post-title')
+        if titleElement:titleElement.string=str(title)
+        cover=meta.get('featured_image','')
+        firstImage=target.select_one('img')
+        if cover and firstImage:
+            firstImage['src']=str(cover)
+            firstImage['alt']=str(meta.get('featured_image_alt',title))
+        # Original entry hero, image, heading, metadata and sidebar stay in place.
+        # Only *article prose* after its metadata block is replaced.
+        heading=target.select_one('h2.post-title')
+        if heading is None:raise ValueError('Blog post title not found')
+        after=heading.find_next_sibling('div')
+        if after is None:raise ValueError('Blog post byline not found')
 
-            if locale.key == 'zh-hant':
-                card = new_article_card(listing_doc, meta, locale.path + article.route)
-                card_host.insert_before(card)
+        if newPost:
+            after.clear()
+            ul=doc.new_tag('ul',attrs={'class':'article-info'})
+            for text in self._articleMetadataLines(meta):
+                li=doc.new_tag('li');li.string=text;ul.append(li)
+            after.append(ul)
 
-            total+=1
+        for child in list(after.next_siblings):child.extract()
+        for node in list(self._bodyFragment(body).contents):target.append(node.extract())
 
-    if total:
-        write_doc(listing,listing_doc)
+        if doc.title:doc.title.string=str(title)+' | Nuwa Information'
+        pageHeading=doc.select_one('.crumina-stunning-header h1')
+        if pageHeading:pageHeading.string=str(title)
+        if newPost:
+            if doc.html:doc.html['lang']=str(meta.get('language','zh-Hant'))
+            head=doc.head
+            if head:
+                for tag in head.select('link[rel=canonical]'):tag.decompose()
+                desc=head.find('meta',attrs={'name':'description'})
+                if desc:desc['content']=str(meta.get('description',''))
 
-    return total
+    def _overlayArchive(self, hashes):
+        touched=[]
+        for md in sorted((self.root/'content/zh-hant/blog/archive').glob('*.md')):
+            if not self._changed(md, hashes):continue
+            meta,body=MarkdownDocument.readParts(md)
+            slug=str(meta['slug']).strip('/')
+            dest=self.site/'zh-hant'/'blog'/slug/'index.html'
+            if not dest.is_file():raise ValueError(f'Captured archive route absent: {slug}')
+            doc=self._readDocument(dest)
+            self._changeArticle(doc,meta,body)
+            self._writeDocument(dest,doc)
+            touched.append(slug)
+        return touched
 
-def apply(root: Path, site: Path):
-    baseline = root / 'data/markdown-baseline.json'
-    hashes = json.loads(baseline.read_text(encoding='utf-8')) if baseline.exists() else {}
+    def newArticleCard(self, templateDocument,post,uri):
+        old=templateDocument.select_one('article.entry.post-standard')
+        if old is None:raise ValueError('Original Blog listing card missing')
+        card=BeautifulSoup(str(old),'html.parser').select_one('article')
+        if card is None:raise ValueError('Card clone failed')
 
-    pages = overlay_pages(root, site, hashes)
-    posts = overlay_archive(root, site, hashes)
-    fresh = overlay_fresh_posts(root, site)
-    print(f'Markdown overlays: {len(pages)} pages, {len(posts)} legacy articles edited, {fresh} new locale posts')
+        # Reuse TopTen card styles, replace only semantic contents.
+        anchor=card.select_one('h2 a, h3 a, .post-title a')
+        if anchor:
+            anchor.string=str(post['title']);anchor['href']=uri
+        else:
+            title=card.find(['h2','h3'])
+            if title:
+                title.clear();a=BeautifulSoup('<a></a>','html.parser').a;a['href']=uri;a.string=str(post['title']);title.append(a)
+        for a in card.select('a[href]'):
+            if a.get_text(' ',strip=True)==str(post['title']):a['href']=uri
+        # Discard the *old* article's metrics, author, category and sidebar widgets.
+        for node in card.select('.post-additional-info,.author-pocket-post,.post-category-wrap'):
+            node.decompose()
+        data=card.select_one('.article-info')
+        if data:
+            data.clear()
+            for text in self._articleMetadataLines(post):
+                li=BeautifulSoup('<li></li>','html.parser').li;li.string=text;data.append(li)
+        thumb=card.select_one('.post-thumb')
+        if thumb and thumb.select_one('a'):
+            thumb.a['href']=uri
+        cover=str(post.get('featured_image',''))
+        pic=card.select_one('img')
+        if pic and cover:pic['src']=cover;pic['alt']=str(post['title'])
+        return card
+
+    def _overlayFreshPosts(self):
+        total=0
+        # Use a captured article as the template; no new modernized layout.
+        sample=self._blogDetailTemplate()
+        listing=self.site/'zh-hant'/'blog'/'index.html'
+        listingDocument=self._readDocument(listing)
+        cardHost=listingDocument.select_one('article.entry.post-standard')
+        if cardHost is None:raise ValueError('No captured Blog listing cards')
+
+        config = NuwaSiteConfig(self.root)
+
+        for locale in config.locales.values():
+            catalog = NuwaArticleCatalog(self.root, locale.key)
+            available = ArticleIndex(catalog.readArticles()).featuredFirst
+
+            for article in available:
+                meta, body = article.metadata, article.body
+                doc=BeautifulSoup(str(sample),'html.parser')
+                meta = dict(meta, language=locale.language)
+                self._changeArticle(doc,meta,body,newPost=True)
+                dst = self.site / locale.prefix / article.route / 'index.html'
+                if dst.exists():raise ValueError(f'Slug conflicts with existing legacy route: {dst}')
+                dst.parent.mkdir(parents=True,exist_ok=True)
+                self._writeDocument(dst,doc)
+
+                if locale.key == 'zh-hant':
+                    card = self.newArticleCard(listingDocument, meta, locale.path + article.route)
+                    cardHost.insert_before(card)
+
+                total+=1
+
+        if total:
+            self._writeDocument(listing,listingDocument)
+
+        return total
+
+    def apply(self):
+        baseline = self.root / 'data/markdown-baseline.json'
+        hashes = json.loads(baseline.read_text(encoding='utf-8')) if baseline.exists() else {}
+
+        pages = self._overlayPages(hashes)
+        posts = self._overlayArchive(hashes)
+        fresh = self._overlayFreshPosts()
+
+        print(f'Markdown overlays: {len(pages)} pages, {len(posts)} legacy articles edited, {fresh} new locale posts')

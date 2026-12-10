@@ -13,8 +13,6 @@ from nuwa_cms import MarkdownDocument, Pagination, Renderer, SiteBuilder
 from LicensedAssets import LicensedAssets
 from NuwaArticleCatalog import NuwaArticleCatalog
 ROOT=Path(__file__).resolve().parent
-ENV=Environment(loader=FileSystemLoader(str(ROOT/'templates')),autoescape=select_autoescape(['html','j2']))
-MD=mistune.create_markdown(plugins=['table','strikethrough'])
 LOCALES={'zh-hant':'','en':'en','zh-hans':'zh-hans'}
 NAV={
  'zh-hant':dict(home='首頁',services='服務項目',products='產品',about='關於女媧',blog='技術文章',contact='聯絡',details='了解更多',footer='企業 AI 導入、資訊系統整合與自動化技術服務。'),
@@ -62,37 +60,43 @@ PAGES={
  }
 }
 
-def emit(site, path,body,locale,title,desc,canonical=None):
-    outfile=site/path
-    outfile.parent.mkdir(parents=True,exist_ok=True)
-    root='/' if locale=='zh-hant' else f'/{locale}/'
-    ctx=dict(lang={'zh-hant':'zh-Hant','zh-hans':'zh-Hans','en':'en'}[locale],root=root,nav=NAV[locale],title=title,
-             description=(desc or title)[:280],canonical=canonical or 'https://www.nuwainfo.com/'+str(path).replace('index.html',''),
-             alternate_zh='https://www.nuwainfo.com/'+str(path).replace('index.html',''),body_html=body)
-    ctx['header_html']=ENV.get_template('header.html.j2').render(**ctx)
-    ctx['footer_html']=ENV.get_template('footer.html.j2').render(**ctx)
-    outfile.write_text(ENV.get_template('layout.html.j2').render(**ctx),encoding='utf-8')
-
-def render_page(tpl,ctx):return ENV.get_template(tpl).render(**ctx)
 
 class EditorialRenderer(Renderer):
     def __init__(self, root: Path):
         self.root = root
+        self.environment = Environment(loader=FileSystemLoader(str(root / 'templates')),
+                                       autoescape=select_autoescape(['html', 'j2']))
+        self.markdown = mistune.create_markdown(plugins=['table', 'strikethrough'])
+
+    def _emit(self, site, path, body, locale, title, desc, canonical=None):
+        outfile=site/path
+        outfile.parent.mkdir(parents=True,exist_ok=True)
+
+        root='/' if locale=='zh-hant' else f'/{locale}/'
+        ctx=dict(lang={'zh-hant':'zh-Hant','zh-hans':'zh-Hans','en':'en'}[locale],root=root,nav=NAV[locale],title=title,
+                 description=(desc or title)[:280],canonical=canonical or 'https://www.nuwainfo.com/'+str(path).replace('index.html',''),
+                 alternate_zh='https://www.nuwainfo.com/'+str(path).replace('index.html',''),body_html=body)
+        ctx['header_html']=self.environment.get_template('header.html.j2').render(**ctx)
+        ctx['footer_html']=self.environment.get_template('footer.html.j2').render(**ctx)
+
+        outfile.write_text(self.environment.get_template('layout.html.j2').render(**ctx),encoding='utf-8')
+
+    def _renderPage(self, template, context):
+        return self.environment.get_template(template).render(**context)
 
     def prepare(self):
         NuwaArticleCatalog.validateSources(self.root, LOCALES)
 
         LicensedAssets(self.root).ensure()
 
-    def render(self, output):
-        site = output.directory
-
+    def _renderStaticPages(self, site):
         for locale,prefix in LOCALES.items():
             root='/' if not prefix else '/'+prefix+'/'
             base=Path(prefix)
             ctx=dict(root=root,nav=NAV[locale],copy=HOME[locale])
-            home=render_page('home.html.j2',ctx)
-            emit(site, base/'index.html',home,locale,NAV[locale]['home'],HOME[locale]['services_intro'])
+            home=self._renderPage('home.html.j2',ctx)
+            self._emit(site, base/'index.html',home,locale,NAV[locale]['home'],HOME[locale]['services_intro'])
+
             for name,(title,body) in PAGES[locale].items():
                 # Markdown is the editable source of truth, like Company Notes.
                 src=self.root/'content'/locale/'pages'/f'{name}.md'
@@ -100,19 +104,24 @@ class EditorialRenderer(Renderer):
                     src.parent.mkdir(parents=True,exist_ok=True)
                     src.write_text('---\ntitle: '+yaml.safe_dump(title,allow_unicode=True).strip()+'\n---\n\n'+body+'\n',encoding='utf-8')
                 data,text=MarkdownDocument.readParts(src)
-                page=render_page('page.html.j2',dict(heading=data.get('title',title),content_html=MD(text)))
-                emit(site, base/name/'index.html',page,locale,data.get('title',title),text[:180])
+                page=self._renderPage('page.html.j2',dict(heading=data.get('title',title),content_html=self.markdown(text)))
+                self._emit(site, base/name/'index.html',page,locale,data.get('title',title),text[:180])
 
+    def _renderArchive(self, site):
         articles=[]
         for md in sorted((self.root/'content/zh-hant/blog/archive').glob('*.md')):
             meta,body=MarkdownDocument.readParts(md)
             post=dict(title=meta['title'],slug=meta['slug'],date=str(meta['date']),author=meta['author'],cover=meta.get('featured_image',''),description=meta.get('description',''),body=body,url='/zh/blog/'+meta['slug']+'/',archived=True)
             articles.append(post)
-            page=render_page('article.html.j2',dict(article=post))
-            emit(site, Path('zh')/'blog'/meta['slug']/'index.html',page,'zh-hant',post['title'],post['description'],canonical='https://www.nuwainfo.com/zh/blog/'+meta['slug']+'/')
+            page=self._renderPage('article.html.j2',dict(article=post))
+            self._emit(site, Path('zh')/'blog'/meta['slug']/'index.html',page,'zh-hant',post['title'],post['description'],canonical='https://www.nuwainfo.com/zh/blog/'+meta['slug']+'/')
+
         articles.sort(key=lambda p:(p['date'],p['title']),reverse=True)
 
-        per_page=12
+        return articles
+
+    def _renderBlog(self, site, articles):
+        pageSize=12
         for locale,prefix in LOCALES.items():
             root='/' if not prefix else '/'+prefix+'/'
             labels={'zh-hant':('文章與歷史封存','舊站文章保留原始發表日期與作者；新的 AI 系統實戰文章會逐步加入。','下一頁'),
@@ -125,19 +134,26 @@ class EditorialRenderer(Renderer):
             for article in catalog.visibleArticles():
                 meta, body = article.metadata, article.body
                 slug = article.slug
-                post=dict(title=meta['title'],slug=slug,date=str(meta['date']),author=meta.get('author','Nuwa Information'),cover=meta.get('featured_image',''),description=meta.get('description',''),body=MD(body),url=root+'blog/'+slug+'/',archived=False)
+                post=dict(title=meta['title'],slug=slug,date=str(meta['date']),author=meta.get('author','Nuwa Information'),cover=meta.get('featured_image',''),description=meta.get('description',''),body=self.markdown(body),url=root+'blog/'+slug+'/',archived=False)
                 fresh.append(post)
-                page=render_page('article.html.j2',dict(article=post))
-                emit(site, Path(prefix)/'blog'/slug/'index.html',page,locale,post['title'],post['description'])
+                page=self._renderPage('article.html.j2',dict(article=post))
+                self._emit(site, Path(prefix)/'blog'/slug/'index.html',page,locale,post['title'],post['description'])
+
             combined=sorted(articles+fresh,key=lambda p:(p['date'],p['title']),reverse=True)
-            for page in Pagination(combined, per_page).pages:
-                page_no = page.number
+            for page in Pagination(combined, pageSize).pages:
+                pageNumber = page.number
                 subset = page.items
-                nextpage = (root+'blog/page/'+str(page_no+1)+'/') if page.hasNext else ''
-                body=render_page('blog.html.j2',dict(heading=labels[0],note=labels[1],posts=subset,next_label=labels[2],next_page=nextpage,has_more=bool(nextpage)))
-                if page_no==1:outpath=Path(prefix)/'blog/index.html'
-                else:outpath=Path(prefix)/'blog/page'/str(page_no)/'index.html'
-                emit(site, outpath,body,locale,labels[0],labels[1])
+                nextPage = (root+'blog/page/'+str(pageNumber+1)+'/') if page.hasNext else ''
+                body=self._renderPage('blog.html.j2',dict(heading=labels[0],note=labels[1],posts=subset,next_label=labels[2],next_page=nextPage,has_more=bool(nextPage)))
+                if pageNumber==1:outPath=Path(prefix)/'blog/index.html'
+                else:outPath=Path(prefix)/'blog/page'/str(pageNumber)/'index.html'
+                self._emit(site, outPath,body,locale,labels[0],labels[1])
+
+    def render(self, output):
+        site = output.directory
+        self._renderStaticPages(site)
+        articles = self._renderArchive(site)
+        self._renderBlog(site, articles)
 
         # Preserve theme and Nuwa CSS/JS/images for exact styling. Prefer original assets over rewrites.
         output.copyAssets(self.root / 'static', Path('static'))
