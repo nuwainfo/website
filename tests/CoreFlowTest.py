@@ -92,6 +92,21 @@ class CoreFlowTest(BrowserTestBase):
         self.assertIn(revisedBody, page.articleText, 'The revised body must be visible')
         self.assertNotIn(self.BODY, page.articleText, 'The old article body must be replaced')
 
+        # An editor's invalid source must not erase the last successfully built page.
+        broken = self.root / 'content/zh-hant/blog/posts/000-invalid.md'
+        broken.write_text('No frontmatter', encoding='utf-8')
+        try:
+            result = subprocess.run([sys.executable, 'build.py'], cwd=self.root,
+                                    capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0, 'Invalid source must fail the build')
+            self.assertIn('frontmatter', result.stderr, 'Failure must identify the invalid source')
+            previous = self.siteDirectory / self.ROUTE.lstrip('/') / 'index.html'
+            self.assertTrue(previous.is_file(), 'The last good article must remain available')
+            self.assertIn(revisedBody, previous.read_text(encoding='utf-8'),
+                          'The last good article must retain its contents')
+        finally:
+            broken.unlink()
+
         self._writeArticle(revisedTitle, revisedBody, draft=True)
         self._build()
 
