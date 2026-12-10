@@ -19,7 +19,7 @@ Requires Python 3.12+:
 ```bash
 python -m pip install -r requirements.txt
 python build.py
-python -m unittest tests.SnapshotTest -v
+python -m tests.AcceptanceSuites
 python -m http.server --directory site 8000
 ```
 
@@ -165,3 +165,11 @@ uploaded and no public website is deployed by the compatibility run. Only run
 reviewed CMS revisions against this private repository. To release, run the gate
 for the candidate, inspect all four results, then update both consumer pins in
 reviewed PRs and merge after their checks pass. Candidate tests do not change pins.
+
+The private workflow exposes a single `Private CMS release gate` check. It fails
+unless revision resolution, core, Company Notes, snapshot and editorial jobs all
+succeed. The two local acceptance commands (`python -m tests.AcceptanceSuites`
+and `python -m tests.AcceptanceSuites --editorial`) verify all `*Test.py` modules
+are assigned to exactly one build mode; build the snapshot site first for the
+snapshot command. The editorial suite builds its own site before browser tests.
+The repository administrator must explicitly require the check in branch rules.
