@@ -15,7 +15,6 @@ from bs4 import BeautifulSoup
 from SiteConfig import NuwaSiteConfig
 
 
-
 class MarkdownOverlay:
     def __init__(self, root: Path, site: Path):
         self.root = root
@@ -26,12 +25,15 @@ class MarkdownOverlay:
         return hashlib.sha256(p.read_bytes()).hexdigest()!=hashes.get(p.relative_to(self.root).as_posix())
 
     def _readDocument(self, p:Path):return BeautifulSoup(p.read_text(encoding='utf-8'),'html.parser')
+
     def _writeDocument(self, p:Path,soup):p.write_text(str(soup),encoding='utf-8')
+
     def _bodyFragment(self, body:str):return BeautifulSoup(self.markdown(body),'html.parser')
 
     def _replaceSections(self, doc,body):
         old=[s for s in doc.select('section') if ('large-padding' in ' '.join(s.get('class',[])) or 'large-padding-top' in ' '.join(s.get('class',[])))]
         if not old:raise ValueError('TopTen content sections missing')
+
         fragment=self._bodyFragment(body)
         sections=[s for s in fragment.select('section') if s.parent and s.parent.name!='section']
         if sections:
@@ -43,6 +45,7 @@ class MarkdownOverlay:
             block=wrap.select_one('.nuwa-md-content')
             for child in list(fragment.contents):block.append(child.extract())
             old[0].insert_before(wrap.section)
+
         for section in old:section.decompose()
 
     def _overlayPages(self, hashes):
@@ -51,6 +54,7 @@ class MarkdownOverlay:
             md=self.root/'content'/'zh-hant'/'pages'/f'{name}.md'
             if not md.exists():continue
             if not self._changed(md, hashes):continue
+
             meta,body=MarkdownDocument.readParts(md)
             dest=self.site/'zh-hant'/route/'index.html'
             if not dest.is_file():raise ValueError(f'Original page missing: {dest}')
@@ -88,6 +92,7 @@ class MarkdownOverlay:
     def _changeArticle(self, doc,meta,body,*,newPost=False):
         target=doc.select_one('.post-details-content > div')
         if target is None:raise ValueError('Original Blog body container missing')
+
         title=meta.get('title','Untitled')
         titleElement=target.select_one('h2.post-title')
         if titleElement:titleElement.string=str(title)
@@ -102,14 +107,17 @@ class MarkdownOverlay:
         if heading is None:raise ValueError('Blog post title not found')
         after=heading.find_next_sibling('div')
         if after is None:raise ValueError('Blog post byline not found')
+
         if newPost:
             after.clear()
             ul=doc.new_tag('ul',attrs={'class':'article-info'})
             for text in self._articleMetadataLines(meta):
                 li=doc.new_tag('li');li.string=text;ul.append(li)
             after.append(ul)
+
         for child in list(after.next_siblings):child.extract()
         for node in list(self._bodyFragment(body).contents):target.append(node.extract())
+
         if doc.title:doc.title.string=str(title)+' | Nuwa Information'
         pageHeading=doc.select_one('.crumina-stunning-header h1')
         if pageHeading:pageHeading.string=str(title)
@@ -140,6 +148,7 @@ class MarkdownOverlay:
         if old is None:raise ValueError('Original Blog listing card missing')
         card=BeautifulSoup(str(old),'html.parser').select_one('article')
         if card is None:raise ValueError('Card clone failed')
+
         # Reuse TopTen card styles, replace only semantic contents.
         anchor=card.select_one('h2 a, h3 a, .post-title a')
         if anchor:
@@ -209,4 +218,5 @@ class MarkdownOverlay:
         pages = self._overlayPages(hashes)
         posts = self._overlayArchive(hashes)
         fresh = self._overlayFreshPosts()
+
         print(f'Markdown overlays: {len(pages)} pages, {len(posts)} legacy articles edited, {fresh} new locale posts')

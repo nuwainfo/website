@@ -71,12 +71,14 @@ class EditorialRenderer(Renderer):
     def _emit(self, site, path, body, locale, title, desc, canonical=None):
         outfile=site/path
         outfile.parent.mkdir(parents=True,exist_ok=True)
+
         root='/' if locale=='zh-hant' else f'/{locale}/'
         ctx=dict(lang={'zh-hant':'zh-Hant','zh-hans':'zh-Hans','en':'en'}[locale],root=root,nav=NAV[locale],title=title,
                  description=(desc or title)[:280],canonical=canonical or 'https://www.nuwainfo.com/'+str(path).replace('index.html',''),
                  alternate_zh='https://www.nuwainfo.com/'+str(path).replace('index.html',''),body_html=body)
         ctx['header_html']=self.environment.get_template('header.html.j2').render(**ctx)
         ctx['footer_html']=self.environment.get_template('footer.html.j2').render(**ctx)
+
         outfile.write_text(self.environment.get_template('layout.html.j2').render(**ctx),encoding='utf-8')
 
     def _renderPage(self, template, context):
@@ -94,6 +96,7 @@ class EditorialRenderer(Renderer):
             ctx=dict(root=root,nav=NAV[locale],copy=HOME[locale])
             home=self._renderPage('home.html.j2',ctx)
             self._emit(site, base/'index.html',home,locale,NAV[locale]['home'],HOME[locale]['services_intro'])
+
             for name,(title,body) in PAGES[locale].items():
                 # Markdown is the editable source of truth, like Company Notes.
                 src=self.root/'content'/locale/'pages'/f'{name}.md'
@@ -112,6 +115,7 @@ class EditorialRenderer(Renderer):
             articles.append(post)
             page=self._renderPage('article.html.j2',dict(article=post))
             self._emit(site, Path('zh')/'blog'/meta['slug']/'index.html',page,'zh-hant',post['title'],post['description'],canonical='https://www.nuwainfo.com/zh/blog/'+meta['slug']+'/')
+
         articles.sort(key=lambda p:(p['date'],p['title']),reverse=True)
 
         return articles
@@ -134,6 +138,7 @@ class EditorialRenderer(Renderer):
                 fresh.append(post)
                 page=self._renderPage('article.html.j2',dict(article=post))
                 self._emit(site, Path(prefix)/'blog'/slug/'index.html',page,locale,post['title'],post['description'])
+
             combined=sorted(articles+fresh,key=lambda p:(p['date'],p['title']),reverse=True)
             for page in Pagination(combined, pageSize).pages:
                 pageNumber = page.number
