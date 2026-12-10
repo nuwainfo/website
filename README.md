@@ -95,7 +95,8 @@ HTTrack snapshot + licensed TopTen assets (private archives)
 - `data/markdown-baseline.json`: original editor-source fingerprints for snapshot parity.
 - `.snapshot/*.part`: private compressed HTTrack HTML/assets; do not hand-edit.
 - `.assets/*.part`: private licensed TopTen/Nuwa source assets; fonts may be excluded because of license restrictions.
-- `tools/seed_markdown.py`: one-time/re-import helper for captured About/Services sections; **do not run casually** because it resets the baseline.
+- `tools/seed_markdown.py`: intentional re-import of captured About/Services sections from the original verified HTML pack, not the generated site. It overwrites those two Markdown files and updates their fingerprints while retaining existing archive article fingerprints. Review the diff before committing; do not run against edited pages casually.
+- `tools/import_httrack.py`: stages a complete new capture before replacing the source packs. A failed import retains the previous capture. Review new packs and manifest before committing.
 - `build_editorial.py`/`templates/`: an earlier **unapproved alternative** prototype, not the deployment build.
 - `.github/workflows/build.yml`: automated verification.
 

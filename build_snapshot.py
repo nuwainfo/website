@@ -7,42 +7,18 @@ introduced one page at a time *after* the baseline is approved.
 from __future__ import annotations
 from pathlib import Path
 import re
-import io, zipfile, shutil, hashlib, json
+import shutil
 
 from nuwa_cms import Renderer, SiteBuilder
 from LicensedAssets import LicensedAssets
 from NuwaArticleCatalog import NuwaArticleCatalog
 from SiteConfig import NuwaSiteConfig
 from SitePublishing import SitePublishing
+from SnapshotArchive import SnapshotArchive
 from markdown_overlay import MarkdownOverlay
 from strip_blog_engagement import remove_engagement
 
 ROOT = Path(__file__).resolve().parent
-
-
-def extract_archive(root: Path, site: Path, category: str) -> int:
-    base = root / '.snapshot'
-    pieces = sorted(base.glob(f'{category}-[0-9][0-9][0-9].part'))
-    if not pieces:
-        raise FileNotFoundError(f'Missing .snapshot/{category}-NNN.part; see docs/source-import.md')
-    packed = b''.join(p.read_bytes() for p in pieces)
-    manifest_path = base / 'manifest.json'
-    if manifest_path.is_file():
-        details = json.loads(manifest_path.read_text(encoding='utf8')).get(category,{})
-        if details.get('sha256') != hashlib.sha256(packed).hexdigest():
-            raise ValueError(f'Corrupted {category} snapshot source parts')
-    count = 0
-    with zipfile.ZipFile(io.BytesIO(packed)) as z:
-        for member in z.infolist():
-            if member.is_dir(): continue
-            name = member.filename.replace('\\', '/')
-            dest = (site / name).resolve()
-            if not dest.is_relative_to(site.resolve()) or name.startswith('/'):
-                raise ValueError(f'Invalid snapshot path {name}')
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes(z.read(member))
-            count += 1
-    return count
 
 
 def normalize_static_urls(site: Path):
@@ -116,8 +92,9 @@ class SnapshotRenderer(Renderer):
         if static.exists():
             output.copyAssets(static, Path('static'))
 
-        pages = extract_archive(self.root, site, 'html')
-        assets = extract_archive(self.root, site, 'assets')
+        archive = SnapshotArchive(self.root)
+        pages = archive.extract(site, 'html')
+        assets = archive.extract(site, 'assets')
 
         MarkdownOverlay(self.root, site).apply()
         normalize_static_urls(site)
