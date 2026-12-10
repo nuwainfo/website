@@ -141,3 +141,7 @@ The reviewed revision is pinned in `requirements.txt`. The snapshot and editoria
 renderers use that installed library while retaining the private TopTen assets,
 legacy article URLs and the preview's noindex policy. No production cutover or new
 indexing behavior is implied by this dependency.
+
+Run `pip install -r REQUIREMENTS_TEST.txt` and `python -m unittest tests.CoreFlowTest -v`
+for the real-browser publish, revise and withdraw flow. It uses a temporary copy
+of the website and cannot publish fixture content to the deployed preview.
