@@ -40,6 +40,12 @@ class BlogPage:
         self.wait.until(EC.visibility_of_element_located(self.TITLE))
 
     @property
+    def feedURL(self):
+        link = self.wait.until(EC.presence_of_element_located(
+            (By.CSS_SELECTOR, 'head link[type="application/rss+xml"]')))
+        return link.get_attribute('href')
+
+    @property
     def articleText(self):
         return self.wait.until(EC.visibility_of_element_located(self.BODY)).text
 

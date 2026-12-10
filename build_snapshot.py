@@ -10,6 +10,7 @@ import re
 import io, zipfile, shutil, hashlib, json
 
 from nuwa_cms import BuildDirectory
+from SitePublishing import SitePublishing
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / 'site'
@@ -115,6 +116,7 @@ def build():
     disable_obsolete_cms_asset_rewriter()
     from strip_blog_engagement import remove_engagement
     remove_engagement(OUT)
+    SitePublishing(ROOT, OUT).writeFeeds()
     # Keep current production domain intact, and refuse crawlers during review.
     # Avoid Cloudflare Pages SPA fallback serving HTML (200) for missing CSS/JS.
     # Unknown paths must return a genuine 404 instead of an index.html document.
