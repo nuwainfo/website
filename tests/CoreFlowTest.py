@@ -28,6 +28,8 @@ import sys
 
 import yaml
 
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
 from nuwa_cms.testing import BrowserTestBase
 from tests.Pages import BlogPage
 
@@ -63,6 +65,7 @@ class CoreFlowTest(BrowserTestBase):
         page.openList()
         self.assertLess(page.postPosition('Review pending article'), page.postPosition(self.TITLE),
                         'A featured review article must precede an ordinary article')
+        self._assertDiscovery(self.TITLE)
         firstFeed = self._readFeed(page)
         articleURL = self.PREVIEW_URL + self.ROUTE
         reviewURL = self.PREVIEW_URL + f'/zh-hant/blog/{self.REVIEW_SLUG}/'
@@ -82,6 +85,7 @@ class CoreFlowTest(BrowserTestBase):
         self._build()
 
         page.openList()
+        self._assertDiscovery(revisedTitle)
         revisedFeed = self._readFeed(page)
         self.assertEqual(revisedFeed, firstFeed | {articleURL: revisedTitle},
                          'A feed revision must preserve its GUID and update the title')
@@ -134,12 +138,29 @@ class CoreFlowTest(BrowserTestBase):
 
         page.openList()
         self.assertFalse(page.containsPost(revisedTitle), 'Drafts must not appear in the listing')
+        self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, '.w-latest-news a[href*="cms-publish-flow-test"]'))
         firstFeed.pop(articleURL)
         self.assertEqual(self._readFeed(page), firstFeed, 'The withdrawn draft must disappear from RSS')
 
         with self.assertRaises(HTTPError) as error:
             urlopen(self.baseURL + self.ROUTE, timeout=10)
         self.assertEqual(error.exception.code, 404, 'The withdrawn draft route must be removed')
+
+    def _assertDiscovery(self, title):
+        cards = self.browser.find_elements(By.CSS_SELECTOR, '.posts-wrapper article.entry')
+        self.assertEqual(5, len(cards), 'A published article must shift the five-article page boundary')
+        latest = self.wait.until(EC.presence_of_element_located(
+            (By.CSS_SELECTOR, '.w-latest-news a[href*="cms-publish-flow-test"]')))
+        self.assertEqual(title, latest.text)
+
+        for group in ('category/AI/', 'tag/CMS/', 'author/Nuwa%20test%20author/'):
+            self.browser.get(self.baseURL + '/zh-hant/blog/' + group)
+            link = self.wait.until(EC.element_to_be_clickable((By.LINK_TEXT, title)))
+            link.click()
+            self.wait.until(EC.visibility_of_element_located(BlogPage.TITLE))
+            self.assertEqual(self.ROUTE, urlparse(self.browser.current_url).path)
+
+        BlogPage(self.browser, self.wait, self.baseURL).openList()
 
     def _readFeed(self, page):
         feedURL = page.feedURL
