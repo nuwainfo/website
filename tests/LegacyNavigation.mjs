@@ -77,7 +77,22 @@ test('A visitor can open page two, follow an old locale URL, and receive real mi
         }
     }
 
-    for (const path of ['/zh-hant/shop/', '/zh-hant/blog/tag/Landing-Page/', '/zh-hant/blog/?page=9999']) {
+    const rootAlias = await reader.open('/14_blog?ref=archive');
+    assert.equal(rootAlias.status, 301);
+    assert.equal(rootAlias.headers.get('Location'), 'https://preview.example/zh-hant/blog/?ref=archive');
+
+    for (const locale of ['zh-hant', 'en', 'zh-hans']) {
+        const prefix = '/' + locale + '/blog/tag/';
+        const response = await reader.open(prefix + 'Landing-Page/');
+        assert.equal(response.status, 301);
+        const target = new URL(response.headers.get('Location'));
+        assert.equal(target.pathname, prefix + 'Landing/');
+        const archive = await reader.open(target.pathname);
+        assert.equal(archive.status, 200);
+        assert.match(await archive.text(), /集客式行銷/);
+    }
+
+    for (const path of ['/zh-hant/shop/', '/zh-hant/blog/?page=9999']) {
         const response = await reader.open(path);
         assert.equal(response.status, 404, path);
         assert.equal(response.headers.get('X-Robots-Tag'), 'noindex, nofollow');

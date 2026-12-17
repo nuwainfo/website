@@ -187,6 +187,10 @@ class LegacyRoutes:
         redirects = {locale.path + source: locale.path + target
                      for locale in self.config.locales.values()
                      for source, target in self.policy.redirects.items()}
+        default = self.config.locales[self.config.defaultLocale]
+        redirects.update({'/' + source: default.path + self.policy.redirects[source]
+                          for source in self.policy.rootAliases})
+
         data = json.dumps({'pages': self.listingPages, 'listingPaths': sorted(self.listingPaths),
                            'retired': retired, 'redirects': redirects,
                            'canonicalHost': urlsplit(self.config.siteURL).hostname,

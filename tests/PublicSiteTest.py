@@ -1,7 +1,7 @@
 """Exercise the public homepage and legacy article navigation."""
 
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
@@ -81,6 +81,19 @@ class PublicSiteTest(BrowserTestBase):
         self.assertTrue(urlsplit(self.browser.current_url).path.startswith('/en/blog/'))
         self.wait.until(EC.visibility_of_element_located(BlogPage.TITLE))
         self.assertIn('Trista', self.browser.find_element(*BlogPage.TITLE).text)
+
+    def testReaderCanFollowHistoricalRelatedArticlesInTheSelectedLanguage(self):
+        for locale in ('zh-hant', 'en', 'zh-hans'):
+            route = f'/{locale}/blog/新時代的行銷潮流-演化行銷是什麼/'
+            self.browser.get(self.baseURL + quote(route, safe='/'))
+            self.wait.until(EC.visibility_of_element_located(BlogPage.TITLE))
+            link = self.wait.until(EC.element_to_be_clickable(
+                (By.CSS_SELECTOR, f'article.entry a[href="/{locale}/blog/tag/Landing/"]')))
+            link.click()
+
+            self.wait.until(EC.url_contains(f'/{locale}/blog/tag/Landing/'))
+            self.assertIn('CP值超高行銷法', self.browser.find_element(
+                By.CSS_SELECTOR, '.posts-wrapper').text)
 
     def testReaderCanShareTheCurrentArticleAndFollowNuwa(self):
         page = BlogPage(self.browser, self.wait, self.baseURL)

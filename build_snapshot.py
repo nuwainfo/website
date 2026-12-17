@@ -146,7 +146,8 @@ class SnapshotRenderer(Renderer):
     def publishMetadata(self, output):
         SitePublishing(self.root, output.directory, self.blogCatalog, preview=not self.production).writeFeeds()
         if self.production:
-            ProductionMetadata(self.root, output.directory, self.localePages.fallbackPaths).write()
+            ProductionMetadata(output.directory, self.routes, self.blogCatalog,
+                               self.localePages.fallbackPaths).write()
 
     def writeHostingFiles(self, output):
         site = output.directory

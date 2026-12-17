@@ -56,12 +56,24 @@ class LocalePages:
                 continue
 
             path = unquote(resolved.path)
+            if path.startswith('/zh/'):
+                path = self.config.locales[self.config.defaultLocale].path + path[len('/zh/'):]
+
             if path in ('/', '/index.html'):
                 localized = locale.path
             else:
                 localized = self.config.pathForLocale(path, locale.key)
 
-            if self.config.localeForPath(localized) is None or not self._exists(localized):
+            sourceLocale = self.config.localeForPath(localized)
+            if sourceLocale is None:
+                continue
+
+            route = localized[len(sourceLocale.path):]
+            target = self.routes.policy.redirects.get(route)
+            if target and '#' not in target:
+                localized = locale.path + target
+
+            if not self._exists(localized):
                 continue
 
             anchor['href'] = urlunsplit(('', '', quote(localized, safe='/'),
