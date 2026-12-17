@@ -91,6 +91,31 @@ class CommercePresentation:
                     shutil.rmtree(path)
 
 
+class HeaderPresentation:
+    @staticmethod
+    def apply(document, locale):
+        desktop = document.select_one('.navigation-body-header .navigation-logo')
+        mobile = document.select_one('.navigation-header .navigation-logo')
+        if desktop is None or mobile is None:
+            return
+
+        brand = desktop.select_one('img')
+        image = mobile.select_one('img')
+        image['src'] = brand['src']
+        image['alt'] = desktop.select_one('.logo-title').get_text(' ', strip=True)
+
+        for field in ('.logo-title', '.logo-sub-title'):
+            mobile.select_one(field).string = desktop.select_one(field).get_text(' ', strip=True)
+
+        mobile.select_one('a.site-logo')['href'] = locale.path
+        desktop.select_one('a.site-logo')['href'] = locale.path
+
+        toolbar = document.select_one('#top-bar-js')
+        if toolbar:
+            toolbar['title'] = 'Language and contact information'
+            toolbar['aria-label'] = toolbar['title']
+
+
 class ReaderForms:
     @classmethod
     def _configureSearch(cls, form, locale):
@@ -164,6 +189,7 @@ class PublicSite:
 
             CommercePresentation.apply(document, relative)
             ReaderForms.apply(document, locale)
+            HeaderPresentation.apply(document, locale)
             self.routes.rewriteLinks(document, relative)
             self._repairImages(document)
             page.write_text(str(document), encoding='utf-8')

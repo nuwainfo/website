@@ -25,6 +25,7 @@ flowchart TD
 - [ ] Complete the P0 items in the [coverage audit](content-audit.md). Review the live site's URL inventory and apply the approved static-site scope.
 - [ ] Configure the production route policy at the hosting edge: public presentation to the static output. Keep a single approved mapping for each retained original URL, including Blog query pagination and aliases. Keep the old origin available for rollback.
 - [ ] Build the production candidate with `python build.py --production` and verify canonical URLs, feeds, robots, sitemap and indexing. Preserve preview noindex protection.
+- [ ] After the reviewed production-capable code reaches the Pages production branch, configure the Pages build command to select `--production` on that branch and the default preview build on other branches. The Pages project currently uses `pip install -r requirements.txt && python build.py`. Record the prior setting for rollback. Verify the resulting production-branch deployment on its Pages hostname before attaching public domains; the edge worker keeps non-public hostnames noindex.
 - [ ] Run the [standard build and acceptance commands](../README.md#first-time-setup) and require the private CMS release gate to pass. Confirm that the deployed artifact matches the reviewed candidate.
 
 ## 3. Acceptance at the hosted candidate

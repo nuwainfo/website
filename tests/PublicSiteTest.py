@@ -82,6 +82,29 @@ class PublicSiteTest(BrowserTestBase):
         self.wait.until(EC.visibility_of_element_located(BlogPage.TITLE))
         self.assertIn('Trista', self.browser.find_element(*BlogPage.TITLE).text)
 
+    def testMobileReaderCanRecognizeNuwaAndChooseLanguage(self):
+        self.browser.execute_cdp_cmd('Emulation.setDeviceMetricsOverride', {
+            'width': 390, 'height': 844, 'deviceScaleFactor': 1, 'mobile': True})
+        try:
+            self.browser.get(self.baseURL + '/zh-hant/')
+            mobile = self.wait.until(EC.visibility_of_element_located(
+                (By.CSS_SELECTOR, '.navigation-header .navigation-logo')))
+            desktop = self.browser.find_element(By.CSS_SELECTOR, '.navigation-body-header .navigation-logo')
+            self.assertIn('女媧資訊', mobile.text)
+            self.assertEqual(desktop.find_element(By.TAG_NAME, 'img').get_attribute('src'),
+                             mobile.find_element(By.TAG_NAME, 'img').get_attribute('src'))
+
+            self.wait.until(EC.element_to_be_clickable((By.ID, 'top-bar-js'))).click()
+            self.wait.until(lambda browser: browser.execute_script(
+                "return document.querySelector('[data-locale-menu]').getBoundingClientRect().top >= 0"))
+            self._switchLocale('en')
+            self.assertEqual('/en/', urlsplit(self.browser.current_url).path)
+            logo = self.wait.until(EC.visibility_of_element_located(
+                (By.CSS_SELECTOR, '.navigation-header a.site-logo')))
+            self.assertEqual('/en/', urlsplit(logo.get_attribute('href')).path)
+        finally:
+            self.browser.execute_cdp_cmd('Emulation.clearDeviceMetricsOverride', {})
+
     def testReaderCanFollowHistoricalRelatedArticlesInTheSelectedLanguage(self):
         for locale in ('zh-hant', 'en', 'zh-hans'):
             route = f'/{locale}/blog/新時代的行銷潮流-演化行銷是什麼/'
