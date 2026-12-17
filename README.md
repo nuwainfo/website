@@ -11,6 +11,7 @@ Private source for the [Nuwa Information](https://www.nuwainfo.com/) corporate w
 | Project purpose, architecture and compatibility rules | [Migration architecture](docs/migration.md) |
 | Current page and resource coverage, differences and blockers | [Migration coverage](docs/content-audit.md) |
 | Content source locations, editing and publication | [Content authoring](docs/content-authoring.md) |
+| Scenario-based tests and shared code rules | [Testing](TESTING.md) |
 | Original HTTrack capture maintenance | [Source import](docs/source-import.md) |
 | Production readiness, deployment and rollback | [Cutover procedure](docs/cutover-checklist.md) |
 
@@ -18,7 +19,7 @@ The licensed theme and capture archives are private source material. Keep this r
 
 ## First-time setup
 
-Use Python 3.12+, Git with SHA-256 support and Chrome for browser acceptance.
+Use Python 3.12+, Git with SHA-256 support Node.js 22+ and Chrome for browser acceptance.
 
 ```bash
 python -m pip install -r requirements.txt -r REQUIREMENTS_TEST.txt
@@ -35,6 +36,8 @@ For Cloudflare Pages, the build command is `pip install -r requirements.txt && p
 ```bash
 python -m tests.AcceptanceSuites --editorial
 ```
+
+For the approved production candidate, use `python build.py --production`; the default build remains preview-safe. See the cutover procedure before deploying production output.
 
 The maintained content procedure and production acceptance requirements are linked above.
 

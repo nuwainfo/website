@@ -10,6 +10,8 @@ The corporate site follows the [shared CODE_PRINCIPLES.md](https://github.com/co
 | Reader navigates historical Blog pages | The original query URL selects the correct captured page; old aliases redirect to the corresponding page; missing routes return 404. |
 | Reader searches for an article | A real browser searches the built index, opens a matching article and displays its body; an unmatched query shows an empty result. |
 | Editor publishes, revises and withdraws an article | The real browser and RSS observe the stable article identity, revisions and removal. Invalid sources preserve the last good site. |
+| Reader opens a page using the original theme | A real Chrome browser loads the restored Roboto font; compare the hosted desktop and mobile page families. |
+| Maintainer prepares production output | The real build emits canonical URLs, sitemap, production RSS and robots policy without exposing preview indexing. |
 | Maintainer imports a capture | The verified archive supplies original content; an incomplete import leaves the prior capture intact. |
 
 Use the shared BrowserTestBase for local reader and editor scenarios. The Pages worker executes at the hosting edge, so query-route acceptance also exercises the deployed preview, rather than interpreting a plain Python file server as Cloudflare Pages. Record the candidate commit, tested URLs, actual outcomes and any limits in the PR. Compare desktop/mobile presentation and resource loading before production cutover.

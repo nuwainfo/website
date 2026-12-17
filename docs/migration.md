@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-The Nuwa Information corporate website provides company information, service descriptions, public articles and entry points to the existing online shop. This project replaces the public presentation layer of the original Django CMS website with a maintainable static site, preserving its established content, visual identity and public URLs. The corporate site presents service plans and purchase calls to action. Commerce, customer accounts, carts and checkout belong to a separate shop. Each purchase call to action keeps its plan identity and visual styling; it becomes an active link when an approved external shop destination is configured. Until then it is inactive.
+The Nuwa Information corporate website provides company information, service descriptions and public articles. This project replaces the public presentation layer of the original Django CMS website with a maintainable static site, preserving its established content, visual identity and public URLs. The corporate site presents service plans and purchase calls to action. Commerce, customer accounts, carts and checkout belong to a separate shop. Each purchase call to action keeps its plan identity and visual styling; it becomes an active link when an approved external shop destination is configured. Until then it is inactive.
 
 A static site is a collection of ready-to-serve HTML pages, stylesheets, scripts and images. The build prepares them before deployment, so ordinary page requests need no CMS database. Editorial changes are made in version-controlled source, reviewed, validated and then published.
 
@@ -45,11 +45,16 @@ Company Notes is a separate consumer of Nuwa CMS. It owns its own site, brand an
 | `content/`, `data/markdown-baseline.json` | Editable content and original fingerprints; see [content editing](content-authoring.md). |
 | `build.py` | Standard entry point for the website. |
 | `build_snapshot.py`, `SnapshotArchive.py` | Reconstruct the captured site, apply site-specific transformations and write hosting configuration. |
+| `PublicSite.py` | Apply corporate-only presentation, retire obsolete forms and commerce widgets, and retain purchase-plan identities. |
+| `LegacyRoutes.py`, `hosting/worker.js` | Derive original pagination URL mappings from captured annotations and serve them at the hosting edge. |
+| `BlogSearch.py`, `hosting/blog-search.js` | Generate a public article search index and browser-side search results. |
+| `FontAssets.py`, `vendor/roboto/` | Restore licensed Roboto faces and normalize font declarations. |
+| `ProductionMetadata.py` | Canonical URLs and sitemap for the explicit production build. |
 | `markdown_overlay.py` | Apply edited content inside captured page shells; create new article pages and listing entries. |
 | `NuwaArticleCatalog.py`, `SiteConfig.py`, `SitePublishing.py` | Site-specific article directories, locale configuration and RSS integration with the shared library. |
 | `site/` | Generated deployment output. Source changes are made in the corresponding source modules, not in generated files. |
 
-The standard public-site renderer is `python build.py` (snapshot mode). The separately tested editorial renderer is an alternative design, outside the production migration scope.
+The standard public-site renderer is `python build.py` (snapshot preview mode). `python build.py --production` prepares production metadata; deploying that output is a separate approved release step. The separately tested editorial renderer is an alternative design, outside the production migration scope.
 
 Nuwa CMS's staged build prepares a complete output directory before replacing the prior good output. A source validation or render failure leaves the previous successful site available. Run one builder per output directory.
 

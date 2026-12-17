@@ -16,13 +16,13 @@ flowchart LR
     F --> G["Production readiness"]
 ```
 
-**Assessment: 2026-12-17. Static content is substantially migrated; production cutover is pending.**
+**Assessment: 2026-12-17. Migration implementation is in preview acceptance; production cutover is pending.**
 
 Reference: the supplied HTTrack capture of 2026-10-31 (ZIP SHA-256 `1684f988936d4a5a147857c98d723a2855820b11053cd792bf35da181b97d8bd`). The capture's `hts-cache/new.txt` records original URL, HTTP status and local capture filename. A file may be a redirect or error document rather than a successful public page.
 
-Candidate: [main commit 7cd2974](https://github.com/nuwainfo/website/commit/7cd297448276c93417604a9a5ac8ebcfcac19278), [CI run 48510560559](https://github.com/nuwainfo/website/actions/runs/48510560559), [generated artifact 16386335782](https://github.com/nuwainfo/website/actions/runs/48510560559/artifacts/16386335782). Downloaded artifact SHA-256 matches GitHub: `b68d0ee109f71f283b64dbb58e2b82938fd02d0c46e6b6e30af1ddc37d557bb6`. Counts below describe this exact artifact, not an assumption about a live deployment. The external inspection environment could not access the Cloudflare Pages preview or independently navigate local Chromium; deployed response, visual and interaction acceptance remains pending.
+Pre-change baseline: [main commit 7cd2974](https://github.com/nuwainfo/website/commit/7cd297448276c93417604a9a5ac8ebcfcac19278), [CI run 48510560559](https://github.com/nuwainfo/website/actions/runs/48510560559), [generated artifact 16386335782](https://github.com/nuwainfo/website/actions/runs/48510560559/artifacts/16386335782). Downloaded artifact SHA-256 matches GitHub: `b68d0ee109f71f283b64dbb58e2b82938fd02d0c46e6b6e30af1ddc37d557bb6`. Counts below describe this exact artifact, not an assumption about a live deployment. The external inspection environment could not access the Cloudflare Pages preview or independently navigate local Chromium; deployed response, visual and interaction acceptance remains pending.
 
-## 2. Page and file coverage
+## 2. Baseline page and file coverage
 
 | Group in the original capture | Original HTML files | Present in candidate | Result |
 | --- | ---: | ---: | --- |
@@ -59,15 +59,29 @@ All original-host non-HTML file paths except 58 font binaries appear in the cand
 
 ## 3. Production gaps and completion criteria
 
+Implementation candidate: [7da787c](https://github.com/nuwainfo/website/commit/7da787c2c3bda974cada91cc92e94ea8194c4d57), [Pages preview](https://ddb8a6e8.website-1w3.pages.dev/), [CI](https://github.com/nuwainfo/website/actions/runs/49963697089). The baseline counts above are retained as the comparison reference, not presented as counts for this new candidate.
+
+| Area | Observed implementation / acceptance |
+| --- | --- |
+| Commerce | Hosted preview retains all three plan controls, removes account/cart UI, and returns 404 for retired shop routes. External purchase destinations are not configured. |
+| Blog URLs | 175 pagination URLs generated from captured mirror annotations; hosted samples distinguish page 1 (How) from page 2 (Trista), preserve a legacy `/zh/blog/tag/SEO/?page=1` request and return the error page for page 9999. Exhaustive hosted route verification remains pending. |
+| Search | Hosted query for Trista returns one matching article; local Chrome acceptance exercises article navigation and empty results. |
+| Language and subscription | The obsolete one-language POST selector is removed; legacy newsletter form becomes an RSS link. Owner approval of the subscription change is pending. |
+| Fonts | Twelve licensed Roboto 2.137 TTF faces supplied with upstream license and provenance; obsolete shop fonts are unnecessary. Hosted mobile Chrome loads the regular face and measures 390px document width at a 390px viewport. Full visual parity remains pending. |
+| Production output | Explicit `--production` build provides canonical, sitemap, robots and RSS configuration. Preview remains isolated; no production DNS change or production deployment. |
+
+### Remaining acceptance criteria
+
+
 | Priority | Gap observed in the candidate | Completion criterion |
 | --- | --- | --- |
-| P0 | Commerce retirement: the assessed artifact still contains shop links, account/cart UI and localized dynamic placeholders. | Remove legacy shop URLs and account/cart/checkout UI in all locales; preserve the pricing sections and their three purchase CTAs as inactive controls with plan identities until approved external shop URLs exist. Verify retired routes return 404. |
-| P0 | Legacy URL identity: the capture log maps 176 successful Blog URLs with query parameters to distinct HTML filenames. E.g. `/zh-hant/blog/?page=2` maps to `zh-hant/blog/index4658.html`, which has different articles from page 1. Current hosting redirects only handle `/shop/*`. | Establish a complete reviewed mapping from original request URLs/statuses, including query pages, old locale aliases and trailing slashes; prove correct content/redirect/404 for every mapped route at the production-like edge. |
-| P0 | Dynamic forms: generated pages still reference `/i18n/setlang/`, `/zh-hant/blog/search/` and `/landing/email`. | Provide working backend routing or approved static replacements for language selection, search and newsletter/contact submission. Validate actual results and spam protections; explicitly approve the retirement of any unused form. |
-| P0 | Fonts and missing local assets: 58 CSS font paths, LINE sharing script and an old Oscar shop JavaScript path are unresolved in the output inventory. | Serve authorized required assets with correct MIME types, or remove obsolete dependencies after reviewing their UI. Verify desktop/mobile rendering and actual browser network responses. |
-| P0 | Hosting configuration is preview-only: global `noindex`, blocked robots, preview RSS host, no production sitemap. | Provide production-specific canonical host, RSS URLs, robots/indexing, sitemap and hosting route configuration while preserving isolated preview settings. |
+| P0 | Commerce retirement: complete route and UI verification across all retained pages. | Remove legacy shop URLs and account/cart/checkout UI in all locales; preserve the pricing sections and their three purchase CTAs as inactive controls with plan identities until approved external shop URLs exist. Verify retired routes return 404. |
+| P0 | Legacy URL identity: the capture log maps 176 successful Blog URLs with query parameters to distinct HTML filenames. E.g. `/zh-hant/blog/?page=2` maps to `zh-hant/blog/index4658.html`, which has different articles from page 1. The new generated edge router handles captured pagination and legacy aliases. | Establish a complete reviewed mapping from original request URLs/statuses, including query pages, old locale aliases and trailing slashes; prove correct content/redirect/404 for every mapped route at the production-like edge. |
+| P0 | Dynamic forms: search is implemented; confirm the proposed newsletter-to-RSS replacement and retired language selector. | Provide working backend routing or approved static replacements for language selection, search and newsletter/contact submission. Validate actual results and spam protections; explicitly approve the retirement of any unused form. |
+| P0 | Fonts and missing local assets: compare the restored Roboto faces and removal of obsolete dependencies across page families. | Serve authorized required assets with correct MIME types, or remove obsolete dependencies after reviewing their UI. Verify desktop/mobile rendering and actual browser network responses. |
+| P0 | Hosting configuration: production mode is implemented; verify final production-like candidate and indexing policy. | Provide production-specific canonical host, RSS URLs, robots/indexing, sitemap and hosting route configuration while preserving isolated preview settings. |
 | P0 | Some captured HTML files were HTTP errors or redirects, including three Blog tags, shop/challenge and static/media placeholders. | Serve accurate status codes and redirect targets. Validate that missing resources receive real 404 responses rather than error HTML masquerading as valid content. |
-| P0 | Full hosted verification has not been performed in this audit. | Verify the actual Pages deployment at the exact candidate revision: all mapped page URLs, desktop/mobile layout, navigation, assets, forms and backend workflows. Complete the [cutover checklist](cutover-checklist.md). |
+| P0 | Full hosted verification is pending; sampled hosted routes and mobile font loading have passed. | Verify the actual Pages deployment at the exact candidate revision: all mapped page URLs, desktop/mobile layout, navigation, assets, retained forms and public workflows. Complete the [cutover checklist](cutover-checklist.md). |
 | P1 | The homepage and five service details are currently capture-backed, while About/Services and legacy Blog articles have editable source. | Establish an approved editable homepage/remaining page workflow that preserves the original visual baseline, then use it for the separate business-copy revision. |
 | P1 | New posts appear in the Blog listing and feed; original category/tag archives and homepage remain captured. | Define and test the standard ongoing article discovery/index update behavior before using the site as a long-term publishing system. |
 
@@ -75,6 +89,6 @@ The capture is a finite crawl. Before production cutover, supplement its URL inv
 
 ## 4. Build and compatibility evidence
 
-The candidate's normal push workflow used the exact Nuwa CMS revision pinned in `requirements.txt` (`20ead1213753544f6bca5226fc0bcb478a5cacb4e092be0560b0e9dc9103d2b2`). The Nuwa CMS core tests, Company Notes full validation, Nuwa snapshot build and real Chrome acceptance, editorial build/Chrome acceptance and private release gate all passed. The existing Chrome flow covers publish, revise, withdraw, RSS identity and preservation of the last good site on failed source/render operations.
+The pre-change baseline's normal push workflow used the exact Nuwa CMS revision pinned in `requirements.txt` (`20ead1213753544f6bca5226fc0bcb478a5cacb4e092be0560b0e9dc9103d2b2`). The Nuwa CMS core tests, Company Notes full validation, Nuwa snapshot build and real Chrome acceptance, editorial build/Chrome acceptance and private release gate all passed. The existing Chrome flow covers publish, revise, withdraw, RSS identity and preservation of the last good site on failed source/render operations.
 
-These checks establish shared-core compatibility at the tested revision. They do not establish exhaustive original-URL coverage, production backend behavior or deployed visual parity. The candidate inspection above used the actual build artifact and the supplied capture; no fresh private-source build was run locally. The [standard test commands](../README.md#first-time-setup) and [cross-repository gate](../README.md#cross-repository-cms-compatibility-gate) are the maintained execution entry points.
+These baseline checks establish shared-core compatibility at the tested revision. The implementation candidate's own CI is linked above; its final result must be checked before merge. They do not establish exhaustive original-URL coverage, production backend behavior or deployed visual parity. The candidate inspection above used the actual build artifact and the supplied capture; no fresh private-source build was run locally. The [standard test commands](../README.md#first-time-setup) and [cross-repository gate](../README.md#cross-repository-cms-compatibility-gate) are the maintained execution entry points.

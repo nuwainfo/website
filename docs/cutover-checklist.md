@@ -24,7 +24,7 @@ flowchart TD
 - [ ] Record immutable website and Nuwa CMS commits, the original capture, and the generated site artifact digest.
 - [ ] Complete the P0 items in the [coverage audit](content-audit.md). Review the live site's URL inventory and apply the approved static-site scope.
 - [ ] Configure the production route policy at the hosting edge: public presentation to the static output. Keep a single approved mapping for each retained original URL, including Blog query pagination and aliases. Keep the old origin available for rollback.
-- [ ] Prepare separate preview and production configuration for canonical URLs, feeds, robots, sitemap and indexing. Preserve preview noindex protection.
+- [ ] Build the production candidate with `python build.py --production` and verify canonical URLs, feeds, robots, sitemap and indexing. Preserve preview noindex protection.
 - [ ] Run the [standard build and acceptance commands](../README.md#first-time-setup) and require the private CMS release gate to pass. Confirm that the deployed artifact matches the reviewed candidate.
 
 ## 3. Acceptance at the hosted candidate
@@ -32,7 +32,7 @@ flowchart TD
 - [ ] Verify every approved original URL against its expected HTTP status, final destination and page identity, including redirects, encoded Chinese slugs, query parameters and trailing slashes.
 - [ ] Compare desktop and mobile layouts to the reference: fonts, logo, menus, hero images, slider, About/Services, all article families and footer. Validate interactive navigation and resource MIME types. Review browser network/console errors.
 - [ ] Verify the independent commerce boundary in the [coverage audit](content-audit.md): retained plans and purchase controls, retired commerce routes and account/cart UI.
-- [ ] Verify search, language selection, newsletter/contact forms and all retained actions against their approved implementation. Use controlled test data and verify receipt/error handling.
+- [ ] Verify search and all retained actions against their approved implementation. Obtain owner acceptance for retiring the old language selector and replacing the newsletter form with RSS.
 - [ ] Verify article publishing/revision/withdrawal, feed discovery and stable article URLs; check canonical host, robots, sitemap and missing-resource 404 behavior.
 - [ ] Confirm licensed assets and approved business copy. Record evidence and unresolved deviations in the coverage audit; the owner approves any intentional functional or content changes.
 
