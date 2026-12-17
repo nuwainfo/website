@@ -6,11 +6,13 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
+from LegacyRoutes import LegacyRoutes
+
 
 class CommercePresentation:
     RETIRED = {'shop', 'accounts', 'basket', 'checkout', 'captcha', 'cdn-cgi'}
     LOCALES = {'zh', 'zh-hant', 'zh-hans', 'en'}
-    ORIGIN = 'https://www.nuwainfo.com'
+    ORIGIN = LegacyRoutes.ORIGIN
     PURCHASE_PLANS = {'starter_4': 'starter', 'growth_3': 'growth',
                       'enterprise_5': 'enterprise'}
     WIDGETS = '.login-block, .navigation-shop-cart-wrapper, .w-login'

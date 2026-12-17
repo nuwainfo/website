@@ -43,8 +43,11 @@ class ProductionMetadata:
         for locale in self.config.locales.values():
             directory = self.site / locale.prefix
             for page in sorted(directory.rglob('index.html')):
+                if not page.is_file():
+                    continue
+
                 document = BeautifulSoup(page.read_text(encoding='utf-8'), 'html.parser')
-                if not document.head or document.head.find('meta', attrs={'http-equiv': 'Refresh'}):
+                if not document.head or document.head.select_one('meta[http-equiv="refresh" i]'):
                     continue
 
                 route = '/' + page.parent.relative_to(self.site).as_posix() + '/'

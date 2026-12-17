@@ -7,7 +7,7 @@ import shutil
 
 class FontAssets:
     FONT_FACE = re.compile(r'@font-face\s*\{[^}]+\}', re.S)
-    TTF = re.compile(r'url\(["']?([^)"']+\.ttf)["']?\)')
+    TTF = re.compile(r"""url\(["']?([^)"']+\.ttf)["']?\)""")
     SOURCE = re.compile(r'\bsrc\s*:[^;]+;')
 
     def __init__(self, root, site):

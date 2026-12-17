@@ -1,7 +1,6 @@
 """Compile the captured public URLs into a Pages edge routing table."""
 
 import json
-from pathlib import Path
 import re
 from urllib.parse import quote, unquote, urljoin, urlsplit
 
@@ -16,6 +15,9 @@ class LegacyRoutes:
 
     @staticmethod
     def _cleanAssetPath(relative):
+        if relative == 'index.html':
+            return '/'
+
         if relative.endswith('/index.html'):
             return '/' + relative.removesuffix('index.html')
 
