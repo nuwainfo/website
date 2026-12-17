@@ -33,8 +33,8 @@ Candidate: [main commit 7cd2974](https://github.com/nuwainfo/website/commit/7cd2
 | Traditional Chinese Blog author / category / tag | 261 | 261 | 33 author, 47 category, 181 tag files; includes three captured tag 404 responses. |
 | Legacy `/zh/blog/` | 54 | 54 | Captured 301 redirect documents; verify real redirect behavior. |
 | `/zh-hant/14_blog/` | 1 | 1 | File present; validate navigation and forms. |
-| Root shop, CAPTCHA and Cloudflare challenge | 37 | 0 | 12 shop, 24 CAPTCHA, 1 challenge; handled through backend/routing policy. |
-| Localized shop and challenge captures | 12 | 12 | 11 shop (8 original 404s, 3 redirects), 1 challenge (original 404); remove these capture artifacts from static output and route required endpoints correctly. |
+| Root shop, CAPTCHA and Cloudflare challenge | 37 | 0 | 12 shop, 24 CAPTCHA, 1 challenge; retired from the corporate site. |
+| Localized shop and challenge captures | 12 | 12 | 11 shop (8 original 404s, 3 redirects), 1 challenge (original 404); remove these capture artifacts from static output. |
 | Static/media HTML artifacts | 10 | 10 | Captured resource/error placeholders; classify and verify real response types. |
 | **Total original host HTML files** | **510** | **473** | 37 root dynamic captures excluded. |
 | Generated error page | — | 1 | Dedicated `404.html`. |
@@ -61,7 +61,7 @@ All original-host non-HTML file paths except 58 font binaries appear in the cand
 
 | Priority | Gap observed in the candidate | Completion criterion |
 | --- | --- | --- |
-| P0 | Shop routing: `/shop/*` redirects to the same production hostname and HTTrack shop links use `index.html` capture paths. Localized dynamic placeholders remain in output. | Keep the real shop/authentication/basket/checkout/order endpoints on the approved backend route; map links to original URLs, exclude capture artifacts at every locale, and test real sessions without redirect loops. |
+| P0 | Commerce retirement: the assessed artifact still contains shop links, account/cart UI and localized dynamic placeholders. | Remove legacy shop URLs and account/cart/checkout UI in all locales; preserve the pricing sections and their three purchase CTAs as inactive controls with plan identities until approved external shop URLs exist. Verify retired routes return 404. |
 | P0 | Legacy URL identity: the capture log maps 176 successful Blog URLs with query parameters to distinct HTML filenames. E.g. `/zh-hant/blog/?page=2` maps to `zh-hant/blog/index4658.html`, which has different articles from page 1. Current hosting redirects only handle `/shop/*`. | Establish a complete reviewed mapping from original request URLs/statuses, including query pages, old locale aliases and trailing slashes; prove correct content/redirect/404 for every mapped route at the production-like edge. |
 | P0 | Dynamic forms: generated pages still reference `/i18n/setlang/`, `/zh-hant/blog/search/` and `/landing/email`. | Provide working backend routing or approved static replacements for language selection, search and newsletter/contact submission. Validate actual results and spam protections; explicitly approve the retirement of any unused form. |
 | P0 | Fonts and missing local assets: 58 CSS font paths, LINE sharing script and an old Oscar shop JavaScript path are unresolved in the output inventory. | Serve authorized required assets with correct MIME types, or remove obsolete dependencies after reviewing their UI. Verify desktop/mobile rendering and actual browser network responses. |
