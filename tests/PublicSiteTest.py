@@ -155,6 +155,26 @@ class PublicSiteTest(BrowserTestBase):
         self.assertEqual('line.me', urlsplit(follow.get_attribute('href')).hostname)
         self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, '.socials iframe'))
 
+    def testReaderCanViewSEOServiceWithoutBrokenImages(self):
+        for locale in ('zh-hant', 'en', 'zh-hans'):
+            self.browser.get(self.baseURL + f'/{locale}/service/seo/')
+            self.wait.until(lambda browser: browser.execute_script(
+                'return document.readyState') == 'complete')
+            self.assertIn('Search Engine Optimization', self.browser.title)
+            self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, 'img[src="#"], img[src=""]'),
+                             'A service page must not display an image without a source')
+
+            images = self.browser.find_elements(By.CSS_SELECTOR, 'section img[src]')
+            self.assertTrue(images, 'The original service artwork must remain')
+            for image in images:
+                if not image.is_displayed():
+                    continue
+
+                self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', image)
+                self.wait.until(lambda browser: browser.execute_script(
+                    'return arguments[0].complete && arguments[0].naturalWidth > 0', image),
+                    image.get_attribute('src'))
+
     def testReaderCanReadTheOriginalThemeFont(self):
         self.browser.get(self.baseURL + '/zh-hant/')
         loaded = self.browser.execute_async_script(

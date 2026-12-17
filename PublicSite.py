@@ -181,9 +181,10 @@ class PublicSite:
                 script.decompose()
 
     def _repairImages(self, document):
-        for image in document.select('.post-details-content img, article.entry .post-thumb img'):
-            source = image.get('src', '')
-            if source in self.routes.policy.unavailableImages or source == '#':
+        for image in document.select('img[src]'):
+            source = image['src'].strip()
+            hasDeferredSource = any(image.get(key) for key in ('srcset', 'data-src', 'data-srcset'))
+            if source in self.routes.policy.unavailableImages or (source in ('', '#') and not hasDeferredSource):
                 image.decompose()
 
     def apply(self, pages=None):
