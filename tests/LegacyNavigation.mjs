@@ -90,6 +90,18 @@ test('A visitor can open page two, follow an old locale URL, and receive real mi
         const archive = await reader.open(target.pathname);
         assert.equal(archive.status, 200);
         assert.match(await archive.text(), /集客式行銷/);
+
+        for (const [source, destination] of [
+            ['tag/LINE-行銷/', 'category/LINE行銷-2-1/'],
+            ['tag/Email-行銷/', 'tag/Email/'],
+            ['CP值超高行銷法！集客式行銷的第一步：吸引你的顧客/', 'CP值超高行銷法-集客式行銷的第一步-吸引你的顧客/'],
+        ]) {
+            const oldPage = await reader.open('/' + locale + '/blog/' + source);
+            assert.equal(oldPage.status, 301, source);
+            const redirected = new URL(oldPage.headers.get('Location'));
+            assert.equal(decodeURIComponent(redirected.pathname), '/' + locale + '/blog/' + destination);
+            assert.equal((await reader.open(redirected.pathname)).status, 200, destination);
+        }
     }
 
     for (const path of ['/zh-hant/shop/', '/zh-hant/blog/?page=9999']) {

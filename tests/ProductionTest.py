@@ -41,6 +41,7 @@ class ProductionTest(TestCase):
             self.assertIn('https://www.nuwainfo.com/zh-hant/', locations)
             self.assertIn('https://www.nuwainfo.com/zh-hant/blog/', locations)
             self.assertNotIn('https://www.nuwainfo.com/zh-hant/blog/search/', locations)
+            self.assertNotIn('https://www.nuwainfo.com/zh-hant/14_blog/', locations)
             self.assertNotIn('https://www.nuwainfo.com/en/', locations)
             self.assertNotIn('https://www.nuwainfo.com/zh-hans/', locations)
             self.assertTrue(all(url.startswith('https://www.nuwainfo.com/') for url in locations))

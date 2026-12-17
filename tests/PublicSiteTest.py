@@ -110,6 +110,14 @@ class PublicSiteTest(BrowserTestBase):
             route = f'/{locale}/blog/新時代的行銷潮流-演化行銷是什麼/'
             self.browser.get(self.baseURL + quote(route, safe='/'))
             self.wait.until(EC.visibility_of_element_located(BlogPage.TITLE))
+            related = [anchor.get_attribute('href') for anchor in self.browser.find_elements(
+                By.CSS_SELECTOR, 'article.entry a[href]') if anchor.text.strip() == '點這裡看更多']
+            self.assertEqual(12, len(related))
+            for href in related:
+                path = urlsplit(href).path
+                self.assertTrue(path.startswith(f'/{locale}/blog/'), href)
+                self.assertNotIn('.html', path, href)
+
             link = self.wait.until(EC.element_to_be_clickable(
                 (By.CSS_SELECTOR, f'article.entry a[href="/{locale}/blog/tag/Landing/"]')))
             link.click()
@@ -117,6 +125,14 @@ class PublicSiteTest(BrowserTestBase):
             self.wait.until(EC.url_contains(f'/{locale}/blog/tag/Landing/'))
             self.assertIn('CP值超高行銷法', self.browser.find_element(
                 By.CSS_SELECTOR, '.posts-wrapper').text)
+
+            route = f'/{locale}/blog/什麼是集客式行銷4-個階段告訴你/'
+            self.browser.get(self.baseURL + quote(route, safe='/'))
+            link = self.wait.until(EC.element_to_be_clickable((By.LINK_TEXT, '吸引')))
+            link.click()
+            self.wait.until(EC.visibility_of_element_located(BlogPage.TITLE))
+            self.assertIn('第一步', self.browser.find_element(*BlogPage.TITLE).text)
+            self.assertTrue(urlsplit(self.browser.current_url).path.startswith(f'/{locale}/blog/'))
 
     def testReaderCanShareTheCurrentArticleAndFollowNuwa(self):
         page = BlogPage(self.browser, self.wait, self.baseURL)

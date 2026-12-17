@@ -3,7 +3,10 @@
     "pricing-tables/": "#pricing",
     "seo-analysis/": "service/seo/",
     "14_blog/": "blog/",
-    "blog/tag/Landing-Page/": "blog/tag/Landing/"
+    "blog/tag/Landing-Page/": "blog/tag/Landing/",
+    "blog/tag/LINE-行銷/": "blog/category/LINE行銷-2-1/",
+    "blog/tag/Email-行銷/": "blog/tag/Email/",
+    "blog/CP值超高行銷法！集客式行銷的第一步：吸引你的顧客/": "blog/CP值超高行銷法-集客式行銷的第一步-吸引你的顧客/"
   },
   "retired": [
     "our-clients/",

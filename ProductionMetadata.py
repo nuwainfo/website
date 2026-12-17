@@ -60,6 +60,10 @@ class ProductionMetadata:
 
                 relative = page.relative_to(self.site).as_posix()
                 route = self.routes.publicURL(relative)
+                localRoute = route[len(locale.path):]
+                if localRoute in self.routes.policy.redirects or localRoute in self.routes.policy.retired:
+                    continue
+
                 fallback = relative in self.fallbackPaths
                 canonicalRoute = self.config.pathForLocale(route, self.config.defaultLocale) if fallback else route
                 canonical = urljoin(self.config.siteURL, canonicalRoute)

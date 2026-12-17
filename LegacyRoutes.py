@@ -56,6 +56,14 @@ class LegacyRoutes:
         self.pages[key] = quote(self._cleanAssetPath(relative), safe='/')
         self.captureLinks['/' + relative] = quote(unquote(url.path), safe='/') + '?' + url.query
 
+    def _recordOldCaptureLink(self, relative, url):
+        if not url or not self.PAGE_QUERY.fullmatch(url.query):
+            return
+
+        default = self.config.locales[self.config.defaultLocale]
+        path = default.path + unquote(url.path).removeprefix('/zh/')
+        self.captureLinks['/' + relative] = quote(path, safe='/') + '?' + url.query
+
     def _addAlias(self, relative, html, url):
         if not url or url.query:
             return
@@ -96,6 +104,9 @@ class LegacyRoutes:
                 if not url and relative.endswith('/index.html'):
                     page.unlink()
                     continue
+
+            if relative.startswith('zh/blog/'):
+                self._recordOldCaptureLink(relative, url)
 
             if relative == 'index.html' or relative.startswith(('zh/', 'service/')):
                 self._addAlias(relative, html, url)
