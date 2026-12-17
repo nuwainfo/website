@@ -31,7 +31,7 @@ python -m http.server --directory site 8000
 
 Open `http://localhost:8000/zh-hant/` through the local HTTP server. Assets use site-root paths and require HTTP serving. The generated `site/` directory is the deployment output.
 
-For Cloudflare Pages, the build command is `pip install -r requirements.txt && python build.py`, output directory `site`, and production branch `main` for the Pages preview project. GitHub Actions checks the same snapshot build on pushes and PRs. The separate editorial renderer has its own acceptance suite:
+For Cloudflare Pages, the build command is `pip install -r requirements.txt && python build.py`, output directory `site`, and production branch `main` for the Pages preview project. GitHub Actions checks the same snapshot build on pushes and PRs without storing a duplicate website archive. Cloudflare Pages owns deployment versions and rollback. See the [cutover procedure](docs/cutover-checklist.md) for independently verified deployment identity and optional offline release backups. The separate editorial renderer has its own acceptance suite:
 
 ```bash
 python -m tests.AcceptanceSuites --editorial
@@ -51,4 +51,4 @@ The private `Validate Nuwa preview` workflow resolves one immutable CMS SHA and 
 
 To release a CMS change, run the gate for the candidate, inspect all four results, then update both consumer pins in reviewed PRs and merge after their checks pass.
 
-The private workflow exposes a single `Private CMS release gate` check. It fails unless revision resolution, core, Company Notes, snapshot and editorial jobs all succeed. The two local acceptance commands verify that all `*Test.py` modules are assigned to exactly one build mode. Build the snapshot site first for the snapshot suite; the editorial suite builds its own site before browser tests. The repository administrator configures the check as required in branch rules.
+The private workflow exposes a single `Private CMS release gate` check. It fails unless revision resolution, core, Company Notes, snapshot and editorial jobs all succeed. The snapshot job records the tested commit, tree and SHA-256 digest of the ordered site file manifest in its log. A pull request run can validate GitHub's merge commit rather than the branch head; confirm the source tree matches the reviewed deployment. The digest describes the CI output, not a downloaded Pages deployment. No routine run uploads the generated site to GitHub Artifact storage. The two local acceptance commands verify that all `*Test.py` modules are assigned to exactly one build mode. Build the snapshot site first for the snapshot suite; the editorial suite builds its own site before browser tests. The repository administrator configures the check as required in branch rules.

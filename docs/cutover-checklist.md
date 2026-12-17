@@ -21,12 +21,24 @@ flowchart TD
 
 ## 2. Prepare the release candidate
 
-- [ ] Record immutable website and Nuwa CMS commits, the original capture, and the generated site artifact digest.
+- [ ] Record immutable website and Nuwa CMS commits, the original capture, and the CI-generated site file manifest digest. For a PR merge-ref run, compare the validated tree with the reviewed source tree.
 - [ ] Complete the P0 items in the [coverage audit](content-audit.md). Review the live site's URL inventory and apply the approved static-site scope.
 - [ ] Configure the production route policy at the hosting edge: public presentation to the static output. Keep a single approved mapping for each retained original URL, including Blog query pagination and aliases. Keep the old origin available for rollback.
 - [ ] Build the production candidate with `python build.py --production` and verify canonical URLs, feeds, robots, sitemap and indexing. Preserve preview noindex protection.
 - [ ] After the reviewed production-capable code reaches the Pages production branch, configure the Pages build command to select `--production` on that branch and the default preview build on other branches. The Pages project currently uses `pip install -r requirements.txt && python build.py`. Record the prior setting for rollback. Verify the resulting production-branch deployment on its Pages hostname before attaching public domains; the edge worker keeps non-public hostnames noindex.
-- [ ] Run the [standard build and acceptance commands](../README.md#first-time-setup) and require the private CMS release gate to pass. Confirm that the deployed artifact matches the reviewed candidate. Review [Actions artifacts](https://github.com/nuwainfo/website/actions) and retain the accepted release/rollback artifacts in approved storage. The workflow sets seven-day retention for PR preview artifacts and 30 days for main branch artifacts. When the storage quota is exhausted, the repository owner archives required evidence and deletes obsolete artifacts through the Actions run UI, then reruns the release gate.
+- [ ] Run the [standard build and acceptance commands](../README.md#first-time-setup) and require the private CMS release gate to pass. Confirm that the successful Pages deployment metadata identifies the reviewed commit (or the merged commit with the same tree), that the pinned CMS revision matches CI, and that hosted acceptance passes. The CI log's digest identifies the tested build only; it is not proof of byte-for-byte equality with an independently built Pages deployment. Preserve the previous Pages deployment ID for rollback. Routine CI does not upload the generated site; use the optional offline backup procedure below when an archive is required.
+
+### Optional offline release backup
+
+In a clean checkout of the reviewed commit, install the pinned dependencies and run the production build and acceptance commands described in the [README](../README.md). Then archive the generated production output in approved private storage. For example, on a machine with Python and the installed project dependencies:
+
+```bash
+python build.py --production
+python -m zipfile -c nuwa-production-site.zip site
+python -m zipfile -t nuwa-production-site.zip
+```
+
+Record the website commit, CMS revision, archive SHA-256 and Pages deployment ID alongside the archive. Do not commit the archive or private database/configuration backups. The offline archive is a separate maintenance operation, not a dependency of the CI release gate; retain it according to the owner's backup policy. Pages rollback uses a previously successful deployment, whereas a routing rollback restores the saved original DNS records.
 
 ## 3. Acceptance at the hosted candidate
 

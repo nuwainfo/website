@@ -31,8 +31,8 @@ The diagram describes the production target. The route policy is an explicit dep
 | TopTen | The purchased HTML/CSS/JS theme that provides the original site layout and visual assets. |
 | [Nuwa CMS](https://github.com/nuwainfo/nuwa-cms) | The shared Python library for Markdown parsing, article identity and publication validation, RSS (article subscription feeds), and transactional staged builds. |
 | This repository | Nuwa's content, TopTen renderer, locale settings, legacy URL policy, hosting files, and site-specific tests. |
-| Cloudflare Pages | Hosts the generated static files; the production routing configuration preserves public presentation URLs. |
-| GitHub Actions | Builds and tests a specific revision before release. The [README](../README.md) defines installation and validation commands. |
+| Cloudflare Pages | Builds and hosts the generated static files, retains deployed versions and supports deployment rollback; the production routing configuration preserves public presentation URLs. |
+| GitHub Actions | Builds and tests a specific revision before release, records build provenance in logs, and enforces the release gate. It does not retain a duplicate deployment archive. The [README](../README.md) defines installation and validation commands. |
 
 Company Notes is a separate consumer of Nuwa CMS. It owns its own site, brand and content. The shared library is updated through the cross-repository compatibility gate described in the [README](../README.md#cross-repository-cms-compatibility-gate).
 

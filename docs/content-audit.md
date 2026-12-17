@@ -15,9 +15,9 @@ flowchart TD
     G --> H["Separate old-origin retirement assessment"]
 ```
 
-**Assessment: 2026-12-17 — website logic and all 25 acceptance scenarios pass. Rule 20 spacing review is complete; post-format regression and operational release conditions remain open.**
+**Assessment: website logic and all 25 acceptance scenarios pass, including the post-Rule-20 regression. The revised CI/hosting separation awaits its full acceptance run and the authorized production cutover.**
 
-Evidence: [fully tested logic candidate 794ef5a](https://github.com/nuwainfo/website/commit/794ef5a6479c299c59e50e82a955b1a78eeabe44), [deployed preview](https://b13324c7.website-1w3.pages.dev/), [CI 50002531735](https://github.com/nuwainfo/website/actions/runs/50002531735). Rule 20 formatting candidate: [97e27cf](https://github.com/nuwainfo/website/commit/97e27cf1465f5b3005e3572f868c44b387766cf6), [post-format CI](https://github.com/nuwainfo/website/actions/runs/50009971097). Follow [PR #12](https://github.com/nuwainfo/website/pull/12) for current evidence.
+Evidence: [fully tested logic candidate 794ef5a](https://github.com/nuwainfo/website/commit/794ef5a6479c299c59e50e82a955b1a78eeabe44), [deployed preview](https://b13324c7.website-1w3.pages.dev/), [CI 50002531735](https://github.com/nuwainfo/website/actions/runs/50002531735). Rule 20 formatting candidate: [97e27cf](https://github.com/nuwainfo/website/commit/97e27cf1465f5b3005e3572f868c44b387766cf6), [post-format CI](https://github.com/nuwainfo/website/actions/runs/50010368636). Follow [PR #12](https://github.com/nuwainfo/website/pull/12) for current evidence.
 
 Reference sources: HTTrack capture dated 2026-10-31 (SHA-256 `1684f988936d4a5a147857c98d723a2855820b11053cd792bf35da181b97d8bd`), its URL/status log `hts-cache/new.txt`, the live original website, and the supplied private `Nuwa.zip` Django source/database snapshot. The database is older than the current live website; it establishes historical data and service responsibilities. Keep the original archive private.
 
@@ -82,7 +82,7 @@ The Pages project currently builds its main branch using the default preview com
 
 | Priority | Completion condition |
 | --- | --- |
-| P0 | All 25 logic scenarios passed and the Rule 20 spacing review is complete. Require the post-format regression and restore the artifact storage quota so the aggregate release gate passes. |
+| P0 | All 25 logic and post-format scenarios passed. Require the revised CI release gate to pass without a duplicate site upload; all existing acceptance suites remain mandatory. |
 | P0 | Confirm owner visual/content acceptance and the intended route, image and RSS subscription dispositions. Hosted responsive and link checks passed. |
 | P0 | Verify the production-mode deployment and hosting configuration. The production build's public pagination canonicals and sitemap checks passed. |
 | P0 | Back up current production database/media/configuration, confirm active transactions and external dependencies, record and rehearse DNS rollback. See the [legacy audit](legacy-system-audit.md). |
@@ -91,6 +91,6 @@ The Pages project currently builds its main branch using the default preview com
 
 ## 6. Build evidence
 
-The unchanged Nuwa CMS pin is `20ead1213753544f6bca5226fc0bcb478a5cacb4e092be0560b0e9dc9103d2b2`. The fully tested logic candidate 794ef5a passed all 25 Snapshot scenarios, content audit, CMS Core, Company Notes and Editorial. GitHub artifact upload failed due to account storage quota; the release gate remains failed. The workflow retains its success requirements and bounds future artifact retention to seven days for PR previews and 30 days for main. Existing artifacts require authorized cleanup according to the [cutover procedure](cutover-checklist.md).
+The unchanged Nuwa CMS pin is `20ead1213753544f6bca5226fc0bcb478a5cacb4e092be0560b0e9dc9103d2b2`. The fully tested logic candidate 794ef5a passed all 25 Snapshot scenarios, content audit, CMS Core, Company Notes and Editorial. The post-format CI also passed all 25 scenarios, content audit and companion suites on all three attempts; its only failure was the duplicate website archive upload after monthly storage usage was exhausted. The owner approved separating CI acceptance from deployment retention. Routine CI now records the tested tree and site manifest digest in logs, and Cloudflare Pages owns deployed versions; an optional offline backup is documented in the [cutover procedure](cutover-checklist.md). The full release gate still requires every existing test job to succeed.
 
-The Rule 20 review covers changed Python and JavaScript sources and scenario tests. The two spacing-only commits (1404a5b and 97e27cf) modify 17 files, adding 67 and deleting four blank lines. Every nonblank line in the committed files was independently compared with 794ef5a and matched exactly. No executable statements, literals, indentation of nonblank lines or test assertions changed. Full post-format regression is pending; the PR owns the latest run status and detailed evidence. Production routing, database and legacy services remain unchanged.
+The Rule 20 review covers changed Python and JavaScript sources and scenario tests. The two spacing-only commits (1404a5b and 97e27cf) modify 17 files, adding 67 and deleting four blank lines. Every nonblank line in the committed files was independently compared with 794ef5a and matched exactly. No executable statements, literals, indentation of nonblank lines or test assertions changed. The full post-format regression passed; the revised workflow regression remains pending. The PR owns the latest run status and detailed evidence. Production routing, database and legacy services remain unchanged.
