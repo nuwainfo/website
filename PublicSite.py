@@ -12,6 +12,21 @@ class PublicSite:
     RETIRED = {'shop', 'accounts', 'basket', 'checkout', 'captcha', 'cdn-cgi'}
     LOCALES = {'zh', 'zh-hant', 'zh-hans', 'en'}
     ORIGIN = 'https://www.nuwainfo.com'
+    PURCHASE_PLANS = {'starter_4': 'starter', 'growth_3': 'growth', 'enterprise_5': 'enterprise'}
+
+    @classmethod
+    def purchasePlan(cls, anchor, relative):
+        if 'crumina-button' not in anchor.get('class', []):
+            return None
+        url = urlsplit(urljoin(cls.ORIGIN + '/' + relative, anchor.get('href', '')))
+        if url.netloc != 'www.nuwainfo.com':
+            return None
+        parts = unquote(url.path).strip('/').split('/')
+        if parts and parts[0] in cls.LOCALES:
+            parts = parts[1:]
+        if len(parts) in (3, 4) and parts[:2] == ['shop', 'catalogue']:
+            return cls.PURCHASE_PLANS.get(parts[2])
+        return None
 
     @classmethod
     def isRetired(cls, value, relative='zh-hant/index.html'):
@@ -30,6 +45,14 @@ class PublicSite:
             node.decompose()
         for anchor in document.select('a[href]'):
             if cls.isRetired(anchor['href'], relative):
+                plan = cls.purchasePlan(anchor, relative)
+                if plan:
+                    # Preserve the plan CTA until its independent shop URL is configured.
+                    del anchor['href']
+                    anchor['data-purchase-plan'] = plan
+                    anchor['aria-disabled'] = 'true'
+                    anchor['role'] = 'link'
+                    continue
                 parent = anchor.find_parent('li') if 'navigation-link' in anchor.get('class', []) else None
                 (parent or anchor).decompose()
         for form in document.select('form'):
