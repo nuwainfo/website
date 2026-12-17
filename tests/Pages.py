@@ -21,17 +21,17 @@ from selenium.webdriver.support import expected_conditions as EC
 
 
 class BlogPage:
-    LIST_PATH = '/zh-hant/blog/'
     TITLE = (By.CSS_SELECTOR, 'article.entry h2.post-title')
     BODY = (By.CSS_SELECTOR, 'article.entry .post-details-content')
 
-    def __init__(self, browser, wait, baseURL):
+    def __init__(self, browser, wait, baseURL, locale='zh-hant'):
         self.browser = browser
         self.wait = wait
         self.baseURL = baseURL
+        self.locale = locale
 
     def openList(self):
-        self.browser.get(self.baseURL + self.LIST_PATH)
+        self.browser.get(self.baseURL + f'/{self.locale}/blog/')
         self.wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, 'article.entry')))
 
     def openPost(self, title):
