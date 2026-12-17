@@ -175,18 +175,19 @@ class MarkdownOverlay:
         if pic and cover:pic['src']=cover;pic['alt']=str(post['title'])
         return card
 
-    def _overlayFreshPosts(self):
+    def applyFreshPosts(self):
         total=0
         # Use a captured article as the template; no new modernized layout.
         sample=self._blogDetailTemplate()
-        listing=self.site/'zh-hant'/'blog'/'index.html'
-        listingDocument=self._readDocument(listing)
-        cardHost=listingDocument.select_one('article.entry.post-standard')
-        if cardHost is None:raise ValueError('No captured Blog listing cards')
-
         config = NuwaSiteConfig(self.root)
 
         for locale in config.locales.values():
+            listing = self.site / locale.prefix / 'blog/index.html'
+            listingDocument = self._readDocument(listing)
+            cardHost = listingDocument.select_one('article.entry.post-standard')
+            if cardHost is None:
+                raise ValueError(f'No captured Blog listing cards: {listing}')
+
             catalog = NuwaArticleCatalog(self.root, locale.key)
             available = ArticleIndex(catalog.readArticles()).featuredFirst
 
@@ -200,23 +201,20 @@ class MarkdownOverlay:
                 dst.parent.mkdir(parents=True,exist_ok=True)
                 self._writeDocument(dst,doc)
 
-                if locale.key == 'zh-hant':
-                    card = self.newArticleCard(listingDocument, meta, locale.path + article.route)
-                    cardHost.insert_before(card)
+                card = self.newArticleCard(listingDocument, meta, locale.path + article.route)
+                cardHost.insert_before(card)
 
                 total+=1
 
-        if total:
-            self._writeDocument(listing,listingDocument)
+            if available:
+                self._writeDocument(listing, listingDocument)
 
         return total
 
-    def apply(self):
+    def applyLegacy(self):
         baseline = self.root / 'data/markdown-baseline.json'
         hashes = json.loads(baseline.read_text(encoding='utf-8')) if baseline.exists() else {}
 
         pages = self._overlayPages(hashes)
         posts = self._overlayArchive(hashes)
-        fresh = self._overlayFreshPosts()
-
-        print(f'Markdown overlays: {len(pages)} pages, {len(posts)} legacy articles edited, {fresh} new locale posts')
+        print(f'Markdown overlays: {len(pages)} pages, {len(posts)} legacy articles edited')

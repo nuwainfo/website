@@ -11,7 +11,6 @@ class LegacyRoutes:
     ORIGIN = 'https://www.nuwainfo.com'
     MIRROR = re.compile(r'<!-- Mirrored from (.*?) by HTTrack')
     PAGE_QUERY = re.compile(r'page=[1-9][0-9]*')
-    LOCALE = 'zh-hant'
 
     @staticmethod
     def _cleanAssetPath(relative):
@@ -35,8 +34,9 @@ class LegacyRoutes:
     def _pageKey(cls, url):
         return unquote(url.path) + '?' + url.query
 
-    def __init__(self, site):
+    def __init__(self, site, config):
         self.site = site
+        self.config = config
         self.pages = {}
         self.aliases = {}
         self.captureLinks = {}
@@ -86,7 +86,7 @@ class LegacyRoutes:
                 page.unlink()
                 continue
 
-            if relative.startswith(self.LOCALE + '/blog/'):
+            if relative.startswith(self.config.locales[self.config.defaultLocale].prefix + '/blog/'):
                 self._addPage(relative, url)
                 # Captured Blog error documents contain no original-URL annotation.
                 if not url and relative.endswith('/index.html'):
@@ -99,13 +99,20 @@ class LegacyRoutes:
     def rewriteLinks(self, document, relative):
         for anchor in document.select('a[href]'):
             value = anchor['href']
+            if not value or value.startswith('#'):
+                continue
+
             resolved = urlsplit(urljoin(self.ORIGIN + '/' + relative, value))
             if resolved.netloc != 'www.nuwainfo.com':
                 continue
 
-            target = self.captureLinks.get(unquote(resolved.path))
+            sourcePath = self.config.pathForLocale(unquote(resolved.path), self.config.defaultLocale)
+            target = self.captureLinks.get(sourcePath)
             if target:
-                anchor['href'] = target
+                locale = self.config.localeForPath('/' + relative)
+                anchor['href'] = self.config.pathForLocale(target, locale.key)
+                if resolved.fragment:
+                    anchor['href'] += '#' + resolved.fragment
                 continue
 
             # Root-absolute canonical paths also work when a query page is served
@@ -116,9 +123,20 @@ class LegacyRoutes:
                 if resolved.fragment:
                     anchor['href'] += '#' + resolved.fragment
 
+    def publicURL(self, relative):
+        sourcePath = self.config.pathForLocale('/' + relative, self.config.defaultLocale)
+        target = self.captureLinks.get(sourcePath)
+        if target:
+            locale = self.config.localeForPath('/' + relative)
+            return self.config.pathForLocale(target, locale.key)
+
+        return quote(self._cleanAssetPath(relative), safe='/')
+
     def writeWorker(self, root, *, production=False):
         template = (root / 'hosting/worker.js').read_text(encoding='utf-8')
-        data = json.dumps({'pages': self.pages, 'aliases': self.aliases},
+        data = json.dumps({'pages': self.pages, 'aliases': self.aliases,
+                           'defaultPrefix': self.config.locales[self.config.defaultLocale].prefix,
+                           'localePrefixes': [locale.prefix for locale in self.config.locales.values()]},
                           ensure_ascii=True, sort_keys=True)
 
         (self.site / '_worker.js').write_text(

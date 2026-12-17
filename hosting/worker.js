@@ -27,11 +27,15 @@ class PublicRouter {
         }
 
         const page = url.searchParams.get('page');
-        if (page !== null && path.startsWith('/zh-hant/blog/')) {
-            const pagePath = path.endsWith('/') ? path : path + '/';
+        const locale = path.split('/')[1];
+        if (page !== null && routeTable.localePrefixes.includes(locale) && path.startsWith('/' + locale + '/blog/')) {
+            const suffix = path.slice(locale.length + 1);
+            const defaultPath = '/' + routeTable.defaultPrefix + suffix;
+            const pagePath = defaultPath.endsWith('/') ? defaultPath : defaultPath + '/';
             const target = routeTable.pages[pagePath + '?page=' + page];
             if (target) {
-                return this.assets.fetch(new Request(new URL(target, url), request));
+                const localized = '/' + locale + target.slice(routeTable.defaultPrefix.length + 1);
+                return this.assets.fetch(new Request(new URL(localized, url), request));
             }
 
             const hasPagination = Object.keys(routeTable.pages).some(key => key.startsWith(pagePath + '?page='));

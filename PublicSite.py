@@ -88,11 +88,9 @@ class CommercePresentation:
 
 
 class ReaderForms:
-    SEARCH_PATH = '/zh-hant/blog/search/'
-
     @classmethod
-    def _configureSearch(cls, form):
-        form['action'] = cls.SEARCH_PATH
+    def _configureSearch(cls, form, locale):
+        form['action'] = locale.path + 'blog/search/'
         form['method'] = 'get'
 
         field = form.select_one('input[type="text"], input[type="search"]')
@@ -103,26 +101,23 @@ class ReaderForms:
             hidden.decompose()
 
     @classmethod
-    def _replaceNewsletter(cls, document, form):
+    def _replaceNewsletter(cls, document, form, locale):
         replacement = document.new_tag('p')
-        link = document.new_tag('a', href='/zh-hant/feed.xml')
+        link = document.new_tag('a', href=locale.path + 'feed.xml')
         link.string = 'RSS 文章訂閱'
         replacement.append(link)
         form.replace_with(replacement)
 
     @classmethod
-    def apply(cls, document):
-        for node in document.select('.crumina-language-switcher'):
-            node.decompose()
-
+    def apply(cls, document, locale):
         for form in document.select('form'):
             action = form.get('action', '')
             if '/i18n/setlang/' in action:
                 form.decompose()
             elif '/blog/search/' in action or 'search-popup-form' in form.get('class', []):
-                cls._configureSearch(form)
+                cls._configureSearch(form, locale)
             elif '/landing/email' in action:
-                cls._replaceNewsletter(document, form)
+                cls._replaceNewsletter(document, form, locale)
 
         for node in document.select('input[name="csrfmiddlewaretoken"]'):
             node.decompose()
@@ -141,7 +136,8 @@ class PublicSite:
                 continue
 
             relative = page.relative_to(self.site).as_posix()
-            if not relative.startswith(('zh-hant/', 'en/', 'zh-hans/')):
+            locale = self.routes.config.localeForPath('/' + relative)
+            if locale is None:
                 continue
 
             document = BeautifulSoup(page.read_text(encoding='utf-8'), 'html.parser')
@@ -149,6 +145,6 @@ class PublicSite:
                 continue
 
             CommercePresentation.apply(document, relative)
-            ReaderForms.apply(document)
+            ReaderForms.apply(document, locale)
             self.routes.rewriteLinks(document, relative)
             page.write_text(str(document), encoding='utf-8')

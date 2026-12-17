@@ -14,7 +14,7 @@ class BlogSearch {
             return;
         }
 
-        const response = await fetch('/zh-hant/blog/search/index.json');
+        const response = await fetch(new URL('index.json', location.href));
         if (!response.ok) {
             throw new Error('Article search index unavailable: ' + response.status);
         }

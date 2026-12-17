@@ -11,10 +11,11 @@ from SiteConfig import NuwaSiteConfig
 
 
 class ProductionMetadata:
-    def __init__(self, root, site):
+    def __init__(self, root, site, fallbackPaths):
         self.root = root
         self.site = site
         self.config = NuwaSiteConfig(root)
+        self.fallbackPaths = fallbackPaths
 
     def _reviewRoutes(self):
         routes = set()
@@ -52,8 +53,10 @@ class ProductionMetadata:
                     continue
 
                 route = '/' + page.parent.relative_to(self.site).as_posix() + '/'
-                canonical = urljoin(self.config.siteURL, quote(route, safe='/'))
-                indexable = route not in reviewRoutes and route != '/zh-hant/blog/search/'
+                fallback = page.relative_to(self.site).as_posix() in self.fallbackPaths
+                canonicalRoute = self.config.pathForLocale(route, self.config.defaultLocale) if fallback else route
+                canonical = urljoin(self.config.siteURL, quote(canonicalRoute, safe='/'))
+                indexable = not fallback and route not in reviewRoutes and route != locale.path + 'blog/search/'
                 self._setCanonical(document, canonical, indexable)
                 page.write_text(str(document), encoding='utf-8')
 

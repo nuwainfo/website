@@ -6,20 +6,27 @@
       "key": "zh-hant",
       "prefix": "zh-hant",
       "language": "zh-Hant",
-      "description": "女媧資訊"
+      "description": "女媧資訊",
+      "label": "繁體中文",
+      "menu_label": "語言"
     },
     {
       "key": "en",
       "prefix": "en",
       "language": "en",
-      "description": "Nuwa Information"
+      "description": "Nuwa Information",
+      "label": "English",
+      "menu_label": "Language"
     },
     {
       "key": "zh-hans",
       "prefix": "zh-hans",
       "language": "zh-Hans",
-      "description": "女娲信息"
+      "description": "女娲信息",
+      "label": "简体中文",
+      "menu_label": "语言"
     }
   ],
-  "preview_site_url": "https://website-1w3.pages.dev/"
+  "preview_site_url": "https://website-1w3.pages.dev/",
+  "default_locale": "zh-hant"
 }

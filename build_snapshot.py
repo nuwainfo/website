@@ -12,6 +12,7 @@ from nuwa_cms import Renderer, SiteBuilder
 from BlogSearch import BlogSearch
 from FontAssets import FontAssets
 from LegacyRoutes import LegacyRoutes
+from LocalePages import LocalePages
 from PublicSite import PublicSite
 from ProductionMetadata import ProductionMetadata
 from LicensedAssets import LicensedAssets
@@ -101,17 +102,25 @@ class SnapshotRenderer(Renderer):
         pages = archive.extract(site, 'html')
         assets = archive.extract(site, 'assets')
 
-        self.routes = LegacyRoutes(site)
+        config = NuwaSiteConfig(self.root)
+        self.routes = LegacyRoutes(site, config)
         self.routes.collect()
 
-        MarkdownOverlay(self.root, site).apply()
+        overlay = MarkdownOverlay(self.root, site)
+        overlay.applyLegacy()
+        self.localePages = LocalePages(self.root, site, self.routes)
+        self.localePages.copyBaseline()
+        freshCount = overlay.applyFreshPosts()
+        print(f'Markdown overlays: {freshCount} new locale posts')
+
         normalize_static_urls(site)
         disable_obsolete_cms_asset_rewriter(site)
         FontAssets(self.root, site).apply()
 
         remove_engagement(site)
         PublicSite(site, self.routes).apply()
-        BlogSearch(self.root, site).build()
+        BlogSearch(self.root, site, config).build()
+        self.localePages.applyNavigation()
 
         home = site / 'zh-hant' / 'index.html'
         if not home.is_file():
@@ -125,7 +134,7 @@ class SnapshotRenderer(Renderer):
     def publishMetadata(self, output):
         SitePublishing(self.root, output.directory, preview=not self.production).writeFeeds()
         if self.production:
-            ProductionMetadata(self.root, output.directory).write()
+            ProductionMetadata(self.root, output.directory, self.localePages.fallbackPaths).write()
 
     def writeHostingFiles(self, output):
         site = output.directory
