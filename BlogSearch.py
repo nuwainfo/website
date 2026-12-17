@@ -14,6 +14,7 @@ class BlogSearch:
 
     def _articles(self):
         results = []
+
         for path in sorted(self.blog.glob('*/index.html')):
             document = BeautifulSoup(path.read_text(encoding='utf-8'), 'html.parser')
             title = document.select_one('article.entry .post-title')
@@ -35,6 +36,7 @@ class BlogSearch:
         page.title.string = '文章搜尋 | Nuwa Information'
         host = page.select_one('.posts-wrapper')
         host.clear()
+
         fragment = BeautifulSoup(
             '<h1>文章搜尋</h1><form action="/zh-hant/blog/search/" method="get">'
             '<label for="search-query">關鍵字</label><input id="search-query" name="q" type="search">'

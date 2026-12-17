@@ -94,6 +94,7 @@ class ReaderForms:
     def _configureSearch(cls, form):
         form['action'] = cls.SEARCH_PATH
         form['method'] = 'get'
+
         field = form.select_one('input[type="text"], input[type="search"]')
         if field:
             field['name'] = 'q'

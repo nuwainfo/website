@@ -18,9 +18,11 @@ class PublicRouter {
 
         if (Object.hasOwn(routeTable.aliases, path)) {
             const target = new URL(routeTable.aliases[path], url);
+
             if (!target.search) {
                 target.search = url.search;
             }
+
             return Response.redirect(target, path === '/' ? 302 : 301);
         }
 
@@ -62,6 +64,7 @@ export default {
         if (!publicHost) {
             headers.set('X-Robots-Tag', 'noindex, nofollow');
         }
+
         return new Response(response.body, {
             status: response.status,
             statusText: response.statusText,

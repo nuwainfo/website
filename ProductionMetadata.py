@@ -31,6 +31,7 @@ class ProductionMetadata:
             link.decompose()
 
         document.head.append(document.new_tag('link', rel='canonical', href=url))
+
         if not indexable:
             document.head.append(document.new_tag('meta', attrs={
                 'name': 'robots', 'content': 'noindex, follow'}))

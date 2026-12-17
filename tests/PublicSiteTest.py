@@ -21,6 +21,7 @@ class PublicSiteTest(BrowserTestBase):
         plans = self.browser.find_elements(By.CSS_SELECTOR, '[data-purchase-plan]')
         self.assertEqual({'starter', 'growth', 'enterprise'},
                          {plan.get_attribute('data-purchase-plan') for plan in plans})
+
         labels = set()
         for plan in plans:
             self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', plan)
@@ -29,6 +30,7 @@ class PublicSiteTest(BrowserTestBase):
             labels.add(plan.text)
 
         self.assertEqual({'GET STARTED', 'UPGRADE NOW', 'ORDER NOW'}, labels)
+
         for plan in plans:
             self.assertIsNone(plan.get_dom_attribute('href'),
                               'A plan without a configured shop must be inactive')

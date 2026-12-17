@@ -22,6 +22,7 @@ class ProductionTest(TestCase):
                                  'html.parser')
             self.assertEqual('https://www.nuwainfo.com/zh-hant/',
                              home.select_one('link[rel="canonical"]')['href'])
+
             search = BeautifulSoup((site / 'zh-hant/blog/search/index.html').read_text(encoding='utf-8'),
                                    'html.parser')
             self.assertIn('noindex', search.select_one('meta[name="robots"]')['content'])
