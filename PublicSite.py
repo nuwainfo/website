@@ -57,6 +57,10 @@ class CommercePresentation:
                 anchor['data-purchase-plan'] = plan
                 anchor['aria-disabled'] = 'true'
                 anchor['role'] = 'link'
+                section = anchor.find_parent('section')
+                if section:
+                    section['id'] = 'pricing'
+
                 continue
 
             parent = anchor.find_parent('li') if 'navigation-link' in anchor.get('class', []) else None
@@ -102,6 +106,12 @@ class ReaderForms:
 
     @classmethod
     def _replaceNewsletter(cls, document, form, locale):
+        widget = form.find_parent(class_='w-newsletter')
+        if widget:
+            heading = widget.select_one('.heading-title')
+            if heading:
+                heading.string = 'RSS'
+
         replacement = document.new_tag('p')
         link = document.new_tag('a', href=locale.path + 'feed.xml')
         link.string = 'RSS 文章訂閱'
@@ -128,10 +138,18 @@ class PublicSite:
         self.site = site
         self.routes = routes
 
-    def apply(self):
-        CommercePresentation.removePages(self.site)
+    def _repairImages(self, document):
+        for image in document.select('.post-details-content img, article.entry .post-thumb img'):
+            source = image.get('src', '')
+            if source in self.routes.policy.unavailableImages or source == '#':
+                image.decompose()
 
-        for page in self.site.rglob('*.html'):
+    def apply(self, pages=None):
+        if pages is None:
+            CommercePresentation.removePages(self.site)
+            pages = self.site.rglob('*.html')
+
+        for page in pages:
             if not page.is_file():
                 continue
 
@@ -147,4 +165,5 @@ class PublicSite:
             CommercePresentation.apply(document, relative)
             ReaderForms.apply(document, locale)
             self.routes.rewriteLinks(document, relative)
+            self._repairImages(document)
             page.write_text(str(document), encoding='utf-8')

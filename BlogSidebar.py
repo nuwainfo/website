@@ -85,27 +85,23 @@ class BlogSidebar:
             anchor = item.select_one('a.post-title')
             anchor['href'] = self._url(locale, article.route)
             anchor.string = str(article.metadata['title'])
-            item.select_one('.post-time-reading').string = str(article.publishedDate)
+            reading = item.select_one('.post-time-reading')
+            for node in list(reading.contents):
+                if getattr(node, 'name', None) != 'svg':
+                    node.extract()
+
+            reading.append(' ' + str(article.publishedDate))
             if button:
                 button.insert_before(item)
             else:
                 host.append(item)
 
-    def apply(self):
-        for locale in self.catalog.config.locales.values():
-            view = self.catalog.forLocale(locale.key)
-            groups = view.groups()
-            groups = dict(sorted(groups.items(), key=lambda item: (-len(item[1]), item[0])))
+    def applyDocument(self, document, locale):
+        if not document.select_one('.w-post-category, .w-popular-tags, .w-latest-news'):
+            return
 
-            for path in (self.site / locale.prefix).rglob('*.html'):
-                if not path.is_file():
-                    continue
-
-                document = BeautifulSoup(path.read_text(encoding='utf-8'), 'html.parser')
-                if not document.select_one('.w-post-category, .w-popular-tags, .w-latest-news'):
-                    continue
-
-                self._categories(document, locale, groups)
-                self._tags(document, locale, groups)
-                self._latest(document, locale, view.recent)
-                path.write_text(str(document), encoding='utf-8')
+        view = self.catalog.forLocale(locale.key)
+        groups = dict(sorted(view.groups().items(), key=lambda item: (-len(item[1]), item[0])))
+        self._categories(document, locale, groups)
+        self._tags(document, locale, groups)
+        self._latest(document, locale, view.recent)

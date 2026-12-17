@@ -16,6 +16,18 @@ class PublicRouter {
             return Response.redirect(target, 301);
         }
 
+        const canonicalPath = path.endsWith('/') ? path : path + '/';
+        if (routeTable.retired.includes(canonicalPath)) {
+            const missing = await this.assets.fetch(new Request(new URL('/404', url), request));
+            return new Response(missing.body, {status: 410, headers: missing.headers});
+        }
+
+        if (Object.hasOwn(routeTable.redirects, canonicalPath)) {
+            const target = new URL(routeTable.redirects[canonicalPath], url);
+            target.search = url.search;
+            return Response.redirect(target, 301);
+        }
+
         if (Object.hasOwn(routeTable.aliases, path)) {
             const target = new URL(routeTable.aliases[path], url);
 
@@ -49,7 +61,12 @@ class PublicRouter {
 export default {
     async fetch(request, env) {
         const url = new URL(request.url);
-        const publicHost = production && url.hostname === 'www.nuwainfo.com';
+        if (production && url.hostname === routeTable.canonicalHost.replace(/^www\./, '')) {
+            url.hostname = routeTable.canonicalHost;
+            return Response.redirect(url, 301);
+        }
+
+        const publicHost = production && url.hostname === routeTable.canonicalHost;
         if (!publicHost && url.pathname === '/robots.txt') {
             return new Response('User-agent: *\nDisallow: /\n', {headers: {
                 'Content-Type': 'text/plain; charset=utf-8',

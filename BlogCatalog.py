@@ -60,6 +60,7 @@ class BlogCatalog:
         self.site = site
         self.routes = routes
         self.config = routes.config
+        self.policy = routes.policy
         self.default = self.config.locales[self.config.defaultLocale]
         self.labels = {}
         self.groupByLabel = {}
@@ -169,7 +170,10 @@ class BlogCatalog:
         for article in NuwaArticleCatalog(self.root, locale.key).visibleArticles():
             author = str(article.metadata.get('author', 'Nuwa Information'))
             groups = [self._group('author', author)]
-            groups.extend(self._group('category', label) for label in article.categories)
+            for label in article.categories:
+                groups.append(self._group('category', label))
+                groups.extend(self._group('category', parent)
+                              for parent in self.policy.categoryParents.get(label, ()))
             groups.extend(self._group('tag', label) for label in article.tags)
             entries.append(BlogEntry(article, tuple(dict.fromkeys(groups)), False))
 

@@ -16,6 +16,7 @@ class BlogDiscovery:
         self.catalog = catalog
         self.routes = routes
         self.overlay = overlay
+        self.neighborTemplates = self._neighborTemplates()
 
     @staticmethod
     def _read(path):
@@ -121,17 +122,32 @@ class BlogDiscovery:
         defaultTemplate = main.read_text(encoding='utf-8')
         for group, entries in view.groups().items():
             base = self.site / locale.prefix / group / 'index.html'
-            template = base.read_text(encoding='utf-8') if base.is_file() else defaultTemplate
+            isNew = not base.is_file()
+            template = defaultTemplate if isNew else base.read_text(encoding='utf-8')
             total = ceil(len(entries) / self.PAGE_SIZE)
 
             for number in range(1, total + 1):
                 path = self.routes.registerListing(locale, group, number)
                 document = self._listing(locale, group, entries, template, number, total)
-                if group != 'blog/' and not base.is_file():
+                if group != 'blog/' and isNew:
                     label = self.catalog.labels[group]
                     document.title.string = f'{label} | Nuwa Information'
+                    heading = document.select_one('.crumina-stunning-header h1')
+                    if heading:
+                        heading.string = label
 
                 self._write(path, document)
+
+    def _neighborTemplates(self):
+        for entry in self.catalog.historical:
+            path = self.site / self.catalog.default.prefix / entry.article.route / 'index.html'
+            document = self._read(path)
+            links = [document.select_one('.post-pagination .btn-' + name + '-wrap')
+                     for name in ('prev', 'next')]
+            if all(links):
+                return dict(zip(('prev', 'next'), map(str, links)))
+
+        raise ValueError('Missing original article navigation template')
 
     def _renderNeighbors(self, locale, view):
         ordered = view.recent
@@ -143,18 +159,13 @@ class BlogDiscovery:
                 continue
 
             nav.clear()
-            for offset, name, label in ((1, 'prev', 'Previous Article'), (-1, 'next', 'Next Article')):
+            for offset, name in ((1, 'prev'), (-1, 'next')):
                 other = index + offset
                 if not 0 <= other < len(ordered):
                     continue
 
-                link = document.new_tag('a', href=self._url(locale, ordered[other].article.route),
-                                        attrs={'class': f'btn-nav btn-{name}-wrap'})
-                content = document.new_tag('div', attrs={'class': 'btn-content'})
-                title = document.new_tag('div', attrs={'class': 'btn-content-title'})
-                title.string = label
-                content.append(title)
-                link.append(content)
+                link = BeautifulSoup(self.neighborTemplates[name], 'html.parser').a
+                link['href'] = self._url(locale, ordered[other].article.route)
                 nav.append(link)
 
             if not entry.historical:

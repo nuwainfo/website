@@ -62,6 +62,20 @@ test('A visitor can open page two, follow an old locale URL, and receive real mi
     assert.equal(target.search, '?page=1');
     assert.equal((await reader.open(target.pathname + target.search)).status, 200);
 
+    for (const locale of ['zh-hant', 'en', 'zh-hans']) {
+        const prefix = '/' + locale + '/';
+        for (const [source, target] of [['pricing-tables/', '#pricing'], ['seo-analysis/', 'service/seo/'], ['14_blog/', 'blog/']]) {
+            const response = await reader.open(prefix + source);
+            assert.equal(response.status, 301, source);
+            assert.equal(new URL(response.headers.get('Location')).href,
+                         'https://preview.example' + prefix + target);
+        }
+
+        for (const route of ['our-clients/', 'testimonials/', 'single-post-no-stunning/', 'error-page-404/', 'thank/']) {
+            assert.equal((await reader.open(prefix + route)).status, 410, route);
+        }
+    }
+
     for (const path of ['/zh-hant/shop/', '/zh-hant/blog/tag/Landing-Page/', '/zh-hant/blog/?page=9999']) {
         const response = await reader.open(path);
         assert.equal(response.status, 404, path);

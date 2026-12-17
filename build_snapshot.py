@@ -17,6 +17,7 @@ from FontAssets import FontAssets
 from LegacyRoutes import LegacyRoutes
 from LocalePages import LocalePages
 from PublicSite import PublicSite
+from PublicPolicy import PublicPolicy
 from ProductionMetadata import ProductionMetadata
 from LicensedAssets import LicensedAssets
 from NuwaArticleCatalog import NuwaArticleCatalog
@@ -106,7 +107,7 @@ class SnapshotRenderer(Renderer):
         assets = archive.extract(site, 'assets')
 
         config = NuwaSiteConfig(self.root)
-        self.routes = LegacyRoutes(site, config)
+        self.routes = LegacyRoutes(site, config, PublicPolicy(self.root))
         self.routes.collect()
 
         overlay = MarkdownOverlay(self.root, site)
@@ -123,12 +124,13 @@ class SnapshotRenderer(Renderer):
         freshCount = overlay.applyFreshPosts(self.blogCatalog)
         print(f'Markdown overlays: {freshCount} new locale posts')
 
-        # New article shells inherit the original theme; apply the same public policy.
-        PublicSite(site, self.routes).apply()
+        freshPages = (site / locale.prefix / entry.article.route / 'index.html'
+                      for locale in config.locales.values()
+                      for entry in self.blogCatalog.forLocale(locale.key).entries if not entry.historical)
+        PublicSite(site, self.routes).apply(freshPages)
         BlogDiscovery(site, self.blogCatalog, self.routes, overlay).build()
         BlogSearch(self.root, site, config, self.blogCatalog).build()
-        BlogSidebar(site, self.blogCatalog).apply()
-        self.localePages.applyNavigation()
+        self.localePages.applyNavigation(BlogSidebar(site, self.blogCatalog))
 
         home = site / 'zh-hant' / 'index.html'
         if not home.is_file():

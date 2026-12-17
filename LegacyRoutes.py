@@ -34,9 +34,10 @@ class LegacyRoutes:
     def _pageKey(cls, url):
         return unquote(url.path) + '?' + url.query
 
-    def __init__(self, site, config):
+    def __init__(self, site, config, policy):
         self.site = site
         self.config = config
+        self.policy = policy
         self.pages = {}
         self.aliases = {}
         self.captureLinks = {}
@@ -181,9 +182,15 @@ class LegacyRoutes:
 
     def writeWorker(self, root, *, production=False):
         template = (root / 'hosting/worker.js').read_text(encoding='utf-8')
+        retired = [locale.path + route for locale in self.config.locales.values()
+                   for route in sorted(self.policy.retired)]
+        redirects = {locale.path + source: locale.path + target
+                     for locale in self.config.locales.values()
+                     for source, target in self.policy.redirects.items()}
         data = json.dumps({'pages': self.listingPages, 'listingPaths': sorted(self.listingPaths),
+                           'retired': retired, 'redirects': redirects,
+                           'canonicalHost': urlsplit(self.config.siteURL).hostname,
                            'aliases': self.aliases,
-                           'defaultPrefix': self.config.locales[self.config.defaultLocale].prefix,
                            'localePrefixes': [locale.prefix for locale in self.config.locales.values()]},
                           ensure_ascii=True, sort_keys=True)
 

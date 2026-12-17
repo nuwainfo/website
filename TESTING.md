@@ -10,8 +10,9 @@ The corporate site follows the [shared CODE_PRINCIPLES.md](https://github.com/co
 | Reader switches languages | The original header menu opens the same corporate page, historical article or search in another locale and preserves query and fragment. All three locale routes contain actual pages; identical fallback copies have correct production indexing policy. |
 | Reader navigates historical Blog pages | The original query URL selects the correct captured page; old aliases redirect to the corresponding page; missing routes return 404. |
 | Reader searches for an article | A real browser searches the built index, opens a matching article and displays its body; an unmatched query shows an empty result. |
-| Editor publishes, revises and withdraws an article | The real browser and RSS observe the stable article identity, revisions and removal. Invalid sources preserve the last good site. |
+| Editor publishes, revises and withdraws an article | The real browser sees a five-article page boundary, category/tag/author results, latest-news updates, stable article identity, revisions and removal; RSS includes published historical and fresh content. Invalid sources preserve the last good site. |
 | Reader opens a page using the original theme | A real Chrome browser loads the restored Roboto font; compare the hosted desktop and mobile page families. |
+| Reader opens a retired template route | Relevant pages redirect to actual plans, services or Blog; obsolete demo/form routes return 410. |
 | Maintainer prepares production output | The real build emits canonical URLs, sitemap, production RSS and robots policy without exposing preview indexing. |
 | Maintainer imports a capture | The verified archive supplies original content; an incomplete import leaves the prior capture intact. |
 
