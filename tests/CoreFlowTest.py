@@ -67,6 +67,7 @@ class CoreFlowTest(BrowserTestBase):
         self.assertLess(page.postPosition('Review pending article'), page.postPosition(self.TITLE),
                         'A featured review article must precede an ordinary article')
         self._assertDiscovery(self.TITLE)
+
         firstFeed = self._readFeed(page)
         articleURL = self.PREVIEW_URL + self.ROUTE
         reviewURL = self.PREVIEW_URL + f'/zh-hant/blog/{self.REVIEW_SLUG}/'
@@ -89,6 +90,7 @@ class CoreFlowTest(BrowserTestBase):
 
         page.openList()
         self._assertDiscovery(revisedTitle)
+
         revisedFeed = self._readFeed(page)
         self.assertEqual(revisedFeed, firstFeed | {articleURL: revisedTitle},
                          'A feed revision must preserve its GUID and update the title')
@@ -144,6 +146,7 @@ class CoreFlowTest(BrowserTestBase):
         page.openList()
         self.assertFalse(page.containsPost(revisedTitle), 'Drafts must not appear in the listing')
         self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, '.w-latest-news a[href*="cms-publish-flow-test"]'))
+
         firstFeed.pop(articleURL)
         self.assertEqual(self._readFeed(page), firstFeed, 'The withdrawn draft must disappear from RSS')
 
@@ -160,6 +163,7 @@ class CoreFlowTest(BrowserTestBase):
     def _assertDiscovery(self, title):
         cards = self.browser.find_elements(By.CSS_SELECTOR, '.posts-wrapper article.entry')
         self.assertEqual(5, len(cards), 'A published article must shift the five-article page boundary')
+
         latest = self.wait.until(EC.presence_of_element_located(
             (By.CSS_SELECTOR, '.w-latest-news a[href*="cms-publish-flow-test"]')))
         self.assertEqual(title, latest.text)
@@ -181,6 +185,7 @@ class CoreFlowTest(BrowserTestBase):
             page.openList()
             self.assertEqual(5, len(self.browser.find_elements(
                 By.CSS_SELECTOR, '.posts-wrapper article.entry')))
+
             route = f'/{locale}/blog/{self.SLUG}/'
             feed = self._readFeed(page)
             self.assertEqual(translatedTitle, feed[self.PREVIEW_URL + route])
@@ -213,6 +218,7 @@ class CoreFlowTest(BrowserTestBase):
         slug = slug or cls.SLUG
         directory = cls.root / 'content' / locale / 'blog/posts'
         directory.mkdir(parents=True, exist_ok=True)
+
         metadata = {
             'title': title, 'slug': slug, 'date': '2026-12-10',
             'author': 'Nuwa test author', 'description': 'CMS publication acceptance fixture',
@@ -220,6 +226,7 @@ class CoreFlowTest(BrowserTestBase):
             'featured': featured,
             'featured_image': '/static/blog-covers/3247535d449f53ad.webp'
         }
+
         path = directory / f'2026-12-10-{slug}.md'
         path.write_text('---\n' + yaml.safe_dump(metadata, allow_unicode=True) +
                         '---\n\n' + body + '\n', encoding='utf-8')

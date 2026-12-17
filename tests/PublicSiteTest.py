@@ -18,6 +18,7 @@ class PublicSiteTest(BrowserTestBase):
         self.browser.get(self.baseURL + '/zh-hant/')
         self.wait.until(lambda browser: browser.execute_script(
             'return document.readyState') == 'complete')
+
         pricing = self.wait.until(EC.presence_of_element_located((By.ID, 'pricing')))
         self.browser.execute_script('arguments[0].scrollIntoView({block: "start"})', pricing)
         self.wait.until(EC.visibility_of(pricing))
@@ -51,10 +52,10 @@ class PublicSiteTest(BrowserTestBase):
         toggle = self.wait.until(EC.element_to_be_clickable(
             (By.CSS_SELECTOR, '[data-locale-menu]')))
         toggle.click()
+
         link = self.wait.until(EC.element_to_be_clickable(
             (By.CSS_SELECTOR, f'[data-locale-link="{locale}"]')))
         link.click()
-
         self.wait.until(EC.url_contains('/' + locale + '/'))
 
     def testReaderCanChooseLanguageWithoutLosingThePage(self):
@@ -103,6 +104,7 @@ class PublicSiteTest(BrowserTestBase):
                 "return document.querySelector('[data-locale-menu]').getBoundingClientRect().top >= 0"))
             self._switchLocale('en')
             self.assertEqual('/en/', urlsplit(self.browser.current_url).path)
+
             self.browser.get(self.baseURL + '/en/service/seo/')
             logo = self.wait.until(EC.element_to_be_clickable(
                 (By.CSS_SELECTOR, '.navigation-header a.site-logo')))
@@ -117,9 +119,11 @@ class PublicSiteTest(BrowserTestBase):
             route = f'/{locale}/blog/新時代的行銷潮流-演化行銷是什麼/'
             self.browser.get(self.baseURL + quote(route, safe='/'))
             self.wait.until(EC.visibility_of_element_located(BlogPage.TITLE))
+
             related = [anchor.get_attribute('href') for anchor in self.browser.find_elements(
                 By.CSS_SELECTOR, 'article.entry a[href]') if anchor.text.strip() == '點這裡看更多']
             self.assertEqual(12, len(related))
+
             for href in related:
                 path = urlsplit(href).path
                 self.assertTrue(path.startswith(f'/{locale}/blog/'), href)
@@ -166,6 +170,7 @@ class PublicSiteTest(BrowserTestBase):
 
             images = self.browser.find_elements(By.CSS_SELECTOR, 'section img[src]')
             self.assertTrue(images, 'The original service artwork must remain')
+
             for image in images:
                 if not image.is_displayed():
                     continue

@@ -40,6 +40,7 @@ class PublicRouter {
 
         const page = url.searchParams.get('page');
         const locale = path.split('/')[1];
+
         if (page !== null && routeTable.localePrefixes.includes(locale) && path.startsWith('/' + locale + '/blog/')) {
             const pagePath = path.endsWith('/') ? path : path + '/';
             const target = routeTable.pages[pagePath + '?page=' + page];

@@ -62,6 +62,7 @@ class ProductionTest(TestCase):
             self.assertIn('https://www.nuwainfo.com/zh-hant/blog/?page=2', locations)
             self.assertFalse(any('.html' in urlsplit(url).path for url in locations),
                              'Public sitemap must not expose capture filenames')
+
             self.assertEqual(101, len([url for url in locations
                                       if urlsplit(url).path.startswith('/zh-hant/blog/')
                                       and urlsplit(url).path.count('/') == 4
@@ -71,4 +72,5 @@ class ProductionTest(TestCase):
             self.assertIn('Sitemap: https://www.nuwainfo.com/sitemap.xml', robots)
             self.assertNotIn('Disallow: /', robots)
             self.assertNotIn('noindex', (site / '_headers').read_text(encoding='utf-8'))
+
             self.assertIn('https://www.nuwainfo.com/', (site / 'zh-hant/feed.xml').read_text(encoding='utf-8'))

@@ -8,6 +8,7 @@ class StaticAssets {
     async fetch(request) {
         const path = decodeURIComponent(new URL(request.url).pathname);
         const target = join('site', path);
+
         for (const candidate of [target, join(target, 'index.html'), target + '.html']) {
             const info = await stat(candidate, {throwIfNoEntry: false}).catch(error => {
                 if (error.code === 'ENOENT' || error.code === 'ENOTDIR') {
@@ -43,6 +44,7 @@ class Reader {
 
 test('A visitor can open page two, follow an old locale URL, and receive real missing-page responses', async () => {
     const reader = await Reader.create();
+
     for (const locale of ['zh-hant', 'en', 'zh-hans']) {
         const first = await reader.open('/' + locale + '/blog/');
         const second = await reader.open('/' + locale + '/blog/?page=2');
@@ -121,6 +123,7 @@ test('A reader can discover all 101 historical articles in each locale without d
             const html = await response.text();
             const matches = [...html.matchAll(/<h2[^>]*class="[^"]*\bpost-title\b[^"]*"[^>]*>\s*<a[^>]*href="([^"]+)"/g)];
             assert.equal(matches.length, page === 21 ? 1 : 5);
+
             for (const match of matches) {
                 const path = decodeURIComponent(new URL(match[1], 'https://preview.example').pathname);
                 assert.ok(path.startsWith('/' + locale + '/blog/'), path);

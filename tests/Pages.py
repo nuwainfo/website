@@ -47,6 +47,7 @@ class BlogPage:
         windows = set(self.browser.window_handles)
         link = self.wait.until(EC.element_to_be_clickable(locator))
         opensTab = link.get_dom_attribute('target') == '_blank'
+
         link.click()
 
         if opensTab:

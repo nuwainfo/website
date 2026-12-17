@@ -56,6 +56,7 @@ class MarkdownOverlay:
             dest=self.site/'zh-hant'/route/'index.html'
             if not dest.is_file():raise ValueError(f'Original page missing: {dest}')
             doc=self._readDocument(dest);self._replaceSections(doc,body)
+
             # The original TopTen page chrome remains, but the Markdown title
             # must replace demo headings in the page banner and breadcrumb.
             title=str(meta.get('title') or '').strip()
@@ -65,7 +66,9 @@ class MarkdownOverlay:
                 if heading: heading.string=title
                 crumb=doc.select_one('.crumina-stunning-header .breadcrumbs-item.trail-end > span:last-child')
                 if crumb: crumb.string=title
+
             self._writeDocument(dest,doc);touched.append(str(dest.relative_to(self.site)))
+
         return touched
 
     def _blogDetailTemplate(self):
@@ -74,6 +77,7 @@ class MarkdownOverlay:
             d=self._readDocument(p)
             if d.select_one('article.entry .post-details-content') and d.select_one('h2.post-title'):
                 return d
+
         raise RuntimeError('No captured blog detail template found')
 
     def _articleMetadataLines(self, meta):
@@ -98,6 +102,7 @@ class MarkdownOverlay:
         if cover and firstImage:
             firstImage['src']=str(cover)
             firstImage['alt']=str(meta.get('featured_image_alt',title))
+
         # Original entry hero, image, heading, metadata and sidebar stay in place.
         # Only *article prose* after its metadata block is replaced.
         heading=target.select_one('h2.post-title')
@@ -138,6 +143,7 @@ class MarkdownOverlay:
             self._changeArticle(doc,meta,body)
             self._writeDocument(dest,doc)
             touched.append(slug)
+
         return touched
 
     def newArticleCard(self, templateDocument,post,uri):
@@ -156,6 +162,7 @@ class MarkdownOverlay:
                 title.clear();a=BeautifulSoup('<a></a>','html.parser').a;a['href']=uri;a.string=str(post['title']);title.append(a)
         for a in card.select('a[href]'):
             if a.get_text(' ',strip=True)==str(post['title']):a['href']=uri
+
         # Discard the *old* article's metrics, author, category and sidebar widgets.
         for node in card.select('.post-additional-info,.author-pocket-post,.post-category-wrap'):
             node.decompose()
@@ -164,12 +171,14 @@ class MarkdownOverlay:
             data.clear()
             for text in self._articleMetadataLines(post):
                 li=BeautifulSoup('<li></li>','html.parser').li;li.string=text;data.append(li)
+
         thumb=card.select_one('.post-thumb')
         if thumb and thumb.select_one('a'):
             thumb.a['href']=uri
         cover=str(post.get('featured_image',''))
         pic=card.select_one('img')
         if pic and cover:pic['src']=cover;pic['alt']=str(post['title'])
+
         return card
 
     def applyFreshPosts(self, catalog):
@@ -191,7 +200,6 @@ class MarkdownOverlay:
 
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 self._writeDocument(dst, doc)
-
                 total += 1
 
         return total

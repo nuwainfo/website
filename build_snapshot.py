@@ -43,6 +43,7 @@ def normalize_static_urls(site: Path):
         (re.compile(r'(?P<q>["\'])(?:\.\./)+(ajax\.googleapis\.com|www\.prismglobalmarketing\.com)/'),r'\g<q>/\2/'),
     ]
     checked=0
+
     for page in site.rglob('*.html'):
         if not page.is_file():continue
         body=page.read_text(encoding='utf-8',errors='replace')
@@ -50,9 +51,11 @@ def normalize_static_urls(site: Path):
         for pat,repl in expressions:new=pat.sub(repl,new)
         if new!=body:page.write_text(new,encoding='utf-8')
         checked+=1
+
     required=('css/vendors/Bootstrap/bootstrap.min.css','css/plugins/navigation.min.css','css/main.css','css/theme-font.min.css','css/MyStyle.css')
     missing=[p for p in required if not (site/'static'/p).is_file()]
     if missing:raise AssertionError('Required licensed stylesheets missing: '+', '.join(missing))
+
     home=(site/'zh-hant'/'index.html').read_text(encoding='utf8')
     for p in required:
         if '/static/'+p not in home:raise AssertionError('Wrong stylesheet URL /static/'+p)
@@ -113,6 +116,7 @@ class SnapshotRenderer(Renderer):
 
         overlay = MarkdownOverlay(self.root, site)
         overlay.applyLegacy()
+
         self.localePages = LocalePages(self.root, site, self.routes)
         self.localePages.copyBaseline()
         normalize_static_urls(site)
@@ -121,6 +125,7 @@ class SnapshotRenderer(Renderer):
 
         remove_engagement(site)
         PublicSite(site, self.routes).apply()
+
         self.blogCatalog = BlogCatalog(self.root, site, self.routes)
         freshCount = overlay.applyFreshPosts(self.blogCatalog)
         print(f'Markdown overlays: {freshCount} new locale posts')
@@ -129,6 +134,7 @@ class SnapshotRenderer(Renderer):
                       for locale in config.locales.values()
                       for entry in self.blogCatalog.forLocale(locale.key).entries if not entry.historical)
         PublicSite(site, self.routes).apply(freshPages)
+
         BlogDiscovery(site, self.blogCatalog, self.routes, overlay).build()
         BlogSearch(self.root, site, config, self.blogCatalog).build()
         self.localePages.applyNavigation(BlogSidebar(site, self.blogCatalog),
