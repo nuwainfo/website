@@ -21,8 +21,14 @@ class PublicSiteTest(BrowserTestBase):
         plans = self.browser.find_elements(By.CSS_SELECTOR, '[data-purchase-plan]')
         self.assertEqual({'starter', 'growth', 'enterprise'},
                          {plan.get_attribute('data-purchase-plan') for plan in plans})
-        self.assertEqual({'GET STARTED', 'UPGRADE NOW', 'ORDER NOW'},
-                         {plan.text for plan in plans})
+        labels = set()
+        for plan in plans:
+            self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', plan)
+            self.wait.until(EC.visibility_of(plan))
+            self.wait.until(lambda browser: bool(plan.text.strip()))
+            labels.add(plan.text)
+
+        self.assertEqual({'GET STARTED', 'UPGRADE NOW', 'ORDER NOW'}, labels)
         for plan in plans:
             self.assertIsNone(plan.get_dom_attribute('href'),
                               'A plan without a configured shop must be inactive')
@@ -34,6 +40,14 @@ class PublicSiteTest(BrowserTestBase):
         for link in self.browser.find_elements(By.CSS_SELECTOR, 'a[href]'):
             path = urlsplit(link.get_attribute('href')).path
             self.assertNotIn('/shop/', path, 'The old shop must have no live links')
+
+    def testReaderCanReadTheOriginalThemeFont(self):
+        self.browser.get(self.baseURL + '/zh-hant/')
+        loaded = self.browser.execute_async_script(
+            "const done = arguments[0]; document.fonts.load('400 16px Roboto', 'Nuwa')"
+            '.then(faces => done(faces.length > 0 && faces.every(face => face.status === "loaded")))'
+            '.catch(() => done(false));')
+        self.assertTrue(loaded, 'The original theme font must load in the reader browser')
 
     def testReaderCanSearchForAnArchivedArticle(self):
         page = BlogPage(self.browser, self.wait, self.baseURL)

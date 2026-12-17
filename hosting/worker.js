@@ -9,6 +9,12 @@ class PublicRouter {
         const url = new URL(request.url);
         const path = decodeURIComponent(url.pathname);
 
+        if (path.startsWith('/zh/')) {
+            const target = new URL(url);
+            target.pathname = '/zh-hant/' + path.slice('/zh/'.length);
+            return Response.redirect(target, 301);
+        }
+
         if (Object.hasOwn(routeTable.aliases, path)) {
             const target = new URL(routeTable.aliases[path], url);
             if (!target.search) {
@@ -23,6 +29,12 @@ class PublicRouter {
             const target = routeTable.pages[pagePath + '?page=' + page];
             if (target) {
                 return this.assets.fetch(new Request(new URL(target, url), request));
+            }
+
+            const hasPagination = Object.keys(routeTable.pages).some(key => key.startsWith(pagePath + '?page='));
+            if (hasPagination) {
+                const missing = await this.assets.fetch(new Request(new URL('/404', url), request));
+                return new Response(missing.body, {status: 404, headers: missing.headers});
             }
         }
 

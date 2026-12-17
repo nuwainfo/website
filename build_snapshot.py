@@ -10,6 +10,7 @@ import re
 
 from nuwa_cms import Renderer, SiteBuilder
 from BlogSearch import BlogSearch
+from FontAssets import FontAssets
 from LegacyRoutes import LegacyRoutes
 from PublicSite import PublicSite
 from LicensedAssets import LicensedAssets
@@ -104,6 +105,7 @@ class SnapshotRenderer(Renderer):
         MarkdownOverlay(self.root, site).apply()
         normalize_static_urls(site)
         disable_obsolete_cms_asset_rewriter(site)
+        FontAssets(self.root, site).apply()
 
         remove_engagement(site)
         PublicSite(site, self.routes).apply()

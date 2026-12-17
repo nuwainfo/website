@@ -1,7 +1,6 @@
 """Build the reader's search page from actual visible article pages."""
 
 import json
-from pathlib import Path
 from urllib.parse import quote
 
 from bs4 import BeautifulSoup
