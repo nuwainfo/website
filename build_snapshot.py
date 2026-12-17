@@ -13,6 +13,7 @@ from BlogSearch import BlogSearch
 from FontAssets import FontAssets
 from LegacyRoutes import LegacyRoutes
 from PublicSite import PublicSite
+from ProductionMetadata import ProductionMetadata
 from LicensedAssets import LicensedAssets
 from NuwaArticleCatalog import NuwaArticleCatalog
 from SiteConfig import NuwaSiteConfig
@@ -81,8 +82,9 @@ def disable_obsolete_cms_asset_rewriter(site: Path):
 
 
 class SnapshotRenderer(Renderer):
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, *, production=False):
         self.root = root
+        self.production = production
 
     def prepare(self):
         NuwaArticleCatalog.validateSources(self.root, NuwaSiteConfig(self.root).locales)
@@ -121,7 +123,9 @@ class SnapshotRenderer(Renderer):
         print(f'HTTrack snapshot ready: {pages} HTML, {assets} assets, {articleCount} blog-related routes')
 
     def publishMetadata(self, output):
-        SitePublishing(self.root, output.directory).writeFeeds()
+        SitePublishing(self.root, output.directory, preview=not self.production).writeFeeds()
+        if self.production:
+            ProductionMetadata(self.root, output.directory).write()
 
     def writeHostingFiles(self, output):
         site = output.directory
@@ -135,15 +139,22 @@ class SnapshotRenderer(Renderer):
             '<body><h1>404 - Page not found</h1><p><a href="/zh-hant/">Home</a></p></body></html>\n',
             encoding='utf-8',
         )
-        (site / 'robots.txt').write_text('User-agent: *\nDisallow: /\n', encoding='utf8')
-        (site / '_headers').write_text('/*\n  X-Robots-Tag: noindex, nofollow\n', encoding='utf8')
+        robots = 'User-agent: *\nDisallow: /\n'
+        headers = '/*\n  X-Robots-Tag: noindex, nofollow\n'
+        if self.production:
+            config = NuwaSiteConfig(self.root)
+            robots = f'User-agent: *\nAllow: /\nSitemap: {config.siteURL}sitemap.xml\n'
+            headers = '/*\n  X-Content-Type-Options: nosniff\n'
+
+        (site / 'robots.txt').write_text(robots, encoding='utf8')
+        (site / '_headers').write_text(headers, encoding='utf8')
 
         (site / '_redirects').write_text('# Legacy public routes are handled by the Pages worker.\n', encoding='utf8')
-        self.routes.writeWorker(self.root)
+        self.routes.writeWorker(self.root, production=self.production)
 
 
-def build():
-    site = SiteBuilder(ROOT / 'site', SnapshotRenderer(ROOT)).build()
+def build(*, production=False):
+    site = SiteBuilder(ROOT / 'site', SnapshotRenderer(ROOT, production=production)).build()
     print('Site output:', site)
 
 

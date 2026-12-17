@@ -1,4 +1,5 @@
 const routeTable = /* ROUTE_TABLE */ null;
+const production = /* PRODUCTION */ false;
 
 class PublicRouter {
     constructor(assets) {
@@ -44,12 +45,23 @@ class PublicRouter {
 
 export default {
     async fetch(request, env) {
+        const url = new URL(request.url);
+        const publicHost = production && url.hostname === 'www.nuwainfo.com';
+        if (!publicHost && url.pathname === '/robots.txt') {
+            return new Response('User-agent: *\nDisallow: /\n', {headers: {
+                'Content-Type': 'text/plain; charset=utf-8',
+                'X-Robots-Tag': 'noindex, nofollow',
+            }});
+        }
+
         const router = new PublicRouter(env.ASSETS);
         const response = await router.respond(request);
 
         // Pages Function responses must retain preview indexing protection.
         const headers = new Headers(response.headers);
-        headers.set('X-Robots-Tag', 'noindex, nofollow');
+        if (!publicHost) {
+            headers.set('X-Robots-Tag', 'noindex, nofollow');
+        }
         return new Response(response.body, {
             status: response.status,
             statusText: response.statusText,

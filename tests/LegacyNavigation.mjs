@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import {readFile, stat} from 'node:fs/promises';
+import {join} from 'node:path';
+import {test} from 'node:test';
+
+class StaticAssets {
+    async fetch(request) {
+        const path = decodeURIComponent(new URL(request.url).pathname);
+        const target = join('site', path);
+        for (const candidate of [target, join(target, 'index.html'), target + '.html']) {
+            const info = await stat(candidate, {throwIfNoEntry: false}).catch(error => {
+                if (error.code === 'ENOENT' || error.code === 'ENOTDIR') {
+                    return undefined;
+                }
+                throw error;
+            });
+            if (info?.isFile()) {
+                return new Response(await readFile(candidate));
+            }
+        }
+
+        return new Response(await readFile('site/404.html'), {status: 404});
+    }
+}
+
+class Reader {
+    static async create() {
+        const source = await readFile('site/_worker.js', 'utf8');
+        const module = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
+        return new Reader(module.default);
+    }
+
+    constructor(worker) {
+        this.worker = worker;
+        this.assets = new StaticAssets();
+    }
+
+    open(path) {
+        return this.worker.fetch(new Request('https://preview.example' + path), {ASSETS: this.assets});
+    }
+}
+
+test('A visitor can open page two, follow an old locale URL, and receive real missing-page responses', async () => {
+    const reader = await Reader.create();
+    const first = await reader.open('/zh-hant/blog/');
+    const second = await reader.open('/zh-hant/blog/?page=2');
+    assert.equal(first.status, 200);
+    assert.equal(second.status, 200);
+    assert.match(await first.text(), /女媧資訊實習心得_How/);
+    assert.match(await second.text(), /女媧資訊實習心得_Trista/);
+
+    const alias = await reader.open('/zh/blog/tag/SEO/?page=1');
+    assert.equal(alias.status, 301);
+    const target = new URL(alias.headers.get('Location'));
+    assert.equal(target.pathname, '/zh-hant/blog/tag/SEO/');
+    assert.equal(target.search, '?page=1');
+    assert.equal((await reader.open(target.pathname + target.search)).status, 200);
+
+    for (const path of ['/zh-hant/shop/', '/zh-hant/blog/tag/Landing-Page/', '/zh-hant/blog/?page=9999']) {
+        const response = await reader.open(path);
+        assert.equal(response.status, 404, path);
+        assert.equal(response.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+    }
+});

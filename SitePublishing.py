@@ -13,10 +13,10 @@ from SiteConfig import NuwaSiteConfig
 class SitePublishing:
     _HEAD = re.compile(r'(<head\b[^>]*>)(.*?)(</head\s*>)', re.I | re.S)
 
-    def __init__(self, root: Path, site: Path):
+    def __init__(self, root: Path, site: Path, *, preview=True):
         self.root = root
         self.site = site
-        self.config = NuwaSiteConfig(root, preview=True)
+        self.config = NuwaSiteConfig(root, preview=preview)
         self.seo = PageSEO(self.config)
 
     def _catalog(self, localeKey):

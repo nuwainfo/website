@@ -114,10 +114,11 @@ class LegacyRoutes:
                 if resolved.fragment:
                     anchor['href'] += '#' + resolved.fragment
 
-    def writeWorker(self, root):
+    def writeWorker(self, root, *, production=False):
         template = (root / 'hosting/worker.js').read_text(encoding='utf-8')
         data = json.dumps({'pages': self.pages, 'aliases': self.aliases},
                           ensure_ascii=True, sort_keys=True)
 
         (self.site / '_worker.js').write_text(
-            template.replace('/* ROUTE_TABLE */ null', data), encoding='utf-8')
+            template.replace('/* ROUTE_TABLE */ null', data)
+            .replace('/* PRODUCTION */ false', json.dumps(production)), encoding='utf-8')
