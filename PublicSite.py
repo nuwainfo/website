@@ -1,6 +1,5 @@
-"""Prepare the captured public website for standalone static hosting."""
+"""Apply corporate-site presentation policies to the generated pages."""
 
-from pathlib import Path
 import re
 import shutil
 from urllib.parse import unquote, urljoin, urlsplit
@@ -8,100 +7,146 @@ from urllib.parse import unquote, urljoin, urlsplit
 from bs4 import BeautifulSoup
 
 
-class PublicSite:
+class CommercePresentation:
     RETIRED = {'shop', 'accounts', 'basket', 'checkout', 'captcha', 'cdn-cgi'}
     LOCALES = {'zh', 'zh-hant', 'zh-hans', 'en'}
     ORIGIN = 'https://www.nuwainfo.com'
-    PURCHASE_PLANS = {'starter_4': 'starter', 'growth_3': 'growth', 'enterprise_5': 'enterprise'}
+    PURCHASE_PLANS = {'starter_4': 'starter', 'growth_3': 'growth',
+                      'enterprise_5': 'enterprise'}
+    WIDGETS = '.login-block, .navigation-shop-cart-wrapper, .w-login'
 
     @classmethod
-    def purchasePlan(cls, anchor, relative):
-        if 'crumina-button' not in anchor.get('class', []):
-            return None
-        url = urlsplit(urljoin(cls.ORIGIN + '/' + relative, anchor.get('href', '')))
-        if url.netloc != 'www.nuwainfo.com':
-            return None
-        parts = unquote(url.path).strip('/').split('/')
-        if parts and parts[0] in cls.LOCALES:
-            parts = parts[1:]
-        if len(parts) in (3, 4) and parts[:2] == ['shop', 'catalogue']:
-            return cls.PURCHASE_PLANS.get(parts[2])
-        return None
-
-    @classmethod
-    def isRetired(cls, value, relative='zh-hant/index.html'):
+    def _localParts(cls, value, relative):
         url = urlsplit(urljoin(cls.ORIGIN + '/' + relative, value))
         if url.netloc != 'www.nuwainfo.com':
-            return False
+            return []
+
         parts = unquote(url.path).strip('/').split('/')
         if parts and parts[0] in cls.LOCALES:
-            parts = parts[1:]
+            return parts[1:]
+
+        return parts
+
+    @classmethod
+    def isRetired(cls, value, relative):
+        parts = cls._localParts(value, relative)
         return bool(parts and parts[0] in cls.RETIRED)
 
     @classmethod
-    def cleanPage(cls, html, relative):
-        document = BeautifulSoup(html, 'html.parser')
-        for node in document.select('.login-block, .navigation-shop-cart-wrapper, .w-login, .crumina-language-switcher'):
-            node.decompose()
-        for anchor in document.select('a[href]'):
-            if cls.isRetired(anchor['href'], relative):
-                plan = cls.purchasePlan(anchor, relative)
-                if plan:
-                    # Preserve the plan CTA until its independent shop URL is configured.
-                    del anchor['href']
-                    anchor['data-purchase-plan'] = plan
-                    anchor['aria-disabled'] = 'true'
-                    anchor['role'] = 'link'
-                    continue
-                parent = anchor.find_parent('li') if 'navigation-link' in anchor.get('class', []) else None
-                (parent or anchor).decompose()
-        for form in document.select('form'):
-            action = form.get('action', '')
-            if cls.isRetired(action, relative) or form.select_one('input[type="password"]'):
-                form.decompose()
-                continue
-            if '/i18n/setlang/' in action:
-                form.decompose()
-                continue
-            if '/blog/search/' in action or 'search-popup-form' in form.get('class', []):
-                form['action'] = '/zh-hant/blog/search/'
-                form['method'] = 'get'
-                field = form.select_one('input[type="text"], input[type="search"]')
-                if field:
-                    field['name'] = 'q'
-                for hidden in form.select('input[type="hidden"]'):
-                    hidden.decompose()
-            elif '/landing/email' in action:
-                # A static publication can expose its subscription feed directly.
-                widget = form.find_parent(class_='w-newsletter')
-                target = widget or form
-                replacement = document.new_tag('p')
-                link = document.new_tag('a', href='/zh-hant/feed.xml')
-                link.string = 'RSS 文章訂閱'
-                replacement.append(link)
-                target.replace_with(replacement)
-        for node in document.select('input[name="csrfmiddlewaretoken"]'):
-            node.decompose()
-        for node in document.select('script[src], link[href]'):
-            value = node.get('src', node.get('href', ''))
-            if '/static/oscar/' in value or '/cdn-cgi/' in value:
-                node.decompose()
-        return str(document)
+    def _purchasePlan(cls, anchor, relative):
+        if 'crumina-button' not in anchor.get('class', []):
+            return None
+
+        parts = cls._localParts(anchor['href'], relative)
+        if len(parts) >= 3 and parts[:2] == ['shop', 'catalogue']:
+            return cls.PURCHASE_PLANS.get(parts[2])
+
+        return None
 
     @classmethod
-    def apply(cls, site):
+    def _removeLinks(cls, document, relative):
+        for anchor in document.select('a[href]'):
+            if not cls.isRetired(anchor['href'], relative):
+                continue
+
+            plan = cls._purchasePlan(anchor, relative)
+            if plan:
+                del anchor['href']
+                anchor['data-purchase-plan'] = plan
+                anchor['aria-disabled'] = 'true'
+                anchor['role'] = 'link'
+                continue
+
+            parent = anchor.find_parent('li') if 'navigation-link' in anchor.get('class', []) else None
+            (parent or anchor).decompose()
+
+    @classmethod
+    def apply(cls, document, relative):
+        for node in document.select(cls.WIDGETS):
+            node.decompose()
+
+        cls._removeLinks(document, relative)
+
+        for form in document.select('form'):
+            if cls.isRetired(form.get('action', ''), relative) or form.select_one('input[type="password"]'):
+                form.decompose()
+
+        for node in document.select('script[src], link[href]'):
+            value = node.get('src', node.get('href', ''))
+            if '/static/oscar/' in value or '/cdn-cgi/' in value or 'd.line-scdn.net/' in value:
+                node.decompose()
+
+    @classmethod
+    def removePages(cls, site):
         for folder in ('', *sorted(cls.LOCALES)):
             for name in cls.RETIRED:
                 path = site / folder / name
                 if path.is_dir():
                     shutil.rmtree(path)
-        for path in site.rglob('*.html'):
-            if not path.is_file():
+
+
+class ReaderForms:
+    SEARCH_PATH = '/zh-hant/blog/search/'
+
+    @classmethod
+    def _configureSearch(cls, form):
+        form['action'] = cls.SEARCH_PATH
+        form['method'] = 'get'
+        field = form.select_one('input[type="text"], input[type="search"]')
+        if field:
+            field['name'] = 'q'
+
+        for hidden in form.select('input[type="hidden"]'):
+            hidden.decompose()
+
+    @classmethod
+    def _replaceNewsletter(cls, document, form):
+        replacement = document.new_tag('p')
+        link = document.new_tag('a', href='/zh-hant/feed.xml')
+        link.string = 'RSS 文章訂閱'
+        replacement.append(link)
+        form.replace_with(replacement)
+
+    @classmethod
+    def apply(cls, document):
+        for node in document.select('.crumina-language-switcher'):
+            node.decompose()
+
+        for form in document.select('form'):
+            action = form.get('action', '')
+            if '/i18n/setlang/' in action:
+                form.decompose()
+            elif '/blog/search/' in action or 'search-popup-form' in form.get('class', []):
+                cls._configureSearch(form)
+            elif '/landing/email' in action:
+                cls._replaceNewsletter(document, form)
+
+        for node in document.select('input[name="csrfmiddlewaretoken"]'):
+            node.decompose()
+
+
+class PublicSite:
+    def __init__(self, site, routes):
+        self.site = site
+        self.routes = routes
+
+    def apply(self):
+        CommercePresentation.removePages(self.site)
+        self.routes.collect()
+
+        for page in self.site.rglob('*.html'):
+            if not page.is_file():
                 continue
-            relative = path.relative_to(site).as_posix()
+
+            relative = page.relative_to(self.site).as_posix()
             if not relative.startswith(('zh-hant/', 'en/', 'zh-hans/')):
                 continue
-            original = path.read_text(encoding='utf-8')
-            if re.search(r'<(?:meta|META)[^>]+http-equiv=["\']?refresh', original, re.I):
+
+            document = BeautifulSoup(page.read_text(encoding='utf-8'), 'html.parser')
+            if document.find('meta', attrs={'http-equiv': re.compile('^refresh$', re.I)}):
                 continue
-            path.write_text(cls.cleanPage(original, relative), encoding='utf-8')
+
+            CommercePresentation.apply(document, relative)
+            ReaderForms.apply(document)
+            self.routes.rewriteLinks(document, relative)
+            page.write_text(str(document), encoding='utf-8')
