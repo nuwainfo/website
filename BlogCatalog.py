@@ -27,6 +27,9 @@ class BlogEntry:
 class LocaleBlogCatalog:
     def __init__(self, entries):
         self.entries = tuple(entries)
+        self._ordered = ArticleIndex(self.entries, articleOf=lambda entry: entry.article).featuredFirst
+        self._recent = sorted(self.entries, key=lambda entry: entry.article.publishedDate, reverse=True)
+        self._groups = self._indexGroups()
 
     def readArticles(self):
         return (entry.article for entry in self.entries)
@@ -36,13 +39,16 @@ class LocaleBlogCatalog:
 
     @property
     def ordered(self):
-        return ArticleIndex(self.entries, articleOf=lambda entry: entry.article).featuredFirst
+        return self._ordered
 
     @property
     def recent(self):
-        return sorted(self.entries, key=lambda entry: entry.article.publishedDate, reverse=True)
+        return self._recent
 
     def groups(self):
+        return self._groups
+
+    def _indexGroups(self):
         result = defaultdict(list)
         for entry in self.ordered:
             result['blog/'].append(entry)

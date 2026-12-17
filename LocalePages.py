@@ -105,7 +105,7 @@ class LocalePages:
         script = document.new_tag('script', src='/static/js/locale-switcher.js', defer=True)
         document.body.append(script)
 
-    def applyNavigation(self, sidebar):
+    def applyNavigation(self, sidebar, social):
         script = self.site / 'static/js/locale-switcher.js'
         shutil.copyfile(self.root / 'hosting/locale-switcher.js', script)
 
@@ -122,5 +122,6 @@ class LocalePages:
                 document.html['data-site-locale'] = locale.key
                 self._localizeLinks(document, relative, locale)
                 sidebar.applyDocument(document, locale)
+                social.applyDocument(document, relative, locale)
                 self._switcher(document, relative, locale)
                 page.write_text(str(document), encoding='utf-8')

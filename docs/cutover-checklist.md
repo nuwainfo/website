@@ -32,13 +32,13 @@ flowchart TD
 - [ ] Verify every approved original URL against its expected HTTP status, final destination and page identity, including redirects, encoded Chinese slugs, query parameters and trailing slashes.
 - [ ] Compare desktop and mobile layouts to the reference: fonts, logo, menus, hero images, slider, About/Services, all article families and footer. Validate interactive navigation and resource MIME types. Review browser network/console errors.
 - [ ] Verify the independent commerce boundary in the [coverage audit](content-audit.md): retained plans and purchase controls, retired commerce routes and account/cart UI.
-- [ ] Verify search and all retained actions against their approved implementation. Obtain owner acceptance for retiring the old language selector and replacing the newsletter form with RSS.
+- [ ] Verify search and all retained actions against their approved implementation. Verify the three-language selector and RSS links. Confirm the route dispositions and replacement of email subscription with RSS.
 - [ ] Verify article publishing/revision/withdrawal, feed discovery and stable article URLs; check canonical host, robots, sitemap and missing-resource 404 behavior.
 - [ ] Confirm licensed assets and approved business copy. Record evidence and unresolved deviations in the coverage audit; the owner approves any intentional functional or content changes.
 
 ## 4. Release and rollback
 
-- [ ] Back up the original Django database, media, deployment and DNS/routing configuration. Record the prior known-good target and test restoration of routing.
+- [ ] Back up the current original Django database, media, deployment and DNS/routing configuration. Follow the [legacy system audit](legacy-system-audit.md) for the independent service inventory. Record the prior known-good target and test restoration of routing.
 - [ ] Obtain owner approval of the release candidate, route mapping, production indexing configuration and rollback plan.
 - [ ] Switch production routing after the hosted acceptance passes. Verify HTTPS certificates, root and localized URLs, critical static assets and retained public functions on the public hostname.
 - [ ] Monitor errors, redirect loops and retained public functions during the overlap period. Restore the prior routing immediately if a critical acceptance condition fails, preserving backend data and the previous known-good deployment.

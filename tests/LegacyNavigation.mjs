@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {readFile, stat} from 'node:fs/promises';
 import {join} from 'node:path';
 import {test} from 'node:test';
@@ -80,5 +81,29 @@ test('A visitor can open page two, follow an old locale URL, and receive real mi
         const response = await reader.open(path);
         assert.equal(response.status, 404, path);
         assert.equal(response.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+    }
+});
+
+test('A reader can discover all 101 historical articles in each locale without duplication', async () => {
+    const reader = await Reader.create();
+    for (const locale of ['zh-hant', 'en', 'zh-hans']) {
+        const paths = [];
+        for (let page = 1; page <= 21; page += 1) {
+            const response = await reader.open('/' + locale + '/blog/?page=' + page);
+            assert.equal(response.status, 200, locale + ' page ' + page);
+            const html = await response.text();
+            const matches = [...html.matchAll(/<h2[^>]*class="[^"]*\bpost-title\b[^"]*"[^>]*>\s*<a[^>]*href="([^"]+)"/g)];
+            assert.equal(matches.length, page === 21 ? 1 : 5);
+            for (const match of matches) {
+                const path = decodeURIComponent(new URL(match[1], 'https://preview.example').pathname);
+                assert.ok(path.startsWith('/' + locale + '/blog/'), path);
+                paths.push(path.replace(/^\/[^/]+\//, '/zh-hant/'));
+            }
+        }
+
+        assert.equal(new Set(paths).size, 101, locale);
+        const digest = createHash('sha256').update(paths.join('\n')).digest('hex');
+        assert.equal(digest, '83c4ada7a1353d5bfc67c3aab99c28455f1944c897726881719bd2bbcf240fb4',
+                     'Original chronological article order: ' + locale);
     }
 });

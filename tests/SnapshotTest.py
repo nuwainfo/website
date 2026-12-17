@@ -10,6 +10,8 @@ import hashlib
 
 from bs4 import BeautifulSoup
 from markdown_overlay import MarkdownOverlay
+from nuwa_cms import MarkdownDocument
+from urllib.parse import urlsplit, unquote
 ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'site'
 
 class SnapshotTest(unittest.TestCase):
@@ -122,6 +124,47 @@ class SnapshotTest(unittest.TestCase):
                 built=(OUT/'zh-hant'/route/'index.html').read_text(encoding='utf-8')
                 self.assertEqual(self._corporateContent(html), self._corporateContent(built),
                                  f'HTTrack {route} content was replaced')
+
+    @staticmethod
+    def _historicalBody(document):
+        body = document.select_one('article.entry .post-details-content')
+        if body is None:
+            raise AssertionError('Original article body missing')
+
+        for node in body.select('.comments, .comment-respond, .leave-reply, .post-additional-info, '
+                                'form.leave-comment-form, form[action*="/comments/add"], script, style'):
+            node.decompose()
+
+        for item in body.select('.article-info li'):
+            if re.fullmatch(r'\s*(?:瀏覽|浏览|觀看|观看|留言|評論|评论|按讚|点赞|'
+                            r'瀏覽數|浏览量|views?|likes?|comments?)\s*[:：]?\s*\d*\s*',
+                            item.get_text(' ', strip=True), re.I):
+                item.decompose()
+
+        return ' '.join(body.get_text(' ', strip=True).split())
+
+    def testReaderCanReadEveryHistoricalArticle(self):
+        sources = [MarkdownDocument.read(path) for path in
+                   sorted((ROOT / 'content/zh-hant/blog/archive').glob('*.md'))]
+        self.assertEqual(101, len(sources))
+        payload = b''.join(path.read_bytes() for path in sorted((ROOT / '.snapshot').glob('html-*.part')))
+
+        with zipfile.ZipFile(io.BytesIO(payload)) as original:
+            for source in sources:
+                route = 'blog/' + source.metadata['slug'] + '/index.html'
+                expected = self._historicalBody(BeautifulSoup(
+                    original.read('zh-hant/' + route).decode('utf-8'), 'html.parser'))
+                for locale in ('zh-hant', 'en', 'zh-hans'):
+                    with self.subTest(locale=locale, route=route):
+                        page = OUT / locale / route
+                        document = BeautifulSoup(page.read_text(encoding='utf-8'), 'html.parser')
+                        self.assertEqual(expected, self._historicalBody(document))
+                        for image in document.select('article.entry .post-details-content img[src]'):
+                            src = image['src']
+                            self.assertNotEqual('#', src)
+                            parsed = urlsplit(src)
+                            if not parsed.netloc and parsed.path.startswith('/'):
+                                self.assertTrue((OUT / unquote(parsed.path).lstrip('/')).is_file(), src)
 
     def testArchiveHasDetailPages(self):
         pages=list((OUT/'zh-hant/blog').rglob('index.html'))

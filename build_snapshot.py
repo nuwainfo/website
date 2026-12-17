@@ -23,6 +23,7 @@ from LicensedAssets import LicensedAssets
 from NuwaArticleCatalog import NuwaArticleCatalog
 from SiteConfig import NuwaSiteConfig
 from SitePublishing import SitePublishing
+from SocialLinks import SocialLinks
 from SnapshotArchive import SnapshotArchive
 from markdown_overlay import MarkdownOverlay
 from strip_blog_engagement import remove_engagement
@@ -130,7 +131,8 @@ class SnapshotRenderer(Renderer):
         PublicSite(site, self.routes).apply(freshPages)
         BlogDiscovery(site, self.blogCatalog, self.routes, overlay).build()
         BlogSearch(self.root, site, config, self.blogCatalog).build()
-        self.localePages.applyNavigation(BlogSidebar(site, self.blogCatalog))
+        self.localePages.applyNavigation(BlogSidebar(site, self.blogCatalog),
+                                         SocialLinks(self.blogCatalog, self.routes))
 
         home = site / 'zh-hant' / 'index.html'
         if not home.is_file():

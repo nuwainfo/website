@@ -1,7 +1,7 @@
 """Exercise the public homepage and legacy article navigation."""
 
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
@@ -81,6 +81,21 @@ class PublicSiteTest(BrowserTestBase):
         self.assertTrue(urlsplit(self.browser.current_url).path.startswith('/en/blog/'))
         self.wait.until(EC.visibility_of_element_located(BlogPage.TITLE))
         self.assertIn('Trista', self.browser.find_element(*BlogPage.TITLE).text)
+
+    def testReaderCanShareTheCurrentArticleAndFollowNuwa(self):
+        page = BlogPage(self.browser, self.wait, self.baseURL)
+        page.openList()
+        page.openPost('女媧資訊實習心得_How')
+
+        path = urlsplit(self.browser.current_url).path
+        for label, parameter in (('Share on Facebook', 'u'), ('Share on LINE', 'url')):
+            link = self.wait.until(EC.presence_of_element_located((By.LINK_TEXT, label)))
+            shared = parse_qs(urlsplit(link.get_attribute('href')).query)[parameter][0]
+            self.assertEqual(path, urlsplit(shared).path, 'Share must identify the current article')
+
+        follow = self.wait.until(EC.presence_of_element_located((By.LINK_TEXT, 'Follow on LINE')))
+        self.assertEqual('line.me', urlsplit(follow.get_attribute('href')).hostname)
+        self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, '.socials iframe'))
 
     def testReaderCanReadTheOriginalThemeFont(self):
         self.browser.get(self.baseURL + '/zh-hant/')

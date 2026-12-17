@@ -75,7 +75,7 @@ Store the cover in the maintained static asset source and verify that its URL ex
 
 The owner approves content before public release. The current preview deployment is globally noindex; production indexing behavior is part of the cutover configuration.
 
-Each locale's new articles feed its own listing, search index and RSS. Consult the [coverage audit](content-audit.md) for remaining editorial work.
+Each locale's new articles feed the unified Blog catalog. The build generates five-article listing pages, author/category/tag indexes, latest-news and taxonomy widgets, previous/next navigation, search and RSS. The original category route identities and ancestor mappings remain in the capture and the public route policy. Historical published articles participate in the catalog and feeds; their original article bodies retain the capture baseline. Review posts are visible but excluded from RSS and production indexing. See the [coverage audit](content-audit.md) for current acceptance evidence.
 
 ## 5. Review and release
 

@@ -48,6 +48,10 @@ Company Notes is a separate consumer of Nuwa CMS. It owns its own site, brand an
 | `LocalePages.py`, `hosting/locale-switcher.js` | Generate locale-specific pages and language navigation from the shared baseline; retain the current page, query and fragment. |
 | `PublicSite.py` | Apply corporate-only presentation, retire obsolete forms and commerce widgets, and retain purchase-plan identities. |
 | `LegacyRoutes.py`, `hosting/worker.js` | Derive original pagination URL mappings from captured annotations and serve them at the hosting edge. |
+| `BlogCatalog.py` | Unified historical and fresh article model, using the shared CMS article index. |
+| `BlogDiscovery.py`, `BlogSidebar.py` | Generate locale-specific listing, pagination, taxonomy, latest-news and article neighbors from the catalog. |
+| `PublicPolicy.py`, `data/public-route-policy.json` | Explicit disposition of old public routes, legacy category ancestors and unavailable original images. |
+| `SocialLinks.py` | Direct article sharing and LINE follow links. |
 | `BlogSearch.py`, `hosting/blog-search.js` | Generate a public article search index and browser-side search results. |
 | `FontAssets.py`, `vendor/roboto/` | Restore licensed Roboto faces and normalize font declarations. |
 | `ProductionMetadata.py` | Canonical URLs and sitemap for the explicit production build. |
