@@ -16,7 +16,11 @@ class PublicSiteTest(BrowserTestBase):
 
     def testReaderCanSeePlansWithoutLegacyCommerce(self):
         self.browser.get(self.baseURL + '/zh-hant/')
-        self.wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, '.navigation')))
+        self.wait.until(lambda browser: browser.execute_script(
+            'return document.readyState') == 'complete')
+        pricing = self.wait.until(EC.presence_of_element_located((By.ID, 'pricing')))
+        self.browser.execute_script('arguments[0].scrollIntoView({block: "start"})', pricing)
+        self.wait.until(EC.visibility_of(pricing))
 
         plans = self.browser.find_elements(By.CSS_SELECTOR, '[data-purchase-plan]')
         self.assertEqual({'starter', 'growth', 'enterprise'},
@@ -25,7 +29,7 @@ class PublicSiteTest(BrowserTestBase):
         labels = set()
         for plan in plans:
             self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', plan)
-            self.wait.until(EC.visibility_of(plan))
+            self.wait.until(EC.visibility_of(plan), f'Plan {plan.get_attribute("data-purchase-plan")} must be visible')
             self.wait.until(lambda browser: bool(plan.text.strip()))
             labels.add(plan.text)
 
@@ -121,21 +125,20 @@ class PublicSiteTest(BrowserTestBase):
                 self.assertTrue(path.startswith(f'/{locale}/blog/'), href)
                 self.assertNotIn('.html', path, href)
 
-            link = self.wait.until(EC.element_to_be_clickable(
-                (By.CSS_SELECTOR, f'article.entry a[href="/{locale}/blog/tag/Landing/"]')))
-            link.click()
-
-            self.wait.until(EC.url_contains(f'/{locale}/blog/tag/Landing/'))
-            self.assertIn('CP值超高行銷法', self.browser.find_element(
-                By.CSS_SELECTOR, '.posts-wrapper').text)
+            page = BlogPage(self.browser, self.wait, self.baseURL, locale)
+            with page.followLink((By.CSS_SELECTOR, f'article.entry a[href="/{locale}/blog/tag/Landing/"]')):
+                self.wait.until(EC.url_contains(f'/{locale}/blog/tag/Landing/'))
+                listing = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, '.posts-wrapper')))
+                self.assertIn('CP值超高行銷法', listing.text)
 
             route = f'/{locale}/blog/什麼是集客式行銷4-個階段告訴你/'
             self.browser.get(self.baseURL + quote(route, safe='/'))
-            link = self.wait.until(EC.element_to_be_clickable((By.LINK_TEXT, '吸引')))
-            link.click()
-            self.wait.until(EC.visibility_of_element_located(BlogPage.TITLE))
-            self.assertIn('第一步', self.browser.find_element(*BlogPage.TITLE).text)
-            self.assertTrue(urlsplit(self.browser.current_url).path.startswith(f'/{locale}/blog/'))
+            with page.followLink((By.LINK_TEXT, '吸引')):
+                target = quote(f'/{locale}/blog/CP值超高行銷法-集客式行銷的第一步-吸引你的顧客/', safe='/')
+                self.wait.until(EC.url_contains(target))
+                title = self.wait.until(EC.visibility_of_element_located(BlogPage.TITLE))
+                self.assertIn('第一步', title.text)
+                self.assertTrue(urlsplit(self.browser.current_url).path.startswith(f'/{locale}/blog/'))
 
     def testReaderCanShareTheCurrentArticleAndFollowNuwa(self):
         page = BlogPage(self.browser, self.wait, self.baseURL)
