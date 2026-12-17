@@ -15,7 +15,7 @@ flowchart TD
     G --> H["Separate old-origin retirement assessment"]
 ```
 
-**Assessment: 2026-12-17 — historical Blog content verified; production cutover pending.**
+**Assessment: 2026-12-17 — historical Blog content verified on the last successful preview; unified publishing implementation is under regression validation. Production cutover remains pending.**
 
 Candidate: [ff5eb85](https://github.com/nuwainfo/website/commit/ff5eb852aef1707c7d6e00d8421c9503dd06fb2f), [deployed Pages preview](https://3fc25e62.website-1w3.pages.dev/), [CI run 49966772521](https://github.com/nuwainfo/website/actions/runs/49966772521).
 
@@ -47,7 +47,7 @@ The original capture contains 510 HTML files including redirects, query-file var
 | `error-page-404/` | 200 / 404 | Approve retirement of the demonstration URL; the actual error response is 404. |
 | `thank/` | 200 / 404 | Resolve with the newsletter/landing form policy. |
 
-These routes were discovered from the source database's published CMS pages and independently confirmed against the current original sitemap and actual HTTP responses. Review current content and any external links/traffic before deciding their disposition. The original sitemap uses the apex hostname, while the candidate production configuration uses www; approve a canonical hostname and preserve both hostnames.
+These routes were discovered from the source database's published CMS pages and independently confirmed against the current original sitemap and actual HTTP responses. The current content was reviewed: the extra pages contain TopTen demo copy, dummy testimonials and pricing, a template PHP SEO form, or the old landing-email completion page. The PR configures pricing-tables → the homepage pricing anchor, seo-analysis → the real SEO service, 14_blog → Blog (301), and the other five demonstration/obsolete form URLs → 410. This disposition is a proposed owner review item; see `data/public-route-policy.json` for the single executable mapping. Production uses www as canonical and redirects the apex; review access logs and external callers before cutover.
 
 ## 3. Blog verification and publication
 
@@ -61,7 +61,7 @@ All 101 original detail pages and all 303 hosted candidate detail pages were fet
 
 `81508cd83de287226acb11ca8381434ed72d868569021f07f6f47186d658d4f5`
 
-The capture and downloaded baseline artifact also match image references on all 101 canonical article bodies. The current original and each candidate locale contain 275 article image elements. The candidate has 263 distinct same-origin image URLs (262 return image MIME types; one resolves to HTML), plus two distinct external Google image URLs that fail actual browser image loading. The malformed source is `src="#"` in `什麼是數位行銷與數位行銷策略-上-1`; external images occur in the `踩到地雷了嗎-9-種別發在社群媒體上的內容` articles. Recover authorized assets where possible, or approve their removal; verify browser image decode.
+The capture and downloaded baseline artifact also match image references on all 101 canonical article bodies. The current original and each candidate locale contain 275 article image elements. The candidate has 263 distinct same-origin image URLs (262 return image MIME types; one resolves to HTML), plus two distinct external Google image URLs that fail actual browser image loading. The malformed source is `src="#"` in `什麼是數位行銷與數位行銷策略-上-1`; external images occur in the `踩到地雷了嗎-9-種別發在社群媒體上的內容` articles. The supplied media export retains the Google URL references but has no identifiable copies of those two external images. The PR removes the malformed image and two unavailable URL references (the upper-article image occurs in two variants); preserves original prose, and adds body/resource checks. Verify the final hosted image decode and review the removal before cutover.
 
 The 258 successful zh-hant taxonomy pages match the captured ordered article-title digest:
 
@@ -77,18 +77,18 @@ Three tag paths returned 404 on the original capture: Landing-Page, LINE-行銷,
 | Main list and pagination | All three historical lists verified; captured page order retained. |
 | Author/category/tag archive | Full original-locale historical verification passed. |
 | Sidebar category, latest news, tags | Original layout and links retained; original/candidate sample has 17 category, 6 latest-news and 74 tag links. |
-| Previous/next article and sharing | Original template includes previous/next and social placeholders; sampled previous article control remains. Complete navigation and external-sharing checks pending. |
+| Previous/next article and sharing | Unified catalog generates neighbors, and direct Facebook/LINE share URLs use the current canonical article. Original LINE follow account retained as a direct link. Final navigation and external-sharing checks pending. |
 | Search | Static title/body index, locale-aware results; Chrome search/open/empty-result scenario passed. |
 | Three-language navigation | Real routes and dropdown; same page/query/fragment acceptance passed. |
-| RSS | Locale feeds implemented for new published Markdown articles; historical archive inclusion and subscription behavior require an explicit publishing contract. |
+| RSS | Unified locale feeds include historical published articles and fresh published articles, excluding reviews/drafts. Final regression pending. |
 | Newsletter submission | Replaced by RSS in the candidate. Original collected email addresses; owner approval for retirement or a replacement service remains required. |
 | Comments, public likes and view counts | Approved retirement. Historical data remains private. |
 
 ### Ongoing publishing contract
 
-The [editorial guide](content-authoring.md) defines the Markdown source and publication states. CI proves publication, revision, withdrawal, article identity, feed updates and last-good-output recovery. New locale-specific posts appear in their locale listing and search index. The legacy category, tag, author and paginated listing pages and latest-news/sidebar/previous-next data are still captured snapshots. Adding a post to the first page alone does not reproduce the original five-per-page behavior or Company Notes' generated discovery indexes.
+The [editorial guide](content-authoring.md) defines the Markdown source and publication states. CI proves publication, revision, withdrawal, article identity, feed updates and last-good-output recovery. New locale-specific posts appear in their locale listing and search index. The PR now builds the Blog catalog from historical source metadata, captured ordering and taxonomy membership plus validated locale-specific Markdown posts. Listing/pagination, category/tag/author, latest news, neighbors, search and RSS consume that catalog. Original category ancestry is maintained in the public route policy. Final regression must establish this behavior.
 
-Before production acceptance, generate the public Blog discovery model from a single article catalog containing legacy and newly published sources. Reuse Nuwa CMS capabilities where applicable and keep TopTen-specific rendering here. Preserve historical slugs, taxonomy URLs, display order and metadata. Generate listing/pagination, author/category/tag archives, sidebar counts/latest articles, previous/next links and RSS/Sitemap from that catalog. Establish the treatment of old archived posts, review status and missing translations. Add end-to-end reader/editor scenarios covering a new three-language article, a page-boundary shift, new and existing taxonomy, sidebar, search, RSS/Sitemap, revision and withdrawal. See [Company Notes publishing workflow](https://github.com/company-notes/website/blob/main/docs/editorial-publishing.md).
+Before production acceptance, verify the added reader/editor regressions for page-boundary shift, taxonomy, sidebar, 101 historical article bodies, all three 21-page listings, RSS and sharing. Extend the existing editor scenario to cover multilingual publication and withdrawal; verify actual hosted and production metadata behavior. See [Company Notes publishing workflow](https://github.com/company-notes/website/blob/main/docs/editorial-publishing.md).
 
 ## 4. Original application and shutdown boundary
 
@@ -107,4 +107,10 @@ See [legacy application dependency audit](legacy-system-audit.md) for the source
 
 ## 6. Build and compatibility evidence
 
-The candidate uses the unchanged Nuwa CMS pin `20ead1213753544f6bca5226fc0bcb478a5cacb4e092be0560b0e9dc9103d2b2`. CI run 49966772521 completed all 20 snapshot tests and the content audit successfully, as well as CMS core, Company Notes and Editorial jobs. GitHub artifact upload failed because the account artifact-storage quota is exhausted; the aggregate release gate remains failed. Resolve storage and verify the final reviewed revision. This assessment used the original source and database read-only, the downloaded baseline artifact, the current hosted original and deployed candidate; no new private-source local build or complete screenshot comparison was performed. No DNS changes were made.
+The candidate uses the unchanged Nuwa CMS pin `20ead1213753544f6bca5226fc0bcb478a5cacb4e092be0560b0e9dc9103d2b2`. The last successful implementation test run 49966772521 completed all 20 snapshot tests and the content audit successfully, as well as CMS core, Company Notes and Editorial jobs. GitHub artifact upload failed because the account artifact-storage quota is exhausted; the aggregate release gate remains failed. Resolve storage and verify the final reviewed revision. This assessment used the original source and database read-only, the downloaded baseline artifact, the current hosted original and deployed candidate; no new private-source local build or complete screenshot comparison was performed. No DNS changes were made.
+
+### Unified publishing validation
+
+- RED: [49978142651](https://github.com/nuwainfo/website/actions/runs/49978142651) reproduced seven cards on a five-card page after two new articles were added. The permanent scenario expects five and follows taxonomy links; 19 other tests passed.
+- First unified catalog build [49978710455](https://github.com/nuwainfo/website/actions/runs/49978710455) rendered the site but failed during shared RSS generation because an archived source lacks a description. The historical adapter now supplies an empty description without weakening new-article validation.
+- The final candidate's complete build, browser acceptance and hosted verification remain pending. Rule 20 whitespace-only cleanup must follow successful logic tests. Keep PR #12 draft and production DNS unchanged until the release criteria pass.

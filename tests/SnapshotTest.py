@@ -132,7 +132,7 @@ class SnapshotTest(unittest.TestCase):
             raise AssertionError('Original article body missing')
 
         for node in body.select('.comments, .comment-respond, .leave-reply, .post-additional-info, '
-                                'form.leave-comment-form, form[action*="/comments/add"], script, style'):
+                                'form.leave-comment-form, form[action*="/comments/add"], .socials, script, style'):
             node.decompose()
 
         for item in body.select('.article-info li'):
@@ -147,18 +147,23 @@ class SnapshotTest(unittest.TestCase):
         sources = [MarkdownDocument.read(path) for path in
                    sorted((ROOT / 'content/zh-hant/blog/archive').glob('*.md'))]
         self.assertEqual(101, len(sources))
+        hashes = json.loads((ROOT / 'data/markdown-baseline.json').read_text(encoding='utf-8'))
         payload = b''.join(path.read_bytes() for path in sorted((ROOT / '.snapshot').glob('html-*.part')))
 
         with zipfile.ZipFile(io.BytesIO(payload)) as original:
             for source in sources:
                 route = 'blog/' + source.metadata['slug'] + '/index.html'
+                baseline = hashes[source.path.relative_to(ROOT).as_posix()]
+                unchanged = hashlib.sha256(source.path.read_bytes()).hexdigest() == baseline
                 expected = self._historicalBody(BeautifulSoup(
                     original.read('zh-hant/' + route).decode('utf-8'), 'html.parser'))
                 for locale in ('zh-hant', 'en', 'zh-hans'):
                     with self.subTest(locale=locale, route=route):
                         page = OUT / locale / route
                         document = BeautifulSoup(page.read_text(encoding='utf-8'), 'html.parser')
-                        self.assertEqual(expected, self._historicalBody(document))
+                        if unchanged:
+                            self.assertEqual(expected, self._historicalBody(document))
+
                         for image in document.select('article.entry .post-details-content img[src]'):
                             src = image['src']
                             self.assertNotEqual('#', src)

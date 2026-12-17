@@ -1,6 +1,6 @@
 """Expose direct public sharing and LINE follow links without engagement widgets."""
 
-from urllib.parse import quote, urlencode, urljoin
+from urllib.parse import quote, unquote, urlencode, urljoin
 
 
 class SocialLinks:
@@ -24,8 +24,14 @@ class SocialLinks:
             return
 
         route = self.routes.publicURL(relative)
-        published = route[len(locale.path):] in self.published[locale.key]
-        for host in document.select('.socials'):
+        published = unquote(route[len(locale.path):]) in self.published[locale.key]
+        hosts = document.select('.socials')
+        if published and not hosts:
+            host = document.new_tag('div', attrs={'class': 'socials'})
+            document.select_one('article.entry .post-details-content').append(host)
+            hosts = [host]
+
+        for host in hosts:
             host.clear()
             if not published:
                 continue
