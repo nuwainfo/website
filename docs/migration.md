@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-The Nuwa Information corporate website provides company information, service descriptions, public articles and entry points to the existing online shop. This project replaces the public presentation layer of the original Django CMS website with a maintainable static site, preserving its established content, visual identity and public URLs. The existing commerce and other transactional services remain available through explicitly configured backend routes.
+The Nuwa Information corporate website provides company information, service descriptions, public articles and entry points to the existing online shop. This project replaces the public presentation layer of the original Django CMS website with a maintainable static site, preserving its established content, visual identity and public URLs. The corporate site presents service plans and purchase calls to action. Commerce, customer accounts, carts and checkout belong to a separate shop. Each purchase call to action keeps its plan identity and visual styling; it becomes an active link when an approved external shop destination is configured. Until then it is inactive.
 
 A static site is a collection of ready-to-serve HTML pages, stylesheets, scripts and images. The build prepares them before deployment, so ordinary page requests need no CMS database. Editorial changes are made in version-controlled source, reviewed, validated and then published.
 
@@ -18,21 +18,20 @@ flowchart TD
     S --> P["Cloudflare Pages"]
     U["Visitor: www.nuwainfo.com"] --> H["Production hostname and route policy"]
     H --> P
-    H --> D["Existing Django and shop backend: dynamic requests"]
     P --> U
-    D --> U
+    P -. "Configured purchase link" .-> D["Independent shop"]
 ```
 
 The diagram describes the production target. The route policy is an explicit deployment deliverable; see the [current comparison and gaps](content-audit.md) and [cutover procedure](cutover-checklist.md).
 
 | Component | Responsibility |
 | --- | --- |
-| Django CMS | The original server application and content-management system. Its transactional services and data remain available during the transition. |
+| Django CMS | The original server application and content-management system. Its original data remains separate from this presentation migration. |
 | HTTrack | A website capture utility that saves browser-visible HTML and resources. The reviewed capture is the migration reference for original copy, layout and URLs. |
 | TopTen | The purchased HTML/CSS/JS theme that provides the original site layout and visual assets. |
 | [Nuwa CMS](https://github.com/nuwainfo/nuwa-cms) | The shared Python library for Markdown parsing, article identity and publication validation, RSS (article subscription feeds), and transactional staged builds. |
 | This repository | Nuwa's content, TopTen renderer, locale settings, legacy URL policy, hosting files, and site-specific tests. |
-| Cloudflare Pages | Hosts the generated static files; the production routing configuration separates static presentation from backend services. |
+| Cloudflare Pages | Hosts the generated static files; the production routing configuration preserves public presentation URLs. |
 | GitHub Actions | Builds and tests a specific revision before release. The [README](../README.md) defines installation and validation commands. |
 
 Company Notes is a separate consumer of Nuwa CMS. It owns its own site, brand and content. The shared library is updated through the cross-repository compatibility gate described in the [README](../README.md#cross-repository-cms-compatibility-gate).
