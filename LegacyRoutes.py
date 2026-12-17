@@ -1,0 +1,119 @@
+"""Compile the captured public URLs into a Pages edge routing table."""
+
+import json
+from pathlib import Path
+import re
+from urllib.parse import quote, unquote, urljoin, urlsplit
+
+from bs4 import BeautifulSoup
+
+
+class LegacyRoutes:
+    ORIGIN = 'https://www.nuwainfo.com'
+    MIRROR = re.compile(r'<!-- Mirrored from (.*?) by HTTrack')
+    PAGE_QUERY = re.compile(r'page=[1-9][0-9]*')
+    LOCALE = 'zh-hant'
+
+    @staticmethod
+    def _cleanAssetPath(relative):
+        if relative.endswith('/index.html'):
+            return '/' + relative.removesuffix('index.html')
+
+        return '/' + relative.removesuffix('.html')
+
+    @classmethod
+    def _capturedURL(cls, html):
+        match = cls.MIRROR.search(html)
+        if match:
+            return urlsplit(match.group(1))
+
+        return None
+
+    @classmethod
+    def _pageKey(cls, url):
+        return unquote(url.path) + '?' + url.query
+
+    def __init__(self, site):
+        self.site = site
+        self.pages = {}
+        self.aliases = {}
+        self.captureLinks = {}
+
+    def _addPage(self, relative, url):
+        if not url or not self.PAGE_QUERY.fullmatch(url.query):
+            return
+
+        key = self._pageKey(url)
+        if key in self.pages:
+            raise ValueError(f'Duplicate captured page URL: {key}')
+
+        self.pages[key] = quote(self._cleanAssetPath(relative), safe='/')
+        self.captureLinks['/' + relative] = quote(unquote(url.path), safe='/') + '?' + url.query
+
+    def _addAlias(self, relative, html, url):
+        if not url:
+            return
+
+        document = BeautifulSoup(html, 'html.parser')
+        refresh = document.find('meta', attrs={'http-equiv': re.compile('^refresh$', re.I)})
+        if not refresh:
+            return
+
+        target = re.search(r'URL=(.+)', refresh['content'], re.I)
+        if not target:
+            raise ValueError(f'Invalid captured redirect: {relative}')
+
+        resolved = urlsplit(urljoin(self.ORIGIN + '/' + relative, target.group(1)))
+        if resolved.netloc != url.netloc:
+            raise ValueError(f'Unexpected external redirect: {relative}')
+
+        path = self._cleanAssetPath(unquote(resolved.path).lstrip('/'))
+        query = '?' + resolved.query if resolved.query else ''
+        self.aliases[unquote(url.path)] = quote(path, safe='/') + query
+
+    def collect(self):
+        for page in sorted(self.site.rglob('*.html')):
+            if not page.is_file():
+                continue
+
+            relative = page.relative_to(self.site).as_posix()
+            html = page.read_text(encoding='utf-8')
+            url = self._capturedURL(html)
+
+            if relative.startswith(self.LOCALE + '/blog/'):
+                self._addPage(relative, url)
+                # Captured Blog error documents contain no original-URL annotation.
+                if not url and relative.endswith('/index.html'):
+                    page.unlink()
+                    continue
+
+            if relative == 'index.html' or relative.startswith(('zh/', 'service/')):
+                self._addAlias(relative, html, url)
+
+    def rewriteLinks(self, document, relative):
+        for anchor in document.select('a[href]'):
+            value = anchor['href']
+            resolved = urlsplit(urljoin(self.ORIGIN + '/' + relative, value))
+            if resolved.netloc != 'www.nuwainfo.com':
+                continue
+
+            target = self.captureLinks.get(unquote(resolved.path))
+            if target:
+                anchor['href'] = target
+                continue
+
+            # Root-absolute canonical paths also work when a query page is served
+            # at its original URL instead of its capture-specific filename.
+            if resolved.path.endswith('/index.html'):
+                path = resolved.path.removesuffix('index.html')
+                anchor['href'] = path + ('?' + resolved.query if resolved.query else '')
+                if resolved.fragment:
+                    anchor['href'] += '#' + resolved.fragment
+
+    def writeWorker(self, root):
+        template = (root / 'hosting/worker.js').read_text(encoding='utf-8')
+        data = json.dumps({'pages': self.pages, 'aliases': self.aliases},
+                          ensure_ascii=True, sort_keys=True)
+
+        (self.site / '_worker.js').write_text(
+            template.replace('/* ROUTE_TABLE */ null', data), encoding='utf-8')
