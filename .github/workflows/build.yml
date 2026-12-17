@@ -87,6 +87,7 @@ jobs:
         with:
           name: nuwainfo-1to1-preview
           path: site/
+          retention-days: ${{ github.event_name == 'pull_request' && 7 || 30 }}
   editorial:
     needs: resolve
     runs-on: ubuntu-latest
