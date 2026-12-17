@@ -7,6 +7,7 @@ The corporate site follows the [shared CODE_PRINCIPLES.md](https://github.com/co
 | Scenario | Acceptance |
 | --- | --- |
 | Reader opens the homepage | Original corporate content and three plan controls remain; the corporate site contains no active legacy shop or account/cart controls. |
+| Reader switches languages | The original header menu opens the same corporate page, historical article or search in another locale and preserves query and fragment. All three locale routes contain actual pages; identical fallback copies have correct production indexing policy. |
 | Reader navigates historical Blog pages | The original query URL selects the correct captured page; old aliases redirect to the corresponding page; missing routes return 404. |
 | Reader searches for an article | A real browser searches the built index, opens a matching article and displays its body; an unmatched query shows an empty result. |
 | Editor publishes, revises and withdraws an article | The real browser and RSS observe the stable article identity, revisions and removal. Invalid sources preserve the last good site. |

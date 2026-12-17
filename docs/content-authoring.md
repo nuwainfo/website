@@ -26,6 +26,8 @@ Follow the [README setup and validation commands](../README.md#first-time-setup)
 | `content/en/blog/posts/*.md` | `/en/blog/<slug>/` |
 | `content/zh-hans/blog/posts/*.md` | `/zh-hans/blog/<slug>/` |
 
+The three locale routes share the original corporate pages and legacy article content until a localized editorial revision is approved. The build generates the additional HTML pages from the common source; editors maintain one baseline, not three copied source trees. Identical fallback pages remain readable and use the original canonical URL and noindex in production. A new article is maintained in its own locale directory; published translations share its slug. When a translation is unavailable, the language switch opens that locale's Blog listing rather than inventing a translated article.
+
 The current editable-page scope and remaining homepage, service detail and index work are maintained in the [coverage audit](content-audit.md).
 
 The baseline fingerprints in `data/markdown-baseline.json` identify the original imported sources. An unchanged source retains the captured page; an intentional edit activates its Markdown overlay on the next build. Ordinary editing leaves the baseline fingerprints intact. Baseline re-import follows the [capture maintenance procedure](source-import.md).
@@ -63,7 +65,7 @@ draft: true
 
 The [Nuwa CMS article contract](https://github.com/nuwainfo/nuwa-cms/blob/main/README.md#integration) defines shared required fields, publication states and validation. Choose a unique lowercase ASCII slug for new articles. The filename can include the date; the slug determines the permanent route. Preserve slug and publication date when revising a published article.
 
-Store the cover in the maintained static asset source and verify that its URL exists in the generated output. Use normal Markdown for the body. The renderer uses the TopTen article and card layouts, and featured articles precede ordinary new articles in the Traditional Chinese listing.
+Store the cover in the maintained static asset source and verify that its URL exists in the generated output. Use normal Markdown for the body. The renderer uses the TopTen article and card layouts, and featured articles precede ordinary new articles in each locale's listing.
 
 | Publication intent | Metadata | Generated behavior |
 | --- | --- | --- |
@@ -73,7 +75,7 @@ Store the cover in the maintained static asset source and verify that its URL ex
 
 The owner approves content before public release. The current preview deployment is globally noindex; production indexing behavior is part of the cutover configuration.
 
-Optional localized articles are maintained separately in their respective locale directories. The same slug identifies translations. The current snapshot renderer generates localized new detail pages and feeds; its new listing cards are inserted into the Traditional Chinese listing. Consult the [coverage audit](content-audit.md) for remaining index and locale work.
+Each locale's new articles feed its own listing, search index and RSS. Consult the [coverage audit](content-audit.md) for remaining editorial work.
 
 ## 5. Review and release
 

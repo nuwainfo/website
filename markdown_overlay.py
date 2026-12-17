@@ -176,9 +176,8 @@ class MarkdownOverlay:
         return card
 
     def applyFreshPosts(self):
-        total=0
-        # Use a captured article as the template; no new modernized layout.
-        sample=self._blogDetailTemplate()
+        total = 0
+        sample = self._blogDetailTemplate()
         config = NuwaSiteConfig(self.root)
 
         for locale in config.locales.values():
@@ -193,18 +192,21 @@ class MarkdownOverlay:
 
             for article in available:
                 meta, body = article.metadata, article.body
-                doc=BeautifulSoup(str(sample),'html.parser')
+                doc = BeautifulSoup(str(sample), 'html.parser')
                 meta = dict(meta, language=locale.language)
-                self._changeArticle(doc,meta,body,newPost=True)
+                self._changeArticle(doc, meta, body, newPost=True)
+
                 dst = self.site / locale.prefix / article.route / 'index.html'
-                if dst.exists():raise ValueError(f'Slug conflicts with existing legacy route: {dst}')
-                dst.parent.mkdir(parents=True,exist_ok=True)
-                self._writeDocument(dst,doc)
+                if dst.exists():
+                    raise ValueError(f'Slug conflicts with existing legacy route: {dst}')
+
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                self._writeDocument(dst, doc)
 
                 card = self.newArticleCard(listingDocument, meta, locale.path + article.route)
                 cardHost.insert_before(card)
 
-                total+=1
+                total += 1
 
             if available:
                 self._writeDocument(listing, listingDocument)

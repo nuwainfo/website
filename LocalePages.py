@@ -18,7 +18,7 @@ class LocalePages:
     def copyBaseline(self):
         default = self.config.locales[self.config.defaultLocale]
         source = self.site / default.prefix
-        pages = sorted(source.rglob('*.html'))
+        pages = sorted(page for page in source.rglob('*.html') if page.is_file())
 
         for locale in self.config.locales.values():
             if locale.key == default.key:
@@ -111,6 +111,9 @@ class LocalePages:
 
         for locale in self.config.locales.values():
             for page in (self.site / locale.prefix).rglob('*.html'):
+                if not page.is_file():
+                    continue
+
                 relative = page.relative_to(self.site).as_posix()
                 document = BeautifulSoup(page.read_text(encoding='utf-8'), 'html.parser')
                 if not document.html or document.find('meta', attrs={'http-equiv': re.compile('^refresh$', re.I)}):

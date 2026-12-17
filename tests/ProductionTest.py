@@ -23,6 +23,13 @@ class ProductionTest(TestCase):
             self.assertEqual('https://www.nuwainfo.com/zh-hant/',
                              home.select_one('link[rel="canonical"]')['href'])
 
+            for locale in ('en', 'zh-hans'):
+                alternate = BeautifulSoup((site / locale / 'index.html').read_text(encoding='utf-8'),
+                                          'html.parser')
+                self.assertEqual('https://www.nuwainfo.com/zh-hant/',
+                                 alternate.select_one('link[rel="canonical"]')['href'])
+                self.assertIn('noindex', alternate.select_one('meta[name="robots"]')['content'])
+
             search = BeautifulSoup((site / 'zh-hant/blog/search/index.html').read_text(encoding='utf-8'),
                                    'html.parser')
             self.assertIn('noindex', search.select_one('meta[name="robots"]')['content'])
@@ -32,6 +39,8 @@ class ProductionTest(TestCase):
             self.assertIn('https://www.nuwainfo.com/zh-hant/', locations)
             self.assertIn('https://www.nuwainfo.com/zh-hant/blog/', locations)
             self.assertNotIn('https://www.nuwainfo.com/zh-hant/blog/search/', locations)
+            self.assertNotIn('https://www.nuwainfo.com/en/', locations)
+            self.assertNotIn('https://www.nuwainfo.com/zh-hans/', locations)
             self.assertTrue(all(url.startswith('https://www.nuwainfo.com/') for url in locations))
 
             robots = (site / 'robots.txt').read_text(encoding='utf-8')

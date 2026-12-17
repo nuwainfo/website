@@ -42,12 +42,18 @@ class Reader {
 
 test('A visitor can open page two, follow an old locale URL, and receive real missing-page responses', async () => {
     const reader = await Reader.create();
-    const first = await reader.open('/zh-hant/blog/');
-    const second = await reader.open('/zh-hant/blog/?page=2');
-    assert.equal(first.status, 200);
-    assert.equal(second.status, 200);
-    assert.match(await first.text(), /女媧資訊實習心得_How/);
-    assert.match(await second.text(), /女媧資訊實習心得_Trista/);
+    for (const locale of ['zh-hant', 'en', 'zh-hans']) {
+        const first = await reader.open('/' + locale + '/blog/');
+        const second = await reader.open('/' + locale + '/blog/?page=2');
+        assert.equal(first.status, 200, locale);
+        assert.equal(second.status, 200, locale);
+        assert.match(await first.text(), /女媧資訊實習心得_How/);
+
+        const html = await second.text();
+        assert.match(html, /女媧資訊實習心得_Trista/);
+        assert.match(html, new RegExp('data-site-locale="' + locale + '"'));
+        assert.match(html, /href="\/en\/blog\/\?page=2"/);
+    }
 
     const alias = await reader.open('/zh/blog/tag/SEO/?page=1');
     assert.equal(alias.status, 301);

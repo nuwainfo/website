@@ -45,6 +45,7 @@ Company Notes is a separate consumer of Nuwa CMS. It owns its own site, brand an
 | `content/`, `data/markdown-baseline.json` | Editable content and original fingerprints; see [content editing](content-authoring.md). |
 | `build.py` | Standard entry point for the website. |
 | `build_snapshot.py`, `SnapshotArchive.py` | Reconstruct the captured site, apply site-specific transformations and write hosting configuration. |
+| `LocalePages.py`, `hosting/locale-switcher.js` | Generate locale-specific pages and language navigation from the shared baseline; retain the current page, query and fragment. |
 | `PublicSite.py` | Apply corporate-only presentation, retire obsolete forms and commerce widgets, and retain purchase-plan identities. |
 | `LegacyRoutes.py`, `hosting/worker.js` | Derive original pagination URL mappings from captured annotations and serve them at the hosting edge. |
 | `BlogSearch.py`, `hosting/blog-search.js` | Generate a public article search index and browser-side search results. |
@@ -59,6 +60,8 @@ The standard public-site renderer is `python build.py` (snapshot preview mode). 
 Nuwa CMS's staged build prepares a complete output directory before replacing the prior good output. A source validation or render failure leaves the previous successful site available. Run one builder per output directory.
 
 ## 4. Enduring compatibility rules
+
+The corporate site exposes three locale prefixes defined in `data/site-locales.json`. The original public default is `/zh-hant/`; `/en/` and `/zh-hans/` serve corresponding pages. During baseline migration all three use the same existing content. The language menu retains the original TopTen header placement, with real static links. The [content editing guide](content-authoring.md#2-source-locations) owns localized content sources and the fallback policy.
 
 - Preserve original page identity, visible copy, theme structure, and media during baseline migration. About and Services include original template sample text as part of the reference; business-approved copy changes are a distinct editorial task.
 - Normalize captured asset URLs to root-relative paths so nested routes resolve the same stylesheets, scripts and media. The legacy `FixTemplate.js` DOM helpers remain; its CMS-only runtime asset-URL rewriting handler is disabled in generated output. Reintroducing that handler can make CSS disappear after the page has rendered.
