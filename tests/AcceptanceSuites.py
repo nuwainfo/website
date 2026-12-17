@@ -7,7 +7,8 @@ import unittest
 
 
 class AcceptanceSuites:
-    SNAPSHOT = ('tests.SnapshotTest', 'tests.CoreFlowTest', 'tests.MaintenanceTest')
+    SNAPSHOT = ('tests.SnapshotTest', 'tests.CoreFlowTest', 'tests.MaintenanceTest',
+                'tests.PublicSiteTest')
     EDITORIAL = ('tests.EditorialBuildTest', 'tests.EditorialPaginationTest')
 
     @classmethod
