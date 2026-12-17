@@ -19,7 +19,8 @@ class PublicRouter {
 
         const page = url.searchParams.get('page');
         if (page !== null && path.startsWith('/zh-hant/blog/')) {
-            const target = routeTable.pages[path + '?page=' + page];
+            const pagePath = path.endsWith('/') ? path : path + '/';
+            const target = routeTable.pages[pagePath + '?page=' + page];
             if (target) {
                 return this.assets.fetch(new Request(new URL(target, url), request));
             }
