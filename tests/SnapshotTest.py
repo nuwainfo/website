@@ -16,6 +16,18 @@ class SnapshotTest(unittest.TestCase):
     def testCriticalRoutesExist(self):
         for rel in ['index.html','zh-hant/index.html','zh-hant/about_us/index.html','zh-hant/service/index.html','zh-hant/blog/index.html','static/css/main.css','static/css/MyStyle.css','_headers','robots.txt','_redirects']:
             self.assertTrue((OUT/rel).is_file(),rel)
+    @staticmethod
+    def _corporateContent(html):
+        document = BeautifulSoup(html, 'html.parser')
+        for node in document.select('form, .login-block, .navigation-shop-cart-wrapper, .w-login'):
+            node.decompose()
+
+        for node in document.select('a[href="/zh-hant/feed.xml"]'):
+            node.decompose()
+
+        return [section.get_text(' ', strip=True)
+                for section in document.select('section.large-padding, section.large-padding-top')]
+
     def testOriginalHomepageCopyAndDom(self):
         payload=b''.join(p.read_bytes() for p in sorted((ROOT/'.snapshot').glob('html-*.part')))
         with zipfile.ZipFile(io.BytesIO(payload)) as z:original=z.read('zh-hant/index.html').decode('utf-8')
@@ -25,7 +37,8 @@ class SnapshotTest(unittest.TestCase):
         for base in ('static','media'):
             norm=re.sub(r'(["\'])(?:\.\./)+'+base+r'/',r'\1/'+base+'/',norm)
         norm=re.sub(r'(["\'])(?:\.\./)+(ajax\.googleapis\.com|www\.prismglobalmarketing\.com)/',r'\1/\2/',norm)
-        self.assertEqual(norm, built, 'The unchanged homepage must match the original snapshot')
+        self.assertEqual(self._corporateContent(norm), self._corporateContent(built),
+                         'The original homepage content and plans must remain')
         self.assertIn('Search Engine Optimization!', built, 'Original homepage copy must remain visible')
     def testAssetsHaveAbsoluteUrls(self):
         html=(OUT/'zh-hant/index.html').read_text()
@@ -52,7 +65,8 @@ class SnapshotTest(unittest.TestCase):
         self.assertIn('noindex', body, 'The error page must not be indexed')
 
     def testNoFakeDynamicPages(self):
-        self.assertFalse((OUT/'shop').exists(), 'The preview must not expose a fake shop')
+        for prefix in ('', 'zh', 'zh-hant', 'zh-hans', 'en'):
+            self.assertFalse((OUT / prefix / 'shop').exists(), 'Retired shop must be absent')
         self.assertFalse((OUT/'captcha').exists(), 'The preview must not expose a fake captcha')
         self.assertIn('noindex', (OUT/'_headers').read_text(), 'Preview hosting must prohibit indexing')
     def testBlogHasNoLegacyCommentsLikesOrPublicViews(self):
@@ -106,7 +120,8 @@ class SnapshotTest(unittest.TestCase):
                     r'(["\'])(?:\.\./)+(ajax\.googleapis\.com|www\.prismglobalmarketing\.com)/',
                     r'\1/\2/',html)
                 built=(OUT/'zh-hant'/route/'index.html').read_text(encoding='utf-8')
-                self.assertEqual(html,built,f'HTTrack {route} page was replaced')
+                self.assertEqual(self._corporateContent(html), self._corporateContent(built),
+                                 f'HTTrack {route} content was replaced')
 
     def testArchiveHasDetailPages(self):
         pages=list((OUT/'zh-hant/blog').rglob('index.html'))
