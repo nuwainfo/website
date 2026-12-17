@@ -159,9 +159,26 @@ class ReaderForms:
 
 
 class PublicSite:
+    _IMAGE_LINK_OVERRIDE = re.sub(r'\s+', '', '''
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll("a").forEach(function (link) {
+                if (link.querySelector("img")) {
+                    link.setAttribute("href", "#");
+                }
+            });
+        });
+    ''')
+
     def __init__(self, site, routes):
         self.site = site
         self.routes = routes
+
+    @classmethod
+    def _restoreImageNavigation(cls, document):
+        for script in document.select('script:not([src])'):
+            source = re.sub(r'\s+', '', script.get_text())
+            if source == cls._IMAGE_LINK_OVERRIDE:
+                script.decompose()
 
     def _repairImages(self, document):
         for image in document.select('.post-details-content img, article.entry .post-thumb img'):
@@ -191,5 +208,6 @@ class PublicSite:
             ReaderForms.apply(document, locale)
             HeaderPresentation.apply(document, locale)
             self.routes.rewriteLinks(document, relative)
+            self._restoreImageNavigation(document)
             self._repairImages(document)
             page.write_text(str(document), encoding='utf-8')

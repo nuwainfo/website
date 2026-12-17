@@ -99,9 +99,12 @@ class PublicSiteTest(BrowserTestBase):
                 "return document.querySelector('[data-locale-menu]').getBoundingClientRect().top >= 0"))
             self._switchLocale('en')
             self.assertEqual('/en/', urlsplit(self.browser.current_url).path)
-            logo = self.wait.until(EC.visibility_of_element_located(
+            self.browser.get(self.baseURL + '/en/service/seo/')
+            logo = self.wait.until(EC.element_to_be_clickable(
                 (By.CSS_SELECTOR, '.navigation-header a.site-logo')))
             self.assertEqual('/en/', urlsplit(logo.get_attribute('href')).path)
+            logo.click()
+            self.wait.until(EC.url_to_be(self.baseURL + '/en/'))
         finally:
             self.browser.execute_cdp_cmd('Emulation.clearDeviceMetricsOverride', {})
 
