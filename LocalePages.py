@@ -95,6 +95,7 @@ class LocalePages:
         menu = document.new_tag('div', attrs={'class': 'dropdown-menu',
                                                'aria-labelledby': toggle['id']})
         current = urlsplit(self.routes.publicURL(relative))
+
         for choice in self.config.locales.values():
             path = self.config.pathForLocale(current.path, choice.key)
             samePage = self._exists(path)

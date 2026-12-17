@@ -128,6 +128,7 @@ class LegacyRoutes:
                 anchor['href'] = self.config.pathForLocale(target, locale.key)
                 if resolved.fragment:
                     anchor['href'] += '#' + resolved.fragment
+
                 continue
 
             # Root-absolute canonical paths also work when a query page is served
@@ -198,6 +199,7 @@ class LegacyRoutes:
         redirects = {locale.path + source: locale.path + target
                      for locale in self.config.locales.values()
                      for source, target in self.policy.redirects.items()}
+
         default = self.config.locales[self.config.defaultLocale]
         redirects.update({'/' + source: default.path + self.policy.redirects[source]
                           for source in self.policy.rootAliases})

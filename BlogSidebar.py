@@ -25,6 +25,7 @@ class BlogSidebar:
 
         template = str(sample)
         host.clear()
+
         for group, entries in groups.items():
             if not group.startswith('blog/category/'):
                 continue
@@ -50,6 +51,7 @@ class BlogSidebar:
             return
 
         host.clear()
+
         for group in ['blog/', *[key for key in groups if key.startswith('blog/tag/')]]:
             item = document.new_tag('li')
             anchor = document.new_tag('a', href=self._url(locale, group))
@@ -85,6 +87,7 @@ class BlogSidebar:
             anchor = item.select_one('a.post-title')
             anchor['href'] = self._url(locale, article.route)
             anchor.string = str(article.metadata['title'])
+
             reading = item.select_one('.post-time-reading')
             for node in list(reading.contents):
                 if getattr(node, 'name', None) != 'svg':
@@ -102,6 +105,7 @@ class BlogSidebar:
 
         view = self.catalog.forLocale(locale.key)
         groups = dict(sorted(view.groups().items(), key=lambda item: (-len(item[1]), item[0])))
+
         self._categories(document, locale, groups)
         self._tags(document, locale, groups)
         self._latest(document, locale, view.recent)

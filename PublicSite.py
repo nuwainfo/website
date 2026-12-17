@@ -103,7 +103,6 @@ class HeaderPresentation:
         image = mobile.select_one('img')
         image['src'] = brand['src']
         image['alt'] = desktop.select_one('.logo-title').get_text(' ', strip=True)
-
         for field in ('.logo-title', '.logo-sub-title'):
             mobile.select_one(field).string = desktop.select_one(field).get_text(' ', strip=True)
 
@@ -211,4 +210,5 @@ class PublicSite:
             self.routes.rewriteLinks(document, relative)
             self._restoreImageNavigation(document)
             self._repairImages(document)
+
             page.write_text(str(document), encoding='utf-8')

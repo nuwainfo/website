@@ -39,6 +39,7 @@ class SocialLinks:
             canonical = urljoin(self.catalog.config.siteURL, route)
             facebook = 'https://www.facebook.com/sharer/sharer.php?' + urlencode({'u': canonical})
             line = 'https://social-plugins.line.me/lineit/share?' + urlencode({'url': canonical})
+
             host.append(self._link(document, 'Share on Facebook', facebook))
             host.append(' ')
             host.append(self._link(document, 'Share on LINE', line))
@@ -52,5 +53,6 @@ class SocialLinks:
     def applyDocument(self, document, relative, locale):
         self._sharing(document, relative, locale)
         self._follow(document)
+
         for link in document.select('.add-to-pocket'):
             link.decompose()

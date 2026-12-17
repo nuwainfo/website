@@ -69,6 +69,7 @@ class ProductionMetadata:
                 canonical = urljoin(self.config.siteURL, canonicalRoute)
                 indexable = not fallback and route not in reviewRoutes and route != locale.path + 'blog/search/'
                 self._setCanonical(document, canonical, indexable)
+
                 page.write_text(str(document), encoding='utf-8')
 
                 if indexable:

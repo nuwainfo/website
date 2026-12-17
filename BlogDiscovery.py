@@ -120,6 +120,7 @@ class BlogDiscovery:
     def _renderListings(self, locale, view):
         main = self.site / locale.prefix / 'blog/index.html'
         defaultTemplate = main.read_text(encoding='utf-8')
+
         for group, entries in view.groups().items():
             base = self.site / locale.prefix / group / 'index.html'
             isNew = not base.is_file()
@@ -151,6 +152,7 @@ class BlogDiscovery:
 
     def _renderNeighbors(self, locale, view):
         ordered = view.recent
+
         for index, entry in enumerate(ordered):
             path = self.site / locale.prefix / entry.article.route / 'index.html'
             document = self._read(path)

@@ -70,6 +70,7 @@ class BlogCatalog:
         self.default = self.config.locales[self.config.defaultLocale]
         self.labels = {}
         self.groupByLabel = {}
+
         self._readBaseline()
         self.locales = {locale.key: self._buildLocale(locale)
                         for locale in self.config.locales.values()}
@@ -102,6 +103,7 @@ class BlogCatalog:
         groups = defaultdict(dict)
         blog = self.site / self.default.prefix / 'blog'
         candidates = [blog / 'index.html', *blog.glob('*/*/index.html')]
+
         for path in candidates:
             if path.is_file() and self._cards(path):
                 relative = path.relative_to(self.site).as_posix()
@@ -126,6 +128,7 @@ class BlogCatalog:
 
         main = groups.pop('blog/')
         self.legacyCards = {}
+
         for _, path in sorted(main.items()):
             relative = path.relative_to(self.site).as_posix()
             for card in self._cards(path):
@@ -134,6 +137,7 @@ class BlogCatalog:
                 self.legacyCards[route] = str(card)
 
         memberships = defaultdict(list)
+
         for group, pages in groups.items():
             for _, path in sorted(pages.items()):
                 relative = path.relative_to(self.site).as_posix()
@@ -143,6 +147,7 @@ class BlogCatalog:
                         memberships[route].append(group)
 
         sources = {}
+
         for path in sorted((self.root / 'content' / self.default.key / 'blog/archive').glob('*.md')):
             document = MarkdownDocument.read(path)
             metadata = dict(document.metadata, status='published', draft=False)
@@ -182,6 +187,7 @@ class BlogCatalog:
                 groups.extend(self._group('category', parent)
                               for parent in self.policy.categoryParents.get(label, ()))
             groups.extend(self._group('tag', label) for label in article.tags)
+
             entries.append(BlogEntry(article, tuple(dict.fromkeys(groups)), False))
 
         return LocaleBlogCatalog(entries)
