@@ -43,6 +43,45 @@ class PublicSiteTest(BrowserTestBase):
             path = urlsplit(link.get_attribute('href')).path
             self.assertNotIn('/shop/', path, 'The old shop must have no live links')
 
+    def _switchLocale(self, locale):
+        toggle = self.wait.until(EC.element_to_be_clickable(
+            (By.CSS_SELECTOR, '[data-locale-menu]')))
+        toggle.click()
+        link = self.wait.until(EC.element_to_be_clickable(
+            (By.CSS_SELECTOR, f'[data-locale-link="{locale}"]')))
+        link.click()
+
+        self.wait.until(EC.url_contains('/' + locale + '/'))
+
+    def testReaderCanChooseLanguageWithoutLosingThePage(self):
+        self.browser.get(self.baseURL + '/zh-hant/')
+        self._switchLocale('en')
+        self.assertEqual('/en/', urlsplit(self.browser.current_url).path)
+        self.assertIn('Search Engine Optimization!', self.browser.page_source)
+        self.assertEqual(3, len(self.browser.find_elements(By.CSS_SELECTOR, '[data-purchase-plan]')))
+
+        self.browser.get(self.baseURL + '/en/service/seo/?ref=locale#details')
+        self._switchLocale('zh-hans')
+        location = urlsplit(self.browser.current_url)
+        self.assertEqual('/zh-hans/service/seo/', location.path)
+        self.assertEqual('ref=locale', location.query)
+        self.assertEqual('details', location.fragment)
+        self.assertIn('Search Engine Optimization', self.browser.title)
+
+        self.browser.get(self.baseURL + '/zh-hans/blog/search/?q=Trista')
+        self.wait.until(EC.text_to_be_present_in_element((By.ID, 'search-status'), '找到'))
+        self._switchLocale('zh-hant')
+        self.assertEqual('/zh-hant/blog/search/', urlsplit(self.browser.current_url).path)
+        self.assertEqual('q=Trista', urlsplit(self.browser.current_url).query)
+        self.wait.until(EC.element_to_be_clickable((By.PARTIAL_LINK_TEXT, 'Trista'))).click()
+
+        self.wait.until(EC.visibility_of_element_located(BlogPage.TITLE))
+        self.assertIn('Trista', self.browser.find_element(*BlogPage.TITLE).text)
+        self._switchLocale('en')
+        self.assertTrue(urlsplit(self.browser.current_url).path.startswith('/en/blog/'))
+        self.wait.until(EC.visibility_of_element_located(BlogPage.TITLE))
+        self.assertIn('Trista', self.browser.find_element(*BlogPage.TITLE).text)
+
     def testReaderCanReadTheOriginalThemeFont(self):
         self.browser.get(self.baseURL + '/zh-hant/')
         loaded = self.browser.execute_async_script(
