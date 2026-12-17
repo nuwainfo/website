@@ -140,6 +140,7 @@ class BlogCatalog:
         for path in sorted((self.root / 'content' / self.default.key / 'blog/archive').glob('*.md')):
             document = MarkdownDocument.read(path)
             metadata = dict(document.metadata, status='published', draft=False)
+            metadata.setdefault('description', '')
             article = HistoricalArticle(document.path, metadata, document.body)
             if article.route in sources:
                 raise ValueError(f'Duplicate historical article: {article.route}')
