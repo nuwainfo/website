@@ -132,7 +132,6 @@ class PublicSite:
 
     def apply(self):
         CommercePresentation.removePages(self.site)
-        self.routes.collect()
 
         for page in self.site.rglob('*.html'):
             if not page.is_file():
