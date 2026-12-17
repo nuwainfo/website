@@ -8,11 +8,8 @@ from __future__ import annotations
 from pathlib import Path
 import hashlib,json,re,html
 import mistune
-from nuwa_cms import ArticleIndex, MarkdownDocument
-from NuwaArticleCatalog import NuwaArticleCatalog
+from nuwa_cms import MarkdownDocument
 from bs4 import BeautifulSoup
-
-from SiteConfig import NuwaSiteConfig
 
 
 class MarkdownOverlay:
@@ -175,20 +172,12 @@ class MarkdownOverlay:
         if pic and cover:pic['src']=cover;pic['alt']=str(post['title'])
         return card
 
-    def applyFreshPosts(self):
+    def applyFreshPosts(self, catalog):
         total = 0
         sample = self._blogDetailTemplate()
-        config = NuwaSiteConfig(self.root)
-
-        for locale in config.locales.values():
-            listing = self.site / locale.prefix / 'blog/index.html'
-            listingDocument = self._readDocument(listing)
-            cardHost = listingDocument.select_one('article.entry.post-standard')
-            if cardHost is None:
-                raise ValueError(f'No captured Blog listing cards: {listing}')
-
-            catalog = NuwaArticleCatalog(self.root, locale.key)
-            available = ArticleIndex(catalog.readArticles()).featuredFirst
+        for locale in catalog.config.locales.values():
+            available = [entry.article for entry in catalog.forLocale(locale.key).ordered
+                         if not entry.historical]
 
             for article in available:
                 meta, body = article.metadata, article.body
@@ -203,13 +192,7 @@ class MarkdownOverlay:
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 self._writeDocument(dst, doc)
 
-                card = self.newArticleCard(listingDocument, meta, locale.path + article.route)
-                cardHost.insert_before(card)
-
                 total += 1
-
-            if available:
-                self._writeDocument(listing, listingDocument)
 
         return total
 

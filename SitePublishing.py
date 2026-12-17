@@ -5,7 +5,6 @@ import re
 
 from bs4 import BeautifulSoup
 from nuwa_cms import PageSEO, SiteFeeds
-from NuwaArticleCatalog import NuwaArticleCatalog
 
 from SiteConfig import NuwaSiteConfig
 
@@ -13,14 +12,15 @@ from SiteConfig import NuwaSiteConfig
 class SitePublishing:
     _HEAD = re.compile(r'(<head\b[^>]*>)(.*?)(</head\s*>)', re.I | re.S)
 
-    def __init__(self, root: Path, site: Path, *, preview=True):
+    def __init__(self, root: Path, site: Path, catalog, *, preview=True):
         self.root = root
         self.site = site
+        self.catalog = catalog
         self.config = NuwaSiteConfig(root, preview=preview)
         self.seo = PageSEO(self.config)
 
     def _catalog(self, localeKey):
-        return NuwaArticleCatalog(self.root, localeKey)
+        return self.catalog.forLocale(localeKey)
 
     def writeFeeds(self):
         SiteFeeds(self.config, self._catalog).write(self.site)

@@ -40,6 +40,9 @@ class LegacyRoutes:
         self.pages = {}
         self.aliases = {}
         self.captureLinks = {}
+        self.listingPages = {}
+        self.listingPaths = set()
+        self.generatedFiles = set()
 
     def _addPage(self, relative, url):
         if not url or not self.PAGE_QUERY.fullmatch(url.query):
@@ -123,7 +126,51 @@ class LegacyRoutes:
                 if resolved.fragment:
                     anchor['href'] += '#' + resolved.fragment
 
+    def registerListing(self, locale, group, number):
+        route = locale.path + group
+        self.listingPaths.add(route)
+        defaultPath = self.config.pathForLocale(route, self.config.defaultLocale)
+        key = route + f'?page={number}'
+
+        if number == 1:
+            path = self.site / locale.prefix / group / 'index.html'
+        else:
+            target = self.pages.get(defaultPath + f'?page={number}')
+            if target:
+                relative = unquote(self.config.pathForLocale(target, locale.key)).lstrip('/')
+                path = self.site / relative
+                if path.is_dir():
+                    path /= 'index.html'
+                elif not path.is_file():
+                    path = path.with_suffix('.html')
+            else:
+                path = self.site / locale.prefix / group / f'index-page-{number}.html'
+
+        relative = path.relative_to(self.site).as_posix()
+        self.generatedFiles.add(relative)
+        self.listingPages[key] = quote(self._cleanAssetPath(relative), safe='/')
+        if number != 1:
+            self.captureLinks['/' + relative] = quote(route, safe='/') + f'?page={number}'
+
+        return path
+
+    def finishListings(self):
+        for target in self.pages.values():
+            for locale in self.config.locales.values():
+                path = self.site / unquote(self.config.pathForLocale(target, locale.key)).lstrip('/')
+                if path.is_dir():
+                    path /= 'index.html'
+                elif not path.is_file():
+                    path = path.with_suffix('.html')
+
+                if path.is_file() and path.relative_to(self.site).as_posix() not in self.generatedFiles:
+                    path.unlink()
+
     def publicURL(self, relative):
+        direct = self.captureLinks.get('/' + relative)
+        if direct:
+            return direct
+
         sourcePath = self.config.pathForLocale('/' + relative, self.config.defaultLocale)
         target = self.captureLinks.get(sourcePath)
         if target:
@@ -134,7 +181,8 @@ class LegacyRoutes:
 
     def writeWorker(self, root, *, production=False):
         template = (root / 'hosting/worker.js').read_text(encoding='utf-8')
-        data = json.dumps({'pages': self.pages, 'aliases': self.aliases,
+        data = json.dumps({'pages': self.listingPages, 'listingPaths': sorted(self.listingPaths),
+                           'aliases': self.aliases,
                            'defaultPrefix': self.config.locales[self.config.defaultLocale].prefix,
                            'localePrefixes': [locale.prefix for locale in self.config.locales.values()]},
                           ensure_ascii=True, sort_keys=True)

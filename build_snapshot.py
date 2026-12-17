@@ -9,7 +9,10 @@ from pathlib import Path
 import re
 
 from nuwa_cms import Renderer, SiteBuilder
+from BlogCatalog import BlogCatalog
+from BlogDiscovery import BlogDiscovery
 from BlogSearch import BlogSearch
+from BlogSidebar import BlogSidebar
 from FontAssets import FontAssets
 from LegacyRoutes import LegacyRoutes
 from LocalePages import LocalePages
@@ -110,16 +113,21 @@ class SnapshotRenderer(Renderer):
         overlay.applyLegacy()
         self.localePages = LocalePages(self.root, site, self.routes)
         self.localePages.copyBaseline()
-        freshCount = overlay.applyFreshPosts()
-        print(f'Markdown overlays: {freshCount} new locale posts')
-
         normalize_static_urls(site)
         disable_obsolete_cms_asset_rewriter(site)
         FontAssets(self.root, site).apply()
 
         remove_engagement(site)
         PublicSite(site, self.routes).apply()
-        BlogSearch(self.root, site, config).build()
+        self.blogCatalog = BlogCatalog(self.root, site, self.routes)
+        freshCount = overlay.applyFreshPosts(self.blogCatalog)
+        print(f'Markdown overlays: {freshCount} new locale posts')
+
+        # New article shells inherit the original theme; apply the same public policy.
+        PublicSite(site, self.routes).apply()
+        BlogDiscovery(site, self.blogCatalog, self.routes, overlay).build()
+        BlogSearch(self.root, site, config, self.blogCatalog).build()
+        BlogSidebar(site, self.blogCatalog).apply()
         self.localePages.applyNavigation()
 
         home = site / 'zh-hant' / 'index.html'
@@ -132,7 +140,7 @@ class SnapshotRenderer(Renderer):
         print(f'HTTrack snapshot ready: {pages} HTML, {assets} assets, {articleCount} blog-related routes')
 
     def publishMetadata(self, output):
-        SitePublishing(self.root, output.directory, preview=not self.production).writeFeeds()
+        SitePublishing(self.root, output.directory, self.blogCatalog, preview=not self.production).writeFeeds()
         if self.production:
             ProductionMetadata(self.root, output.directory, self.localePages.fallbackPaths).write()
 

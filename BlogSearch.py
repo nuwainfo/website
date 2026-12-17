@@ -7,20 +7,22 @@ from bs4 import BeautifulSoup
 
 
 class BlogSearch:
-    def __init__(self, root, site, config):
+    def __init__(self, root, site, config, catalog):
         self.root = root
         self.site = site
         self.config = config
+        self.catalog = catalog
 
-    def _articles(self, blog):
+    def _articles(self, locale):
         results = []
 
-        for path in sorted(blog.glob('*/index.html')):
+        for article in self.catalog.forLocale(locale.key).visibleArticles():
+            path = self.site / locale.prefix / article.route / 'index.html'
             document = BeautifulSoup(path.read_text(encoding='utf-8'), 'html.parser')
             title = document.select_one('article.entry .post-title')
             body = document.select_one('article.entry .post-details-content')
             if title is None or body is None:
-                continue
+                raise ValueError(f'Missing article content: {path}')
 
             route = '/' + path.parent.relative_to(self.site).as_posix() + '/'
             results.append({'title': title.get_text(' ', strip=True),
@@ -59,7 +61,7 @@ class BlogSearch:
         directory.mkdir(exist_ok=True)
         (directory / 'index.html').write_text(str(page), encoding='utf-8')
         (directory / 'index.json').write_text(
-            json.dumps(self._articles(blog), ensure_ascii=False), encoding='utf-8')
+            json.dumps(self._articles(locale), ensure_ascii=False), encoding='utf-8')
 
     def build(self):
         for locale in self.config.locales.values():

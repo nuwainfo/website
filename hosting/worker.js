@@ -29,16 +29,13 @@ class PublicRouter {
         const page = url.searchParams.get('page');
         const locale = path.split('/')[1];
         if (page !== null && routeTable.localePrefixes.includes(locale) && path.startsWith('/' + locale + '/blog/')) {
-            const suffix = path.slice(locale.length + 1);
-            const defaultPath = '/' + routeTable.defaultPrefix + suffix;
-            const pagePath = defaultPath.endsWith('/') ? defaultPath : defaultPath + '/';
+            const pagePath = path.endsWith('/') ? path : path + '/';
             const target = routeTable.pages[pagePath + '?page=' + page];
             if (target) {
-                const localized = '/' + locale + target.slice(routeTable.defaultPrefix.length + 1);
-                return this.assets.fetch(new Request(new URL(localized, url), request));
+                return this.assets.fetch(new Request(new URL(target, url), request));
             }
 
-            const hasPagination = Object.keys(routeTable.pages).some(key => key.startsWith(pagePath + '?page='));
+            const hasPagination = routeTable.listingPaths.includes(pagePath);
             if (hasPagination) {
                 const missing = await this.assets.fetch(new Request(new URL('/404', url), request));
                 return new Response(missing.body, {status: 404, headers: missing.headers});
