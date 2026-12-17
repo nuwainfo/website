@@ -51,7 +51,7 @@ class LegacyRoutes:
         self.captureLinks['/' + relative] = quote(unquote(url.path), safe='/') + '?' + url.query
 
     def _addAlias(self, relative, html, url):
-        if not url:
+        if not url or url.query:
             return
 
         document = BeautifulSoup(html, 'html.parser')
@@ -79,6 +79,10 @@ class LegacyRoutes:
             relative = page.relative_to(self.site).as_posix()
             html = page.read_text(encoding='utf-8')
             url = self._capturedURL(html)
+
+            if relative.startswith(('static/', 'media/')):
+                page.unlink()
+                continue
 
             if relative.startswith(self.LOCALE + '/blog/'):
                 self._addPage(relative, url)
