@@ -7,9 +7,11 @@ introduced one page at a time *after* the baseline is approved.
 from __future__ import annotations
 from pathlib import Path
 import re
-import shutil
 
 from nuwa_cms import Renderer, SiteBuilder
+from BlogSearch import BlogSearch
+from LegacyRoutes import LegacyRoutes
+from PublicSite import PublicSite
 from LicensedAssets import LicensedAssets
 from NuwaArticleCatalog import NuwaArticleCatalog
 from SiteConfig import NuwaSiteConfig
@@ -96,11 +98,16 @@ class SnapshotRenderer(Renderer):
         pages = archive.extract(site, 'html')
         assets = archive.extract(site, 'assets')
 
+        self.routes = LegacyRoutes(site)
+        self.routes.collect()
+
         MarkdownOverlay(self.root, site).apply()
         normalize_static_urls(site)
         disable_obsolete_cms_asset_rewriter(site)
 
         remove_engagement(site)
+        PublicSite(site, self.routes).apply()
+        BlogSearch(self.root, site).build()
 
         home = site / 'zh-hant' / 'index.html'
         if not home.is_file():
@@ -129,16 +136,8 @@ class SnapshotRenderer(Renderer):
         (site / 'robots.txt').write_text('User-agent: *\nDisallow: /\n', encoding='utf8')
         (site / '_headers').write_text('/*\n  X-Robots-Tag: noindex, nofollow\n', encoding='utf8')
 
-        # Preview-only: point dynamic shopping links to the still-live Django site.
-        # REMOVE/REPLACE before production DNS cutover to avoid a redirect loop.
-        (site / '_redirects').write_text('/shop/* https://www.nuwainfo.com/shop/:splat 302\n', encoding='utf8')
-
-        # Shop is a separate dynamic service, not a usable part of a static snapshot.
-        # An HTML link in the snapshot may still point to /shop; do not generate a fake checkout.
-        for banned in ('shop', 'captcha', 'cdn-cgi'):
-            target = site / banned
-            if target.exists():
-                shutil.rmtree(target)
+        (site / '_redirects').write_text('# Legacy public routes are handled by the Pages worker.\n', encoding='utf8')
+        self.routes.writeWorker(self.root)
 
 
 def build():
