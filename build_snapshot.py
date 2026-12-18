@@ -114,6 +114,7 @@ class SnapshotRenderer(Renderer):
         archive = SnapshotArchive(self.root)
         pages = archive.extract(site, 'html')
         assets = archive.extract(site, 'assets')
+        output.copyAssets(self.root / 'content/assets', Path('assets'))
         stylesheet = site / 'static/css/MyStyle.css'
         with stylesheet.open('a', encoding='utf-8') as stream:
             stream.write('\n' + (self.root / 'templates/blog-articles.css').read_text(encoding='utf-8'))

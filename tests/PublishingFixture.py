@@ -1,6 +1,7 @@
 """Create a small, isolated site for real publishing lifecycle tests."""
 
 from copy import deepcopy
+from base64 import b64decode
 import hashlib
 import io
 import json
@@ -14,6 +15,13 @@ import yaml
 
 
 class PublishingFixture:
+    @staticmethod
+    def writeCover(root):
+        path = Path(root) / 'content/assets/publishing-test.png'
+        path.write_bytes(b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8'
+                                   '/x8AAwMCAO+/a1sAAAAASUVORK5CYII='))
+        return path
+
     def __init__(self, source, root):
         self.source = Path(source)
         self.root = Path(root)

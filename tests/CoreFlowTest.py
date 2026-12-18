@@ -52,6 +52,7 @@ class CoreFlowTest(BrowserTestBase):
         source = Path(__file__).resolve().parents[1]
         PublishingFixture(source, cls.root).prepare()
         cls.siteDirectory = cls.root / 'site'
+        PublishingFixture.writeCover(cls.root)
 
         cls._writeTranslations(cls.TITLE, cls.BODY)
         cls._writeArticle('Review pending article', 'Pending editorial review.',
@@ -80,6 +81,9 @@ class CoreFlowTest(BrowserTestBase):
                          'The listing must link to the permanent article route')
         self.assertIn(self.BODY, page.articleText, 'The original article body must be visible')
         self._assertReadableArticle()
+        cover = self.browser.find_element(By.CSS_SELECTOR, 'article.entry .post-details-content img')
+        self.assertTrue(self.browser.execute_script('return arguments[0].complete && arguments[0].naturalWidth > 0',
+                                                    cover), 'The uploaded cover must load for readers')
 
         self._assertTranslations(self.TITLE, self.BODY)
 
@@ -256,7 +260,7 @@ class CoreFlowTest(BrowserTestBase):
             'author': 'Nuwa test author', 'description': 'CMS publication acceptance fixture',
             'categories': ['AI'], 'tags': ['CMS'], 'status': status, 'draft': draft,
             'featured': featured,
-            'featured_image': '/static/blog-covers/3247535d449f53ad.webp'
+            'featured_image': '/assets/publishing-test.png'
         }
 
         path = directory / f'2026-12-10-{slug}.md'

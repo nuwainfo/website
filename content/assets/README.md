@@ -1,3 +1,3 @@
-# New article images
+# 文章圖片
 
-Add original new cover images here and commit them as normal Git files. In post frontmatter use `featured_image: /assets/your-image.webp`.
+文章圖片的存放位置、網址對應及發布步驟，請見[文章發布指南](../../docs/content-authoring.md#1-建立文章與封面)。

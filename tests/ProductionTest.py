@@ -129,13 +129,18 @@ class ProductionTest(TestCase):
 
             posts = fixture / 'content/zh-hant/blog/posts'
             posts.mkdir(parents=True, exist_ok=True)
+            cover = PublishingFixture.writeCover(fixture)
             (posts / 'new-article.md').write_text(
                 '---\ntitle: New article\nslug: new-article\ndate: 2026-01-01\n'
-                'description: Test article\nstatus: published\n---\n\nNew article body.\n', encoding='utf-8')
+                'description: Test article\nstatus: published\n'
+                'featured_image: /assets/publishing-test.png\n'
+                '---\n\nNew article body.\n', encoding='utf-8')
             SiteBuilder(site, SnapshotRenderer(fixture, production=True)).build()
             page = site / 'zh-hant/blog/new-article/index.html'
             article = BeautifulSoup(page.read_text(encoding='utf-8'), 'html.parser')
             self.assertIn('New article body.', article.get_text())
+            self.assertEqual('/assets/publishing-test.png', article.select_one('.post-details-content img')['src'])
+            self.assertEqual(cover.read_bytes(), (site / 'assets/publishing-test.png').read_bytes())
             self.assertIsNone(article.select_one('.post-details-content > .post-details-updated'),
                               'A new article must not inherit the template update date')
             self.assertIsNone(article.select_one('.post-details-content > .tags-list'),
