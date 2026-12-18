@@ -84,6 +84,7 @@ class MarkdownOverlay:
 
     def captureArticleTemplate(self):
         self.articleTemplate = self._blogDetailTemplate()
+
         for path in sorted((self.site / 'zh-hant/blog').glob('*/index.html')):
             document = self._readDocument(path)
             if (document.select_one('article.entry .post-details-content') and
