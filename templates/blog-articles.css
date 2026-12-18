@@ -1,0 +1,13 @@
+/* Keep article metadata aligned and restore paragraph spacing for Markdown posts. */
+ul.article-info a {
+    display: inline;
+}
+
+ul.article-info a.postCategory,
+ul.article-info a.postTag {
+    display: inline-block;
+}
+
+.post-details-content .nuwa-article-body p {
+    margin: 0 0 1.5em;
+}

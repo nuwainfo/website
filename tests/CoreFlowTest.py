@@ -79,6 +79,7 @@ class CoreFlowTest(BrowserTestBase):
         self.assertEqual(urlparse(self.browser.current_url).path, self.ROUTE,
                          'The listing must link to the permanent article route')
         self.assertIn(self.BODY, page.articleText, 'The original article body must be visible')
+        self._assertReadableArticle()
 
         self._assertTranslations(self.TITLE, self.BODY)
 
@@ -166,6 +167,27 @@ class CoreFlowTest(BrowserTestBase):
                 urlopen(self.baseURL + route, timeout=10)
             self.assertEqual(error.exception.code, 404, 'The withdrawn draft route must be removed')
 
+    def _assertReadableArticle(self):
+        info = self.browser.find_elements(By.CSS_SELECTOR, 'article.entry .article-info > li')
+        self.assertEqual(4, len(info), 'Readers must see all article metadata')
+        for item in info:
+            self.assertLess(item.size['height'], 60, 'Each metadata field must remain on one line')
+
+        links = self.browser.find_elements(By.CSS_SELECTOR, 'article.entry .article-info a')
+        self.assertTrue(links, 'Readers must be able to follow article metadata')
+        for link in links:
+            self.assertIn(link.value_of_css_property('display'), ('inline', 'inline-block'))
+
+        category = self.browser.find_element(By.CSS_SELECTOR, 'article.entry .article-info .postCategory')
+        tag = self.browser.find_element(By.CSS_SELECTOR, 'article.entry .article-info .postTag')
+        self.assertNotEqual(category.value_of_css_property('background-color'), 'rgba(0, 0, 0, 0)')
+        self.assertNotEqual(tag.value_of_css_property('background-color'), 'rgba(0, 0, 0, 0)')
+
+        paragraphs = self.browser.find_elements(By.CSS_SELECTOR, 'article.entry .nuwa-article-body > p')
+        self.assertGreaterEqual(len(paragraphs), 2)
+        self.assertGreater(float(paragraphs[0].value_of_css_property('margin-bottom').removesuffix('px')), 0,
+                           'Paragraphs must have visible separation')
+
     def _assertDiscovery(self, title):
         cards = self.browser.find_elements(By.CSS_SELECTOR, '.posts-wrapper article.entry')
         self.assertEqual(5, len(cards), 'A published article must shift the five-article page boundary')
@@ -239,7 +261,7 @@ class CoreFlowTest(BrowserTestBase):
 
         path = directory / f'2026-12-10-{slug}.md'
         path.write_text('---\n' + yaml.safe_dump(metadata, allow_unicode=True) +
-                        '---\n\n' + body + '\n', encoding='utf-8')
+                        '---\n\n' + body + '\n\nAnother paragraph for the reader.\n', encoding='utf-8')
 
     @classmethod
     def _build(cls):

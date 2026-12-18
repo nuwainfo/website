@@ -60,12 +60,11 @@ class BlogDiscovery:
 
             item.clear()
             item.append(prefix)
-            for index, group in enumerate(groups):
-                if index:
-                    item.append('、')
-
+            for group in groups:
                 link = factory.new_tag('a')
                 link['href'] = self._url(locale, group)
+                if kind in ('category', 'tag'):
+                    link['class'] = ['postCategory' if kind == 'category' else 'postTag']
                 link.string = self.catalog.labels[group]
                 item.append(link)
 
