@@ -2,6 +2,7 @@
 
 from pathlib import Path
 from unittest import TestCase
+from urllib.parse import urlsplit
 
 from bs4 import BeautifulSoup
 
@@ -19,7 +20,8 @@ class SnapshotTest(TestCase):
         stylesheets = home.select('link[rel="stylesheet"][href^="/static/"]')
         self.assertTrue(stylesheets, 'The homepage must load local stylesheets')
         for stylesheet in stylesheets:
-            self.assertTrue((self.site / stylesheet['href'].lstrip('/')).is_file(), stylesheet['href'])
+            path = urlsplit(stylesheet['href']).path.lstrip('/')
+            self.assertTrue((self.site / path).is_file(), stylesheet['href'])
 
     def testPreviewAndMissingPagesAreNotIndexed(self):
         self.assertIn('noindex', (self.site / '_headers').read_text(encoding='utf-8'))
