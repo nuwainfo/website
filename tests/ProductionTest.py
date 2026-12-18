@@ -111,3 +111,22 @@ class ProductionTest(TestCase):
 
                 listing = (site / locale / 'blog/index.html').read_text(encoding='utf-8')
                 self.assertNotIn('fixture-article-1', listing)
+
+            archive = fixture / 'content/zh-hant/blog/archive'
+            for article in archive.glob('*.md'):
+                article.unlink()
+
+            SiteBuilder(site, SnapshotRenderer(fixture, production=True)).build()
+            for locale in ('zh-hant', 'en', 'zh-hans'):
+                listing = BeautifulSoup((site / locale / 'blog/index.html').read_text(encoding='utf-8'),
+                                        'html.parser')
+                self.assertFalse(listing.select('.posts-wrapper article.entry'))
+
+            posts = fixture / 'content/zh-hant/blog/posts'
+            posts.mkdir(parents=True, exist_ok=True)
+            (posts / 'new-article.md').write_text(
+                '---\ntitle: New article\nslug: new-article\ndate: 2026-01-01\n'
+                'description: Test article\nstatus: published\n---\n\nNew article body.\n', encoding='utf-8')
+            SiteBuilder(site, SnapshotRenderer(fixture, production=True)).build()
+            page = site / 'zh-hant/blog/new-article/index.html'
+            self.assertIn('New article body.', page.read_text(encoding='utf-8'))

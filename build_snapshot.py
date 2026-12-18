@@ -127,6 +127,7 @@ class SnapshotRenderer(Renderer):
         remove_engagement(site)
         PublicSite(site, self.routes).apply()
 
+        overlay.captureArticleTemplate()
         self.blogCatalog = BlogCatalog(self.root, site, self.routes)
         freshCount = overlay.applyFreshPosts(self.blogCatalog)
         print(f'Markdown overlays: {freshCount} new locale posts')

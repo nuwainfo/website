@@ -50,7 +50,7 @@ class LocaleBlogCatalog:
         return self._groups
 
     def _indexGroups(self):
-        result = defaultdict(list)
+        result = defaultdict(list, {'blog/': []})
         for entry in self.ordered:
             result['blog/'].append(entry)
             for group in entry.groups:
