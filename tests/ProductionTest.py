@@ -99,3 +99,13 @@ class ProductionTest(TestCase):
             self.assertNotIn('noindex', (site / '_headers').read_text(encoding='utf-8'))
 
             self.assertIn('https://www.nuwainfo.com/', (site / 'zh-hant/feed.xml').read_text(encoding='utf-8'))
+
+            (fixture / 'content/zh-hant/blog/archive/fixture-article-1.md').unlink()
+            SiteBuilder(site, SnapshotRenderer(fixture, production=True)).build()
+            for locale in ('zh-hant', 'en', 'zh-hans'):
+                route = f'{locale}/blog/fixture-article-1/'
+                self.assertFalse((site / route / 'index.html').exists(), route)
+                feed = (site / locale / 'feed.xml').read_text(encoding='utf-8')
+                self.assertNotIn('fixture-article-1', feed)
+                listing = (site / locale / 'blog/index.html').read_text(encoding='utf-8')
+                self.assertNotIn('fixture-article-1', listing)
