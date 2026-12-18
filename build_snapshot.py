@@ -16,6 +16,7 @@ from BlogSidebar import BlogSidebar
 from FontAssets import FontAssets
 from LegacyRoutes import LegacyRoutes
 from LocalePages import LocalePages
+from PublicAnalytics import PublicAnalytics
 from PublicSite import PublicSite
 from PublicPolicy import PublicPolicy
 from ProductionMetadata import ProductionMetadata
@@ -152,8 +153,9 @@ class SnapshotRenderer(Renderer):
     def publishMetadata(self, output):
         SitePublishing(self.root, output.directory, self.blogCatalog, preview=not self.production).writeFeeds()
         if self.production:
+            analytics = PublicAnalytics(self.root, self.routes.config)
             ProductionMetadata(output.directory, self.routes, self.blogCatalog,
-                               self.localePages.fallbackPaths).write()
+                               self.localePages.fallbackPaths, analytics).write()
 
     def writeHostingFiles(self, output):
         site = output.directory

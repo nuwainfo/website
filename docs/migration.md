@@ -55,6 +55,7 @@ Company Notes is a separate consumer of Nuwa CMS. It owns its own site, brand an
 | `BlogSearch.py`, `hosting/blog-search.js` | Generate a public article search index and browser-side search results. |
 | `FontAssets.py`, `vendor/roboto/` | Restore licensed Roboto faces and normalize font declarations. |
 | `ProductionMetadata.py` | Canonical URLs and sitemap for the explicit production build. |
+| `PublicAnalytics.py`, `data/analytics.json`, `static/js/umami-loader.js` | First-party Umami tracking and recorder scripts on the canonical production hostname only. The loader respects Do Not Track and Global Privacy Control; query strings and fragments are excluded from the tracker. Replay and heatmap sampling/masking are managed in Umami. Review privacy disclosure and input masking before collecting session recordings. |
 | `markdown_overlay.py` | Apply edited content inside captured page shells; create new article pages and listing entries. |
 | `NuwaArticleCatalog.py`, `SiteConfig.py`, `SitePublishing.py` | Site-specific article directories, locale configuration and RSS integration with the shared library. |
 | `site/` | Generated deployment output. Source changes are made in the corresponding source modules, not in generated files. |

@@ -8,12 +8,13 @@ from nuwa_cms import Sitemap
 
 
 class ProductionMetadata:
-    def __init__(self, site, routes, catalog, fallbackPaths):
+    def __init__(self, site, routes, catalog, fallbackPaths, analytics):
         self.site = site
         self.routes = routes
         self.catalog = catalog
         self.config = routes.config
         self.fallbackPaths = fallbackPaths
+        self.analytics = analytics
 
     def _reviewRoutes(self):
         return {quote(locale.path + article.route, safe='/')
@@ -69,6 +70,7 @@ class ProductionMetadata:
                 canonical = urljoin(self.config.siteURL, canonicalRoute)
                 indexable = not fallback and route not in reviewRoutes and route != locale.path + 'blog/search/'
                 self._setCanonical(document, canonical, indexable)
+                self.analytics.apply(document)
 
                 page.write_text(str(document), encoding='utf-8')
 
