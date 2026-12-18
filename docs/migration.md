@@ -1,78 +1,46 @@
-# Corporate website migration and architecture
+# 官網架構與維護
 
-## 1. Purpose
-
-The Nuwa Information corporate website provides company information, service descriptions and public articles. This project replaces the public presentation layer of the original Django CMS website with a maintainable static site, preserving its established content, visual identity and public URLs. The corporate site presents service plans and purchase calls to action. Commerce, customer accounts, carts and checkout belong to a separate shop. Each purchase call to action keeps its plan identity and visual styling; it becomes an active link when an approved external shop destination is configured. Until then it is inactive.
-
-A static site is a collection of ready-to-serve HTML pages, stylesheets, scripts and images. The build prepares them before deployment, so ordinary page requests need no CMS database. Editorial changes are made in version-controlled source, reviewed, validated and then published.
-
-## 2. Architecture
+女媧資訊官網提供公司資訊、服務說明和文章。專案把文章與網站資源建置成靜態網站：瀏覽器收到的是已準備好的網頁、樣式、程式與圖片。日常內容透過 GitHub 審查及發布，完整步驟見[文章發布指南](content-authoring.md)。
 
 ```mermaid
 flowchart TD
-    A["HTTrack: original HTML and media capture"] --> R["Nuwa website renderer"]
-    T["TopTen: licensed layout and assets"] --> R
-    M["Markdown: editable content and article metadata"] --> R
-    C["Nuwa CMS: shared publishing library"] --> R
-    R --> S["Complete static site: site/"]
-    S --> P["Cloudflare Pages"]
-    U["Visitor: www.nuwainfo.com"] --> H["Production hostname and route policy"]
-    H --> P
-    P --> U
-    P -. "Configured purchase link" .-> D["Independent shop"]
+    A["Markdown 內容與圖片"] --> D["官網建置程式"]
+    B["既有頁面與網站資源"] --> D
+    C["Nuwa CMS 發布套件"] --> D
+    D --> E["site/ 網站檔案"]
+    E --> F["Cloudflare Pages"]
+    F --> G["正式網站與預覽"]
 ```
 
-The diagram describes the production target. The route policy is an explicit deployment deliverable; see the [current comparison and gaps](content-audit.md) and [cutover procedure](cutover-checklist.md).
-
-| Component | Responsibility |
+| 名稱 | 用途 |
 | --- | --- |
-| Django CMS | The original server application and content-management system. Its original data remains separate from this presentation migration. |
-| HTTrack | A website capture utility that saves browser-visible HTML and resources. The reviewed capture is the migration reference for original copy, layout and URLs. |
-| TopTen | The purchased HTML/CSS/JS theme that provides the original site layout and visual assets. |
-| [Nuwa CMS](https://github.com/nuwainfo/nuwa-cms) | The shared Python library for Markdown parsing, article identity and publication validation, RSS (article subscription feeds), and transactional staged builds. |
-| This repository | Nuwa's content, TopTen renderer, locale settings, legacy URL policy, hosting files, and site-specific tests. |
-| Cloudflare Pages | Builds and hosts the generated static files, retains deployed versions and supports deployment rollback; the production routing configuration preserves public presentation URLs. |
-| GitHub Actions | Builds and tests a specific revision before release, records build provenance in logs, and enforces the release gate. It does not retain a duplicate deployment archive. The [README](../README.md) defines installation and validation commands. |
+| Markdown | 以純文字編輯文章與文章資訊的格式。 |
+| Nuwa CMS | 共用 Python 套件，檢查文章資訊、管理發布狀態及產生 RSS 訂閱內容。 |
+| TopTen | 官網使用的授權網站版型，提供頁面結構與視覺樣式。 |
+| HTTrack 擷取資料 | 保存既有網站頁面與資源，作為建置既有頁面的來源。HTTrack 是網站擷取工具。 |
+| Cloudflare Pages | 建置並提供預覽及正式網站，保留部署版本供還原。 |
+| GitHub Actions | 執行自動建置與測試，並彙整發布檢查結果。 |
+| Company Notes | 與官網共用 Nuwa CMS 的獨立網站，維護自己的內容及版型。 |
 
-Company Notes is a separate consumer of Nuwa CMS. It owns its own site, brand and content. The shared library is updated through the cross-repository compatibility gate described in the [README](../README.md#cross-repository-cms-compatibility-gate).
+## 程式與資料
 
-## 3. Source and build responsibilities
-
-| Source or module | Responsibility |
+| 位置 | 用途 |
 | --- | --- |
-| `.snapshot/manifest.json`, `.snapshot/*.part` | Captured HTML and assets, with archive integrity hashes. Maintenance: [source import](source-import.md). |
-| `.assets/part-*`, `LicensedAssets.py` | Private licensed theme asset bundle and restoration. |
-| `content/`, `data/markdown-baseline.json` | Editable content and original fingerprints; see [content editing](content-authoring.md). |
-| `build.py` | Standard entry point for the website. |
-| `build_snapshot.py`, `SnapshotArchive.py` | Reconstruct the captured site, apply site-specific transformations and write hosting configuration. |
-| `LocalePages.py`, `hosting/locale-switcher.js` | Generate locale-specific pages and language navigation from the shared baseline; retain the current page, query and fragment. |
-| `PublicSite.py` | Apply corporate-only presentation, retire obsolete forms and commerce widgets, and retain purchase-plan identities. |
-| `LegacyRoutes.py`, `hosting/worker.js` | Derive original pagination URL mappings from captured annotations and serve them at the hosting edge. |
-| `BlogCatalog.py` | Unified historical and fresh article model, using the shared CMS article index. |
-| `BlogDiscovery.py`, `BlogSidebar.py` | Generate locale-specific listing, pagination, taxonomy, latest-news and article neighbors from the catalog. |
-| `PublicPolicy.py`, `data/public-route-policy.json` | Explicit disposition of old public routes, legacy category ancestors and unavailable original images. |
-| `SocialLinks.py` | Direct article sharing and LINE follow links. |
-| `BlogSearch.py`, `hosting/blog-search.js` | Generate a public article search index and browser-side search results. |
-| `FontAssets.py`, `vendor/roboto/` | Restore licensed Roboto faces and normalize font declarations. |
-| `ProductionMetadata.py` | Canonical URLs and sitemap for the explicit production build. |
-| `PublicAnalytics.py`, `data/analytics.json`, `static/js/umami-loader.js` | First-party Umami tracking and recorder scripts on the canonical production hostname only. The loader respects Do Not Track and Global Privacy Control; query strings and fragments are excluded from the tracker. Replay and heatmap sampling/masking are managed in Umami. Review privacy disclosure and input masking before collecting session recordings. |
-| `markdown_overlay.py` | Apply edited content inside captured page shells; create new article pages and listing entries. |
-| `NuwaArticleCatalog.py`, `SiteConfig.py`, `SitePublishing.py` | Site-specific article directories, locale configuration and RSS integration with the shared library. |
-| `site/` | Generated deployment output. Source changes are made in the corresponding source modules, not in generated files. |
+| `content/` | 文章、可編輯頁面及新文章圖片。內容路徑見[文章發布指南](content-authoring.md)。 |
+| `.snapshot/`、`.assets/` | 既有網站擷取資料與授權資源；擷取資料維護見[來源資料維護](source-import.md)。 |
+| `build.py`、`build_snapshot.py` | 建置入口與官網頁面產生。 |
+| `markdown_overlay.py` | 把可編輯內容放入既有版型並產生新文章頁。 |
+| `BlogCatalog.py`、`BlogDiscovery.py`、`BlogSidebar.py`、`BlogSearch.py` | 整合文章並建立列表、分類、標籤、導覽及搜尋。 |
+| `LegacyRoutes.py`、`PublicPolicy.py`、`hosting/` | 維護公開網址、轉址與網站執行方式。 |
+| `ProductionMetadata.py`、`SitePublishing.py` | 產生正式站索引資訊、網站地圖與 RSS。 |
+| `site/` | 每次建置產生的網站檔案。 |
 
-The standard public-site renderer is `python build.py` (snapshot preview mode). `python build.py --production` prepares production metadata; deploying that output is a separate approved release step. The separately tested editorial renderer is an alternative design, outside the production migration scope.
+`python build.py` 產生預覽網站；`python build.py --production` 產生正式網站所需的網址與索引設定。發布與還原見[部署與還原](cutover-checklist.md)，測試見[測試指南](../TESTING.md)。
 
-Nuwa CMS's staged build prepares a complete output directory before replacing the prior good output. A source validation or render failure leaves the previous successful site available. Run one builder per output directory.
+## 長期維護規則
 
-## 4. Enduring compatibility rules
-
-The corporate site exposes three locale prefixes defined in `data/site-locales.json`. The original public default is `/zh-hant/`; `/en/` and `/zh-hans/` serve corresponding pages. During baseline migration all three use the same existing content. The language menu retains the original TopTen header placement, with real static links. The [content editing guide](content-authoring.md#2-source-locations) owns localized content sources and the fallback policy.
-
-- Preserve original page identity, visible copy, theme structure, and media during baseline migration. About and Services include original template sample text as part of the reference; business-approved copy changes are a distinct editorial task.
-- Normalize captured asset URLs to root-relative paths so nested routes resolve the same stylesheets, scripts and media. The legacy `FixTemplate.js` DOM helpers remain; its CMS-only runtime asset-URL rewriting handler is disabled in generated output. Reintroducing that handler can make CSS disappear after the page has rendered.
-- The static host serves an actual HTTP 404 for a missing route or asset. Returning an HTML fallback for a CSS or JavaScript request hides deployment defects and can break the page.
-- Public Blog pages present articles, covers, author/date, categories and tags. Legacy comments, likes and view counts are retired consistently by the build.
-- Preserve existing article slugs and implement an explicit mapping for historical URLs and query parameters. HTTrack filenames are capture artifacts; URL identity is the original HTTP request.
-- The purchased theme and original archives remain in the private repository. Publish font and image resources only under their applicable licenses.
-
-For current evidence, outstanding compatibility work and scope, consult the [migration coverage audit](content-audit.md). For release, follow the [production cutover procedure](cutover-checklist.md).
+- 保持已發布文章的網址及日期；保留既有公開網址的路由與轉址。文章語言及發布規則以[文章發布指南](content-authoring.md)為準。
+- 保留既有頁面版型和獲授權資源；內容調整經審查後發布。擷取資料和授權套件存放在私人 repository。
+- 網站樣式、圖片與腳本須能從各層網址載入；不存在的資源回傳 404。
+- 文章列表、分類、標籤、搜尋及 RSS 使用同一份文章資料。發文、修改和下架後都要核對讀者能看到的結果。
+- 公司網站、商店、郵件與其他服務的依賴各自管理；更動基礎設施前，依[舊系統與服務依賴](legacy-system-audit.md)確認影響範圍。

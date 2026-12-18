@@ -1,20 +1,22 @@
-# Website acceptance
+# 官網測試指南
 
-The corporate site follows the [shared CODE_PRINCIPLES.md](https://github.com/company-notes/agent-address/blob/main/CODE_PRINCIPLES.md) and [testing principles](https://github.com/company-notes/agent-address/blob/main/docs/TestingPrinciples.md). The [README](README.md#first-time-setup) owns the commands.
+測試的目的，是確認讀者可以瀏覽官網，編輯者可以發布、修改及下架文章，且建置失敗時保留上次成功的網站。程式與測試遵循共用的 [CODE_PRINCIPLES.md](https://github.com/company-notes/agent-address/blob/main/CODE_PRINCIPLES.md) 和[測試原則](https://github.com/company-notes/agent-address/blob/main/docs/TestingPrinciples.md)。本機安裝及標準命令見[專案首頁](README.md#first-time-setup)。
 
-## Everyday acceptance
+```mermaid
+flowchart LR
+    A["完整官網建置"] --> C["發布情境驗收"]
+    B["共用 CMS 相容性"] --> C
+    C --> D["正式站驗證"]
+```
 
-Run the private CMS release gate for each change. It verifies the pinned CMS core, Company Notes, the corporate site and the separate editorial renderer. The corporate suite has two complementary responsibilities:
+## 標準驗收
 
-- A complete preview build verifies the deployable site, local assets, indexing isolation, reader navigation and the existing public route policy.
-- A small isolated site built by the actual corporate renderer uses synthetic articles to exercise publication, revision, withdrawal, search, pagination, taxonomy, feeds, locale switching, production SEO and failure recovery. It does not rely on the number, titles, order or prose of live articles. Invalid input and corrupt source must leave the last successful output intact.
+每次變更執行 `Private CMS release gate`：GitHub Actions 會驗證指定版本的 Nuwa CMS、Company Notes、官網及另一套編輯介面。官網的完整建置涵蓋資源、讀者導覽、索引設定與公開路由。瀏覽器驗收透過實際網站建置程式，在暫存目錄使用測試文章，檢查發布、修訂、下架、搜尋、分頁、分類、RSS、語言切換及失敗復原。測試資料獨立於現有文章數量、標題與正文。
 
-The fixture retains the captured theme and its asset pipeline as rendering inputs. It replaces historical article data with a small synthetic catalog; it does not introduce a second renderer. It is created in a temporary directory and never modifies published content. Removing an archive source must also remove its generated pages, listing entries and feed entries in each locale. An empty archive must build cleanly and still allow a new post to be published.
+文章下架後，確認各語言的相關頁面、列表和 RSS 符合發布狀態。空文章列表仍能建置與發布新文章。公開網址依 `data/public-route-policy.json` 維持相容。修改擷取資料匯入或重新建立來源的工具時，額外執行 `python -m tests.AcceptanceSuites --maintenance`；操作步驟見[來源資料維護](docs/source-import.md)。
 
-The release gate continues to build the complete current site. Validate current source/output consistency and critical assets without asserting a historical article count or comparing normal edits against the old site. Preserve published URL compatibility according to the public route policy. The historical capture comparison and `tools/audit_content.py` are migration records and may be run on demand; they are not a routine release gate. Run `python -m tests.AcceptanceSuites --maintenance` when changing the capture import or re-seeding tools.
+## 部署驗收
 
-## Deployment acceptance
+正式建置檢查標準網址、網站地圖、搜尋引擎規則、RSS、網站分析設定及預覽隔離。部署後檢查正式網域、HTTPS、讀者導覽、文章及可用的分頁；網站分析另檢查實際請求。PR 記錄候選版本、檢查網址、結果和限制。文章的詳細檢查項目以[文章發布指南](docs/content-authoring.md)為準。
 
-For a production candidate, verify canonical URLs, sitemap, robots, RSS, analytics configuration and preview isolation. On the deployed site verify the public hostname, HTTPS, reader navigation, an article and pagination where available. Check the real tracker request separately from the presence of a script tag. Record the candidate commit, URLs, outcomes and limitations in the PR. Do not change DNS or hosting configuration as part of ordinary test runs.
-
-For each observed defect, retain the regression and actual RED/GREEN evidence. Review Rule 20 semantic spacing after logic passes and rerun relevant tests.
+修正缺陷時保留能重現問題的情境測試，以及修正前失敗、修正後通過的證據。邏輯測試通過後，依 CODE_PRINCIPLES.md Rule 20 檢查語意間距，並重新執行相關測試。一般測試維持既有 DNS 與代管設定。

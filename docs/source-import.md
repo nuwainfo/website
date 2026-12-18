@@ -1,21 +1,19 @@
-# Maintain the original website capture
+# 既有網站來源資料維護
 
-The [migration architecture](migration.md) defines the source roles. HTTrack saves the original site's HTML and web assets for repeatable comparison. The private repository stores a compressed capture as split files so the normal build can reconstruct the source without accessing the old CMS.
+官網建置使用 HTTrack 擷取的既有頁面與資源。HTTrack 是將網站頁面及其資源保存為檔案的工具；專案以分割壓縮檔保存核准的擷取資料。網站整體組成見[網站架構](migration.md)。一般文章發布使用[文章發布指南](content-authoring.md)。
 
-## Standard import workflow
+需要更新擷取資料時：
 
-1. Obtain the approved HTTrack capture and retain its original ZIP, capture date, SHA-256 and `hts-cache/new.txt` URL/status mapping as the reference evidence.
-2. In the reviewed private repository environment (see [setup](../README.md#first-time-setup)), run:
+1. 保留核准的 HTTrack 壓縮檔、擷取日期、SHA-256 雜湊與 `hts-cache/new.txt` 網址／狀態紀錄。SHA-256 是用來確認檔案內容一致的摘要。
+2. 完成[本機環境設定](../README.md#first-time-setup)，執行：
 
    ```bash
    python tools/import_httrack.py /absolute/path/to/HTTrack.zip
    python build.py
    python -m tests.AcceptanceSuites
+   python -m tests.AcceptanceSuites --maintenance
    ```
 
-3. Inspect the staged manifest and source diff; compare the generated pages, resources and original URL mappings to the capture. Update the [coverage audit](content-audit.md).
-4. Submit the source changes and verification for review. The build extracts the approved packs; the original ZIP and licensed assets remain private.
+3. 審查產生的 `.snapshot/` 檔案、公開網址及頁面資源，確認變更符合預期；以 PR 審查並依[部署與還原](cutover-checklist.md)發布。
 
-The importer expects `HTTrack/Nuwa Homepage/www.nuwainfo.com/...` and writes `.snapshot/html-NNN.part`, `.snapshot/assets-NNN.part` and `.snapshot/manifest.json`. It stages the complete new source before replacement, excludes root dynamic endpoints, capture logs and font binaries, and retains captured external resources according to its selection rules. The production acceptance separately validates localized dynamic captures, source HTTP errors/redirects and licensed resources. See the [coverage audit](content-audit.md) for current gaps.
-
-`tools/seed_markdown.py` imports the corporate About and Services content from the approved capture and resets their original fingerprints. Use it only for an intentional baseline update; ordinary editing follows the [content workflow](content-authoring.md).
+匯入工具讀取 `HTTrack/Nuwa Homepage/www.nuwainfo.com/`，產生 HTML、資源分割檔與驗證資訊。`tools/seed_markdown.py` 用於刻意重新產生既有頁面來源及其基準；一般編輯保留現有基準資料。擷取檔和授權資源保留在私人 repository。

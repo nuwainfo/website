@@ -1,60 +1,19 @@
-# Production cutover procedure
+# 部署與還原
 
-## 1. Purpose and completion
-
-The production cutover transfers the public presentation pages of `www.nuwainfo.com` to the generated static website, while preserving the original public content and URLs within the approved scope. The [architecture](migration.md) defines the independent shop boundary. Retain the original application and its database for rollback until the new deployment is accepted.
-
-See [architecture and component responsibilities](migration.md) for the target design and [migration coverage](content-audit.md) for the current blockers and evidence. A preview URL displaying the homepage is one acceptance step; the cutover is complete when the entire approved public route and service contract works on the production hostname.
+Cloudflare Pages 依 GitHub 的網站版本建置官網，並保留部署紀錄。`main` 是正式分支：合併後自動執行正式建置並更新官網。其他分支產生預覽部署。網站輸出目錄為 `site/`；正式分支使用 `python build.py --production`，預覽使用 `python build.py`。
 
 ```mermaid
-flowchart TD
-    A["Freeze candidate and source URL inventory"] --> B["Close route, resource and backend gaps"]
-    B --> C["Build and run release gate"]
-    C --> D["Deploy isolated production-like candidate"]
-    D --> E["Hosted browser and transaction acceptance"]
-    E --> F["Backup and rehearse rollback"]
-    F --> G["Owner approves release"]
-    G --> H["Switch production routing"]
-    H --> I["Verify live site and monitor"]
-    I -->|critical regression| J["Restore previous routing"]
+flowchart LR
+    A["PR 審查通過"] --> B["合併 main"]
+    B --> C["正式部署"]
+    C --> D["確認官網"]
+    D -->|"發現重大問題"| E["還原已知良好版本"]
 ```
 
-## 2. Prepare the release candidate
+一般文章發布與檢查步驟以[文章發布指南](content-authoring.md)為準。部署負責人確認 GitHub Actions 的 `Private CMS release gate` 和 Cloudflare Pages 部署均成功，且部署版本對應審查後合併的版本。檢查正式網域、受影響頁面、圖片與互動功能；正式文章也要確認列表和 RSS。
 
-- [ ] Record immutable website and Nuwa CMS commits, the original capture, and the CI-generated site file manifest digest. For a PR merge-ref run, compare the validated tree with the reviewed source tree.
-- [ ] Complete the P0 items in the [coverage audit](content-audit.md). Review the live site's URL inventory and apply the approved static-site scope.
-- [ ] Configure the production route policy at the hosting edge: public presentation to the static output. Keep a single approved mapping for each retained original URL, including Blog query pagination and aliases. Keep the old origin available for rollback.
-- [ ] Build the production candidate with `python build.py --production` and verify canonical URLs, feeds, robots, sitemap and indexing. Preserve preview noindex protection.
-- [ ] After the reviewed production-capable code reaches the Pages production branch, configure the Pages build command to select `--production` on that branch and the default preview build on other branches. The Pages project currently uses `pip install -r requirements.txt && python build.py`. Record the prior setting for rollback. Verify the resulting production-branch deployment on its Pages hostname before attaching public domains; the edge worker keeps non-public hostnames noindex.
-- [ ] Run the [standard build and acceptance commands](../README.md#first-time-setup) and require the private CMS release gate to pass. Confirm that the successful Pages deployment metadata identifies the reviewed commit (or the merged commit with the same tree), that the pinned CMS revision matches CI, and that hosted acceptance passes. The CI log's digest identifies the tested build only; it is not proof of byte-for-byte equality with an independently built Pages deployment. Preserve the previous Pages deployment ID for rollback. Routine CI does not upload the generated site; use the optional offline backup procedure below when an archive is required.
+## 還原
 
-### Optional offline release backup
+在 Cloudflare Pages 的部署紀錄中選擇先前已驗證的正式版本進行還原，記錄故障版本、還原版本及時間。還原後確認正式網域及受影響功能，並在修正問題後透過 PR 重新發布。
 
-In a clean checkout of the reviewed commit, install the pinned dependencies and run the production build and acceptance commands described in the [README](../README.md). Then archive the generated production output in approved private storage. For example, on a machine with Python and the installed project dependencies:
-
-```bash
-python build.py --production
-python -m zipfile -c nuwa-production-site.zip site
-python -m zipfile -t nuwa-production-site.zip
-```
-
-Record the website commit, CMS revision, archive SHA-256 and Pages deployment ID alongside the archive. Do not commit the archive or private database/configuration backups. The offline archive is a separate maintenance operation, not a dependency of the CI release gate; retain it according to the owner's backup policy. Pages rollback uses a previously successful deployment, whereas a routing rollback restores the saved original DNS records.
-
-## 3. Acceptance at the hosted candidate
-
-- [ ] Verify every approved original URL against its expected HTTP status, final destination and page identity, including redirects, encoded Chinese slugs, query parameters and trailing slashes.
-- [ ] Compare desktop and mobile layouts to the reference: fonts, logo, menus, hero images, slider, About/Services, all article families and footer. Validate interactive navigation and resource MIME types. Review browser network/console errors.
-- [ ] Verify the independent commerce boundary in the [coverage audit](content-audit.md): retained plans and purchase controls, retired commerce routes and account/cart UI.
-- [ ] Verify search and all retained actions against their approved implementation. Verify the three-language selector and RSS links. Confirm the route dispositions and replacement of email subscription with RSS.
-- [ ] Verify article publishing/revision/withdrawal, feed discovery and stable article URLs; check canonical host, robots, sitemap and missing-resource 404 behavior.
-- [ ] Confirm licensed assets and approved business copy. Record evidence and unresolved deviations in the coverage audit; the owner approves any intentional functional or content changes.
-
-## 4. Release and rollback
-
-- [ ] Back up the current original Django database, media, deployment and DNS/routing configuration. Follow the [legacy system audit](legacy-system-audit.md) for the independent service inventory. Record the prior known-good target and test restoration of routing.
-- [ ] Obtain owner approval of the release candidate, route mapping, production indexing configuration and rollback plan.
-- [ ] Switch production routing after the hosted acceptance passes. Verify HTTPS certificates, root and localized URLs, critical static assets and retained public functions on the public hostname.
-- [ ] Monitor errors, redirect loops and retained public functions during the overlap period. Restore the prior routing immediately if a critical acceptance condition fails, preserving backend data and the previous known-good deployment.
-- [ ] Mark the migration accepted in the [coverage audit](content-audit.md) after production verification. Retire obsolete presentation infrastructure only after the agreed overlap and recovery requirements are met.
-
-The owner approves production DNS/routing and indexing changes. Ordinary documentation, source review and preview builds do not authorize a production switch.
+若事件涉及網域、DNS、舊伺服器或獨立服務，先辨識實際依賴與影響範圍並準備還原方式；參照[舊系統與服務依賴](legacy-system-audit.md)。一般文章發布只更新網站內容及部署，不需要修改 DNS。
