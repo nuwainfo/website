@@ -5,6 +5,7 @@ The HTML snapshots are the visual acceptance baseline. Markdown overlays can be
 introduced one page at a time *after* the baseline is approved.
 """
 from __future__ import annotations
+import hashlib
 from pathlib import Path
 import re
 
@@ -44,12 +45,15 @@ def normalize_static_urls(site: Path):
         (re.compile(r'(?P<q>["\'])(?:\.\./)+(ajax\.googleapis\.com|www\.prismglobalmarketing\.com)/'),r'\g<q>/\2/'),
     ]
     checked=0
+    stylesheet = site / 'static/css/MyStyle.css'
+    version = hashlib.sha256(stylesheet.read_bytes()).hexdigest()[:12]
 
     for page in site.rglob('*.html'):
         if not page.is_file():continue
         body=page.read_text(encoding='utf-8',errors='replace')
         new=body
         for pat,repl in expressions:new=pat.sub(repl,new)
+        new = re.sub(r'(/static/css/MyStyle\.css)(?=["\'])', rf'\1?v={version}', new)
         if new!=body:page.write_text(new,encoding='utf-8')
         checked+=1
 

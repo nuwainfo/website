@@ -1,6 +1,7 @@
 """An approved production build advertises public routes and keeps previews isolated."""
 
 from pathlib import Path
+import hashlib
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from urllib.parse import unquote, urlsplit
@@ -29,6 +30,10 @@ class ProductionTest(TestCase):
                                  'html.parser')
             self.assertEqual('https://www.nuwainfo.com/zh-hant/',
                              home.select_one('link[rel="canonical"]')['href'])
+            stylesheet = site / 'static/css/MyStyle.css'
+            version = hashlib.sha256(stylesheet.read_bytes()).hexdigest()[:12]
+            self.assertTrue(home.select_one(f'link[href="/static/css/MyStyle.css?v={version}"]'),
+                            'Readers must receive the current stylesheet after a deployment')
 
             analytics = PublicAnalytics(fixture, NuwaSiteConfig(fixture))
             for locale in ('zh-hant', 'en', 'zh-hans'):
