@@ -96,7 +96,6 @@ class PublicSiteTest(BrowserTestBase):
         finally:
             self.browser.execute_cdp_cmd('Emulation.clearDeviceMetricsOverride', {})
 
-
     def testReaderCanShareTheCurrentArticleAndFollowNuwa(self):
         self.browser.get(self.baseURL + '/zh-hant/blog/')
         self.wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, '.posts-wrapper')))

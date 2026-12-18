@@ -81,9 +81,11 @@ class ProductionTest(TestCase):
                                       'html.parser')
                 firstTitles = {item.get_text(strip=True) for item in first.select('article.entry h2.post-title')}
                 secondTitles = {item.get_text(strip=True) for item in second.select('article.entry h2.post-title')}
+
                 self.assertEqual(5, len(firstTitles))
                 self.assertTrue(secondTitles, 'Page two must contain the remaining fixture articles')
                 self.assertTrue(firstTitles.isdisjoint(secondTitles), 'Pagination must not repeat articles')
+
                 canonical = second.select_one('link[rel="canonical"]')['href']
                 self.assertEqual(f'https://www.nuwainfo.com/{locale}/blog/?page=2', canonical)
 
@@ -103,7 +105,9 @@ class ProductionTest(TestCase):
             for locale in ('zh-hant', 'en', 'zh-hans'):
                 route = f'{locale}/blog/fixture-article-1/'
                 self.assertFalse((site / route / 'index.html').exists(), route)
+
                 feed = (site / locale / 'feed.xml').read_text(encoding='utf-8')
                 self.assertNotIn('fixture-article-1', feed)
+
                 listing = (site / locale / 'blog/index.html').read_text(encoding='utf-8')
                 self.assertNotIn('fixture-article-1', listing)
