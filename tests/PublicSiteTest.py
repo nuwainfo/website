@@ -98,8 +98,8 @@ class PublicSiteTest(BrowserTestBase):
 
 
     def testReaderCanShareTheCurrentArticleAndFollowNuwa(self):
-        page = BlogPage(self.browser, self.wait, self.baseURL)
-        page.openList()
+        self.browser.get(self.baseURL + '/zh-hant/blog/')
+        self.wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, '.posts-wrapper')))
         posts = self.browser.find_elements(By.CSS_SELECTOR, 'article.entry .post-title a')
         if not posts:
             self.skipTest('The published site has no articles')

@@ -67,8 +67,7 @@ class ProductionTest(TestCase):
 
             for locale in ('zh-hant', 'en', 'zh-hans'):
                 key = f'/{locale}/blog/?page=2'
-                if key not in renderer.routes.listingPages:
-                    continue
+                self.assertIn(key, renderer.routes.listingPages)
                 target = unquote(renderer.routes.listingPages[key]).lstrip('/')
                 asset = site / target
                 if asset.is_dir():
@@ -88,8 +87,7 @@ class ProductionTest(TestCase):
                 canonical = second.select_one('link[rel="canonical"]')['href']
                 self.assertEqual(f'https://www.nuwainfo.com/{locale}/blog/?page=2', canonical)
 
-            if '/zh-hant/blog/?page=2' in renderer.routes.listingPages:
-                self.assertIn('https://www.nuwainfo.com/zh-hant/blog/?page=2', locations)
+            self.assertIn('https://www.nuwainfo.com/zh-hant/blog/?page=2', locations)
             self.assertFalse(any('.html' in urlsplit(url).path for url in locations),
                              'Public sitemap must not expose capture filenames')
 
