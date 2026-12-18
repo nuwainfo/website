@@ -134,7 +134,11 @@ class MarkdownOverlay:
             after.append(ul)
 
         for child in list(after.next_siblings):child.extract()
-        for node in list(self._bodyFragment(body).contents):target.append(node.extract())
+        bodyTarget=target
+        if newPost:
+            bodyTarget=doc.new_tag('div',attrs={'class':'nuwa-article-body'})
+            target.append(bodyTarget)
+        for node in list(self._bodyFragment(body).contents):bodyTarget.append(node.extract())
 
         if doc.title:doc.title.string=str(title)+' | Nuwa Information'
         pageHeading=doc.select_one('.crumina-stunning-header h1')

@@ -110,6 +110,9 @@ class SnapshotRenderer(Renderer):
         archive = SnapshotArchive(self.root)
         pages = archive.extract(site, 'html')
         assets = archive.extract(site, 'assets')
+        stylesheet = site / 'static/css/MyStyle.css'
+        with stylesheet.open('a', encoding='utf-8') as stream:
+            stream.write('\n' + (self.root / 'templates/blog-articles.css').read_text(encoding='utf-8'))
 
         config = NuwaSiteConfig(self.root)
         self.routes = LegacyRoutes(site, config, PublicPolicy(self.root))
