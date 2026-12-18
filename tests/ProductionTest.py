@@ -10,6 +10,8 @@ from bs4 import BeautifulSoup
 from nuwa_cms import SiteBuilder, Sitemap
 
 from build_snapshot import SnapshotRenderer
+from PublicAnalytics import PublicAnalytics
+from SiteConfig import NuwaSiteConfig
 
 
 class ProductionTest(TestCase):
@@ -24,6 +26,20 @@ class ProductionTest(TestCase):
                                  'html.parser')
             self.assertEqual('https://www.nuwainfo.com/zh-hant/',
                              home.select_one('link[rel="canonical"]')['href'])
+
+            analytics = PublicAnalytics(root, NuwaSiteConfig(root))
+            for locale in ('zh-hant', 'en', 'zh-hans'):
+                for route in ('index.html', 'service/seo/index.html', 'blog/index.html',
+                              'blog/女媧資訊實習心得-How/index.html', 'blog/search/index.html'):
+                    document = BeautifulSoup((site / locale / route).read_text(encoding='utf-8'),
+                                             'html.parser')
+                    scripts = document.head.select(f'script[src="{analytics.LOADER}"]')
+                    self.assertEqual(1, len(scripts), f'{locale}/{route}')
+                    self.assertEqual(analytics.domain, scripts[0]['data-domain'])
+                    self.assertEqual(analytics.websiteID, scripts[0]['data-website-id'])
+                    self.assertEqual(analytics.endpoint, scripts[0]['data-endpoint'])
+
+            self.assertTrue((site / analytics.LOADER.lstrip('/')).is_file())
 
             for locale in ('en', 'zh-hans'):
                 alternate = BeautifulSoup((site / locale / 'index.html').read_text(encoding='utf-8'),
@@ -56,6 +72,7 @@ class ProductionTest(TestCase):
                     asset = asset.with_suffix('.html')
 
                 second = BeautifulSoup(asset.read_text(encoding='utf-8'), 'html.parser')
+                self.assertEqual(1, len(second.head.select(f'script[src="{analytics.LOADER}"]')))
                 canonical = second.select_one('link[rel="canonical"]')['href']
                 self.assertEqual('https://www.nuwainfo.com/zh-hant/blog/?page=2', canonical)
 

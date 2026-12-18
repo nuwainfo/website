@@ -14,6 +14,7 @@ The corporate site follows the [shared CODE_PRINCIPLES.md](https://github.com/co
 | Reader opens a page using the original theme | A real Chrome browser loads the restored Roboto font and reads the SEO service with valid images; compare the hosted desktop and mobile page families. |
 | Reader opens a retired template route | Relevant pages redirect to actual plans, services or Blog; obsolete demo/form routes return 410. |
 | Maintainer prepares production output | The real build emits canonical public URLs (including query pagination), sitemap, production RSS and robots policy without exposing capture-specific filenames or preview indexing. |
+| Visitor opens production or a preview | Production home, service, article, search and query pagination include one configured analytics loader; the real preview browser does not load it. At hosted cutover verify the public tracker request and ensure the Pages hostname sends no analytics. |
 | Maintainer imports a capture | The verified archive supplies original content; an incomplete import leaves the prior capture intact. |
 
 Use the shared BrowserTestBase for local reader and editor scenarios. The Pages worker executes at the hosting edge, so query-route acceptance also exercises the deployed preview, rather than interpreting a plain Python file server as Cloudflare Pages. Record the candidate commit, tested URLs, actual outcomes and any limits in the PR. Compare desktop/mobile presentation and resource loading before production cutover.

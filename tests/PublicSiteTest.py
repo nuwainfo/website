@@ -14,6 +14,14 @@ class PublicSiteTest(BrowserTestBase):
     siteDirectory = Path(__file__).resolve().parents[1] / 'site'
     pageLoadStrategy = 'eager'
 
+    def testPreviewReaderDoesNotLoadProductionAnalytics(self):
+        for locale in ('zh-hant', 'en', 'zh-hans'):
+            self.browser.get(self.baseURL + f'/{locale}/')
+            self.wait.until(lambda browser: browser.execute_script(
+                'return document.readyState') == 'complete')
+            self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR,
+                             'script[src*="umami-loader.js"], script[src*="traffic.nuwainfo.com"]'))
+
     def testReaderCanSeePlansWithoutLegacyCommerce(self):
         self.browser.get(self.baseURL + '/zh-hant/')
         self.wait.until(lambda browser: browser.execute_script(
