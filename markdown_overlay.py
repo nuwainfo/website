@@ -140,6 +140,8 @@ class MarkdownOverlay:
         pageHeading=doc.select_one('.crumina-stunning-header h1')
         if pageHeading:pageHeading.string=str(title)
         if newPost:
+            for element in doc.select('.post-details-content > .post-details-updated, .post-details-content > .tags-list'):
+                element.decompose()
             if doc.html:doc.html['lang']=str(meta.get('language','zh-Hant'))
             head=doc.head
             if head:

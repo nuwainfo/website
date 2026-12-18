@@ -41,6 +41,9 @@ class PublishingFixture:
             ignored.append(self.root.resolve().relative_to(self.source.resolve()).parts[0])
 
         shutil.copytree(self.source, self.root, ignore=shutil.ignore_patterns(*ignored))
+        for path in (self.root / 'content').glob('*/blog/posts/*.md'):
+            path.unlink()
+
         loader = self.source / 'static/js/umami-loader.js'
         target = self.root / 'static/js/umami-loader.js'
         target.parent.mkdir(parents=True, exist_ok=True)

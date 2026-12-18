@@ -129,4 +129,9 @@ class ProductionTest(TestCase):
                 'description: Test article\nstatus: published\n---\n\nNew article body.\n', encoding='utf-8')
             SiteBuilder(site, SnapshotRenderer(fixture, production=True)).build()
             page = site / 'zh-hant/blog/new-article/index.html'
-            self.assertIn('New article body.', page.read_text(encoding='utf-8'))
+            article = BeautifulSoup(page.read_text(encoding='utf-8'), 'html.parser')
+            self.assertIn('New article body.', article.get_text())
+            self.assertIsNone(article.select_one('.post-details-content > .post-details-updated'),
+                              'A new article must not inherit the template update date')
+            self.assertIsNone(article.select_one('.post-details-content > .tags-list'),
+                              'A new article must not inherit the template tags')
