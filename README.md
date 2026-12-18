@@ -25,7 +25,6 @@ Use Python 3.12+, Git with SHA-256 support Node.js 22+ and Chrome for browser ac
 python -m pip install -r requirements.txt -r REQUIREMENTS_TEST.txt
 python build.py
 python -m tests.AcceptanceSuites
-python tools/audit_content.py
 python -m http.server --directory site 8000
 ```
 
@@ -37,13 +36,16 @@ For Cloudflare Pages, the build command is `pip install -r requirements.txt && p
 python -m tests.AcceptanceSuites --editorial
 ```
 
+Capture import and re-seeding checks are available on demand with
+`python -m tests.AcceptanceSuites --maintenance`.
+
 For the approved production candidate, use `python build.py --production`; the default build remains preview-safe. See the cutover procedure before deploying production output.
 
 The maintained content procedure and production acceptance requirements are linked above.
 
 ## Shared publishing library
 
-The exact reviewed Nuwa CMS revision is pinned in `requirements.txt`. Company Notes and the Nuwa corporate website use the same library with independent site renderers and editorial policies. The real-browser article flow can also be run directly with `python -m unittest tests.CoreFlowTest -v` after installing the test dependencies. It uses an isolated temporary website copy, including test fixtures.
+The exact reviewed Nuwa CMS revision is pinned in `requirements.txt`. Company Notes and the Nuwa corporate website use the same library with independent site renderers and editorial policies. The real-browser article flow uses a small synthetic catalog and the production renderer. It can also be run directly with `python -m unittest tests.CoreFlowTest -v` after installing the test dependencies. It uses an isolated temporary website copy, including isolated synthetic fixtures.
 
 ## Cross-repository CMS compatibility gate
 
@@ -51,4 +53,4 @@ The private `Validate Nuwa preview` workflow resolves one immutable CMS SHA and 
 
 To release a CMS change, run the gate for the candidate, inspect all four results, then update both consumer pins in reviewed PRs and merge after their checks pass.
 
-The private workflow exposes a single `Private CMS release gate` check. It fails unless revision resolution, core, Company Notes, snapshot and editorial jobs all succeed. The snapshot job records the tested commit, tree and SHA-256 digest of the ordered site file manifest in its log. A pull request run can validate GitHub's merge commit rather than the branch head; confirm the source tree matches the reviewed deployment. The digest describes the CI output, not a downloaded Pages deployment. No routine run uploads the generated site to GitHub Artifact storage. The two local acceptance commands verify that all `*Test.py` modules are assigned to exactly one build mode. Build the snapshot site first for the snapshot suite; the editorial suite builds its own site before browser tests. The repository administrator configures the check as required in branch rules.
+The private workflow exposes a single `Private CMS release gate` check. It fails unless revision resolution, core, Company Notes, snapshot and editorial jobs all succeed. The snapshot job records the tested commit, tree and SHA-256 digest of the ordered site file manifest in its log. A pull request run can validate GitHub's merge commit rather than the branch head; confirm the source tree matches the reviewed deployment. The digest describes the CI output, not a downloaded Pages deployment. No routine run uploads the generated site to GitHub Artifact storage. The acceptance runner verifies that every `*Test.py` module belongs to exactly one suite. Build the snapshot site first for the snapshot suite; the editorial suite builds its own site before browser tests. The repository administrator configures the check as required in branch rules.

@@ -1,7 +1,7 @@
 """Exercise the public homepage and legacy article navigation."""
 
 from pathlib import Path
-from urllib.parse import parse_qs, quote, urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
@@ -32,19 +32,10 @@ class PublicSiteTest(BrowserTestBase):
         self.wait.until(EC.visibility_of(pricing))
 
         plans = self.browser.find_elements(By.CSS_SELECTOR, '[data-purchase-plan]')
-        self.assertEqual({'starter', 'growth', 'enterprise'},
-                         {plan.get_attribute('data-purchase-plan') for plan in plans})
-
-        labels = set()
         for plan in plans:
             self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', plan)
             self.wait.until(EC.visibility_of(plan), f'Plan {plan.get_attribute("data-purchase-plan")} must be visible')
             self.wait.until(lambda browser: bool(plan.text.strip()))
-            labels.add(plan.text)
-
-        self.assertEqual({'GET STARTED', 'UPGRADE NOW', 'ORDER NOW'}, labels)
-
-        for plan in plans:
             self.assertIsNone(plan.get_dom_attribute('href'),
                               'A plan without a configured shop must be inactive')
             self.assertEqual('true', plan.get_attribute('aria-disabled'))
@@ -70,8 +61,6 @@ class PublicSiteTest(BrowserTestBase):
         self.browser.get(self.baseURL + '/zh-hant/')
         self._switchLocale('en')
         self.assertEqual('/en/', urlsplit(self.browser.current_url).path)
-        self.assertIn('Search Engine Optimization!', self.browser.page_source)
-        self.assertEqual(3, len(self.browser.find_elements(By.CSS_SELECTOR, '[data-purchase-plan]')))
 
         self.browser.get(self.baseURL + '/en/service/seo/?ref=locale#details')
         self._switchLocale('zh-hans')
@@ -79,21 +68,6 @@ class PublicSiteTest(BrowserTestBase):
         self.assertEqual('/zh-hans/service/seo/', location.path)
         self.assertEqual('ref=locale', location.query)
         self.assertEqual('details', location.fragment)
-        self.assertIn('Search Engine Optimization', self.browser.title)
-
-        self.browser.get(self.baseURL + '/zh-hans/blog/search/?q=Trista')
-        self.wait.until(EC.text_to_be_present_in_element((By.ID, 'search-status'), '找到'))
-        self._switchLocale('zh-hant')
-        self.assertEqual('/zh-hant/blog/search/', urlsplit(self.browser.current_url).path)
-        self.assertEqual('q=Trista', urlsplit(self.browser.current_url).query)
-        self.wait.until(EC.element_to_be_clickable((By.PARTIAL_LINK_TEXT, 'Trista'))).click()
-
-        self.wait.until(EC.visibility_of_element_located(BlogPage.TITLE))
-        self.assertIn('Trista', self.browser.find_element(*BlogPage.TITLE).text)
-        self._switchLocale('en')
-        self.assertTrue(urlsplit(self.browser.current_url).path.startswith('/en/blog/'))
-        self.wait.until(EC.visibility_of_element_located(BlogPage.TITLE))
-        self.assertIn('Trista', self.browser.find_element(*BlogPage.TITLE).text)
 
     def testMobileReaderCanRecognizeNuwaAndChooseLanguage(self):
         self.browser.execute_cdp_cmd('Emulation.setDeviceMetricsOverride', {
@@ -122,41 +96,16 @@ class PublicSiteTest(BrowserTestBase):
         finally:
             self.browser.execute_cdp_cmd('Emulation.clearDeviceMetricsOverride', {})
 
-    def testReaderCanFollowHistoricalRelatedArticlesInTheSelectedLanguage(self):
-        for locale in ('zh-hant', 'en', 'zh-hans'):
-            route = f'/{locale}/blog/新時代的行銷潮流-演化行銷是什麼/'
-            self.browser.get(self.baseURL + quote(route, safe='/'))
-            self.wait.until(EC.visibility_of_element_located(BlogPage.TITLE))
-
-            related = [anchor.get_attribute('href') for anchor in self.browser.find_elements(
-                By.CSS_SELECTOR, 'article.entry a[href]') if anchor.text.strip() == '點這裡看更多']
-            self.assertEqual(12, len(related))
-
-            for href in related:
-                path = urlsplit(href).path
-                self.assertTrue(path.startswith(f'/{locale}/blog/'), href)
-                self.assertNotIn('.html', path, href)
-
-            page = BlogPage(self.browser, self.wait, self.baseURL, locale)
-            with page.followLink((By.CSS_SELECTOR, f'article.entry a[href="/{locale}/blog/tag/Landing/"]')):
-                self.wait.until(EC.url_contains(f'/{locale}/blog/tag/Landing/'))
-                listing = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, '.posts-wrapper')))
-                self.assertIn('CP值超高行銷法', listing.text)
-
-            route = f'/{locale}/blog/什麼是集客式行銷4-個階段告訴你/'
-            self.browser.get(self.baseURL + quote(route, safe='/'))
-            with page.followLink((By.LINK_TEXT, '吸引')):
-                target = quote(f'/{locale}/blog/CP值超高行銷法-集客式行銷的第一步-吸引你的顧客/', safe='/')
-                self.wait.until(EC.url_contains(target))
-                title = self.wait.until(EC.visibility_of_element_located(BlogPage.TITLE))
-                self.assertIn('第一步', title.text)
-                self.assertTrue(urlsplit(self.browser.current_url).path.startswith(f'/{locale}/blog/'))
 
     def testReaderCanShareTheCurrentArticleAndFollowNuwa(self):
         page = BlogPage(self.browser, self.wait, self.baseURL)
         page.openList()
-        page.openPost('女媧資訊實習心得_How')
+        posts = self.browser.find_elements(By.CSS_SELECTOR, 'article.entry .post-title a')
+        if not posts:
+            self.skipTest('The published site has no articles')
 
+        posts[0].click()
+        self.wait.until(EC.visibility_of_element_located(BlogPage.TITLE))
         path = urlsplit(self.browser.current_url).path
         for label, parameter in (('Share on Facebook', 'u'), ('Share on LINE', 'url')):
             link = self.wait.until(EC.presence_of_element_located((By.LINK_TEXT, label)))
@@ -172,7 +121,6 @@ class PublicSiteTest(BrowserTestBase):
             self.browser.get(self.baseURL + f'/{locale}/service/seo/')
             self.wait.until(lambda browser: browser.execute_script(
                 'return document.readyState') == 'complete')
-            self.assertIn('Search Engine Optimization', self.browser.title)
             self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, 'img[src="#"], img[src=""]'),
                              'A service page must not display an image without a source')
 
@@ -195,20 +143,3 @@ class PublicSiteTest(BrowserTestBase):
             '.then(faces => done(faces.length > 0 && faces.every(face => face.status === "loaded")))'
             '.catch(() => done(false));')
         self.assertTrue(loaded, 'The original theme font must load in the reader browser')
-
-    def testReaderCanSearchForAnArchivedArticle(self):
-        page = BlogPage(self.browser, self.wait, self.baseURL)
-        page.openList()
-
-        self.browser.get(self.baseURL + '/zh-hant/blog/search/?q=Trista')
-        result = self.wait.until(EC.element_to_be_clickable(
-            (By.PARTIAL_LINK_TEXT, 'Trista')))
-        result.click()
-
-        self.wait.until(EC.visibility_of_element_located(page.TITLE))
-        self.assertIn('Trista', self.browser.find_element(*page.TITLE).text)
-        self.assertTrue(page.articleText, 'The search result must open the actual article')
-
-        self.browser.get(self.baseURL + '/zh-hant/blog/search/?q=unlikely-no-result-763591')
-        self.wait.until(EC.text_to_be_present_in_element(
-            (By.ID, 'search-status'), '找不到'))

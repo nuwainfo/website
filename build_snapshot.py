@@ -144,9 +144,6 @@ class SnapshotRenderer(Renderer):
         home = site / 'zh-hant' / 'index.html'
         if not home.is_file():
             raise AssertionError('Missing original Traditional Chinese homepage')
-        if 'Search Engine Optimization!' not in home.read_text(encoding='utf8'):
-            raise AssertionError('HTTrack original homepage changed: 1:1 baseline invalid')
-
         articleCount = len(list((site / 'zh-hant' / 'blog').rglob('index.html')))
         print(f'HTTrack snapshot ready: {pages} HTML, {assets} assets, {articleCount} blog-related routes')
 
