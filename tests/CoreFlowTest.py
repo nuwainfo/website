@@ -28,6 +28,8 @@ import sys
 
 import yaml
 
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
 from nuwa_cms.testing import BrowserTestBase
 from tests.Pages import BlogPage
 
@@ -38,6 +40,7 @@ class CoreFlowTest(BrowserTestBase):
     BODY = 'Original publication body for the CMS acceptance flow.'
     ROUTE = f'/zh-hant/blog/{SLUG}/'
     REVIEW_SLUG = 'cms-review-flow-test'
+    TRANSLATIONS = {'en': 'English', 'zh-hans': '简体中文'}
     PREVIEW_URL = 'https://website-1w3.pages.dev'
     pageLoadStrategy = 'eager'
 
@@ -51,7 +54,7 @@ class CoreFlowTest(BrowserTestBase):
             '.git', 'site', 'static', '__pycache__', '.venv', 'test-reports'))
         cls.siteDirectory = cls.root / 'site'
 
-        cls._writeArticle(cls.TITLE, cls.BODY)
+        cls._writeTranslations(cls.TITLE, cls.BODY)
         cls._writeArticle('Review pending article', 'Pending editorial review.',
                           slug=cls.REVIEW_SLUG, status='review', featured=True)
         cls._build()
@@ -63,6 +66,8 @@ class CoreFlowTest(BrowserTestBase):
         page.openList()
         self.assertLess(page.postPosition('Review pending article'), page.postPosition(self.TITLE),
                         'A featured review article must precede an ordinary article')
+        self._assertDiscovery(self.TITLE)
+
         firstFeed = self._readFeed(page)
         articleURL = self.PREVIEW_URL + self.ROUTE
         reviewURL = self.PREVIEW_URL + f'/zh-hant/blog/{self.REVIEW_SLUG}/'
@@ -76,12 +81,16 @@ class CoreFlowTest(BrowserTestBase):
                          'The listing must link to the permanent article route')
         self.assertIn(self.BODY, page.articleText, 'The original article body must be visible')
 
+        self._assertTranslations(self.TITLE, self.BODY)
+
         revisedTitle = 'CMS revised acceptance article'
         revisedBody = 'Revised publication body for the CMS acceptance flow.'
-        self._writeArticle(revisedTitle, revisedBody)
+        self._writeTranslations(revisedTitle, revisedBody)
         self._build()
 
         page.openList()
+        self._assertDiscovery(revisedTitle)
+
         revisedFeed = self._readFeed(page)
         self.assertEqual(revisedFeed, firstFeed | {articleURL: revisedTitle},
                          'A feed revision must preserve its GUID and update the title')
@@ -91,6 +100,8 @@ class CoreFlowTest(BrowserTestBase):
                          'A title revision must preserve the article route')
         self.assertIn(revisedBody, page.articleText, 'The revised body must be visible')
         self.assertNotIn(self.BODY, page.articleText, 'The old article body must be replaced')
+
+        self._assertTranslations(revisedTitle, revisedBody)
 
         # An editor's invalid source must not erase the last successfully built page.
         broken = self.root / 'content/zh-hant/blog/posts/000-invalid.md'
@@ -129,21 +140,64 @@ class CoreFlowTest(BrowserTestBase):
             with archive.open('r+b') as stream:
                 stream.truncate(originalSize)
 
-        self._writeArticle(revisedTitle, revisedBody, draft=True)
+        self._writeTranslations(revisedTitle, revisedBody, draft=True)
         self._build()
 
         page.openList()
         self.assertFalse(page.containsPost(revisedTitle), 'Drafts must not appear in the listing')
+        self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, '.w-latest-news a[href*="cms-publish-flow-test"]'))
+
         firstFeed.pop(articleURL)
         self.assertEqual(self._readFeed(page), firstFeed, 'The withdrawn draft must disappear from RSS')
 
-        with self.assertRaises(HTTPError) as error:
-            urlopen(self.baseURL + self.ROUTE, timeout=10)
-        self.assertEqual(error.exception.code, 404, 'The withdrawn draft route must be removed')
+        for locale in ('zh-hant', *self.TRANSLATIONS):
+            route = f'/{locale}/blog/{self.SLUG}/'
+            localized = BlogPage(self.browser, self.wait, self.baseURL, locale)
+            localized.openList()
+            self.assertNotIn(self.PREVIEW_URL + route, self._readFeed(localized))
+
+            with self.assertRaises(HTTPError) as error:
+                urlopen(self.baseURL + route, timeout=10)
+            self.assertEqual(error.exception.code, 404, 'The withdrawn draft route must be removed')
+
+    def _assertDiscovery(self, title):
+        cards = self.browser.find_elements(By.CSS_SELECTOR, '.posts-wrapper article.entry')
+        self.assertEqual(5, len(cards), 'A published article must shift the five-article page boundary')
+
+        latest = self.wait.until(EC.presence_of_element_located(
+            (By.CSS_SELECTOR, '.w-latest-news a[href*="cms-publish-flow-test"]')))
+        self.assertEqual(title, latest.text)
+
+        for group in ('category/AI/', 'tag/CMS/', 'author/Nuwa%20test%20author/'):
+            self.browser.get(self.baseURL + '/zh-hant/blog/' + group)
+            link = self.wait.until(EC.element_to_be_clickable((By.LINK_TEXT, title)))
+            link.click()
+            self.wait.until(EC.visibility_of_element_located(BlogPage.TITLE))
+            self.assertEqual(self.ROUTE, urlparse(self.browser.current_url).path)
+
+        BlogPage(self.browser, self.wait, self.baseURL).openList()
+
+    def _assertTranslations(self, title, body):
+        for locale, label in self.TRANSLATIONS.items():
+            translatedTitle = f'{title} — {label}'
+            translatedBody = f'{body} — {label}'
+            page = BlogPage(self.browser, self.wait, self.baseURL, locale)
+            page.openList()
+            self.assertEqual(5, len(self.browser.find_elements(
+                By.CSS_SELECTOR, '.posts-wrapper article.entry')))
+
+            route = f'/{locale}/blog/{self.SLUG}/'
+            feed = self._readFeed(page)
+            self.assertEqual(translatedTitle, feed[self.PREVIEW_URL + route])
+            self.assertEqual(102, len(feed), 'The locale feed includes the historical archive and translation')
+
+            page.openPost(translatedTitle)
+            self.assertEqual(route, urlparse(self.browser.current_url).path)
+            self.assertIn(translatedBody, page.articleText)
 
     def _readFeed(self, page):
         feedURL = page.feedURL
-        self.assertEqual(feedURL, self.PREVIEW_URL + '/zh-hant/feed.xml',
+        self.assertEqual(feedURL, self.PREVIEW_URL + f'/{page.locale}/feed.xml',
                          'Feed discovery must stay on the preview domain')
 
         with urlopen(self.baseURL + urlparse(feedURL).path, timeout=10) as response:
@@ -153,10 +207,18 @@ class CoreFlowTest(BrowserTestBase):
         return {item.findtext('guid'): item.findtext('title') for item in channel.findall('item')}
 
     @classmethod
-    def _writeArticle(cls, title, body, *, draft=False, slug=None, status='published', featured=False):
+    def _writeTranslations(cls, title, body, *, draft=False):
+        cls._writeArticle(title, body, draft=draft)
+        for locale, label in cls.TRANSLATIONS.items():
+            cls._writeArticle(f'{title} — {label}', f'{body} — {label}', draft=draft, locale=locale)
+
+    @classmethod
+    def _writeArticle(cls, title, body, *, draft=False, slug=None, status='published',
+                      featured=False, locale='zh-hant'):
         slug = slug or cls.SLUG
-        directory = cls.root / 'content/zh-hant/blog/posts'
+        directory = cls.root / 'content' / locale / 'blog/posts'
         directory.mkdir(parents=True, exist_ok=True)
+
         metadata = {
             'title': title, 'slug': slug, 'date': '2026-12-10',
             'author': 'Nuwa test author', 'description': 'CMS publication acceptance fixture',
@@ -164,6 +226,7 @@ class CoreFlowTest(BrowserTestBase):
             'featured': featured,
             'featured_image': '/static/blog-covers/3247535d449f53ad.webp'
         }
+
         path = directory / f'2026-12-10-{slug}.md'
         path.write_text('---\n' + yaml.safe_dump(metadata, allow_unicode=True) +
                         '---\n\n' + body + '\n', encoding='utf-8')

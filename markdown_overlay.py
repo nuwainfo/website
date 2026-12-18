@@ -8,11 +8,8 @@ from __future__ import annotations
 from pathlib import Path
 import hashlib,json,re,html
 import mistune
-from nuwa_cms import ArticleIndex, MarkdownDocument
-from NuwaArticleCatalog import NuwaArticleCatalog
+from nuwa_cms import MarkdownDocument
 from bs4 import BeautifulSoup
-
-from SiteConfig import NuwaSiteConfig
 
 
 class MarkdownOverlay:
@@ -59,6 +56,7 @@ class MarkdownOverlay:
             dest=self.site/'zh-hant'/route/'index.html'
             if not dest.is_file():raise ValueError(f'Original page missing: {dest}')
             doc=self._readDocument(dest);self._replaceSections(doc,body)
+
             # The original TopTen page chrome remains, but the Markdown title
             # must replace demo headings in the page banner and breadcrumb.
             title=str(meta.get('title') or '').strip()
@@ -68,7 +66,9 @@ class MarkdownOverlay:
                 if heading: heading.string=title
                 crumb=doc.select_one('.crumina-stunning-header .breadcrumbs-item.trail-end > span:last-child')
                 if crumb: crumb.string=title
+
             self._writeDocument(dest,doc);touched.append(str(dest.relative_to(self.site)))
+
         return touched
 
     def _blogDetailTemplate(self):
@@ -77,6 +77,7 @@ class MarkdownOverlay:
             d=self._readDocument(p)
             if d.select_one('article.entry .post-details-content') and d.select_one('h2.post-title'):
                 return d
+
         raise RuntimeError('No captured blog detail template found')
 
     def _articleMetadataLines(self, meta):
@@ -101,6 +102,7 @@ class MarkdownOverlay:
         if cover and firstImage:
             firstImage['src']=str(cover)
             firstImage['alt']=str(meta.get('featured_image_alt',title))
+
         # Original entry hero, image, heading, metadata and sidebar stay in place.
         # Only *article prose* after its metadata block is replaced.
         heading=target.select_one('h2.post-title')
@@ -141,6 +143,7 @@ class MarkdownOverlay:
             self._changeArticle(doc,meta,body)
             self._writeDocument(dest,doc)
             touched.append(slug)
+
         return touched
 
     def newArticleCard(self, templateDocument,post,uri):
@@ -159,6 +162,7 @@ class MarkdownOverlay:
                 title.clear();a=BeautifulSoup('<a></a>','html.parser').a;a['href']=uri;a.string=str(post['title']);title.append(a)
         for a in card.select('a[href]'):
             if a.get_text(' ',strip=True)==str(post['title']):a['href']=uri
+
         # Discard the *old* article's metrics, author, category and sidebar widgets.
         for node in card.select('.post-additional-info,.author-pocket-post,.post-category-wrap'):
             node.decompose()
@@ -167,56 +171,43 @@ class MarkdownOverlay:
             data.clear()
             for text in self._articleMetadataLines(post):
                 li=BeautifulSoup('<li></li>','html.parser').li;li.string=text;data.append(li)
+
         thumb=card.select_one('.post-thumb')
         if thumb and thumb.select_one('a'):
             thumb.a['href']=uri
         cover=str(post.get('featured_image',''))
         pic=card.select_one('img')
         if pic and cover:pic['src']=cover;pic['alt']=str(post['title'])
+
         return card
 
-    def _overlayFreshPosts(self):
-        total=0
-        # Use a captured article as the template; no new modernized layout.
-        sample=self._blogDetailTemplate()
-        listing=self.site/'zh-hant'/'blog'/'index.html'
-        listingDocument=self._readDocument(listing)
-        cardHost=listingDocument.select_one('article.entry.post-standard')
-        if cardHost is None:raise ValueError('No captured Blog listing cards')
-
-        config = NuwaSiteConfig(self.root)
-
-        for locale in config.locales.values():
-            catalog = NuwaArticleCatalog(self.root, locale.key)
-            available = ArticleIndex(catalog.readArticles()).featuredFirst
+    def applyFreshPosts(self, catalog):
+        total = 0
+        sample = self._blogDetailTemplate()
+        for locale in catalog.config.locales.values():
+            available = [entry.article for entry in catalog.forLocale(locale.key).ordered
+                         if not entry.historical]
 
             for article in available:
                 meta, body = article.metadata, article.body
-                doc=BeautifulSoup(str(sample),'html.parser')
+                doc = BeautifulSoup(str(sample), 'html.parser')
                 meta = dict(meta, language=locale.language)
-                self._changeArticle(doc,meta,body,newPost=True)
+                self._changeArticle(doc, meta, body, newPost=True)
+
                 dst = self.site / locale.prefix / article.route / 'index.html'
-                if dst.exists():raise ValueError(f'Slug conflicts with existing legacy route: {dst}')
-                dst.parent.mkdir(parents=True,exist_ok=True)
-                self._writeDocument(dst,doc)
+                if dst.exists():
+                    raise ValueError(f'Slug conflicts with existing legacy route: {dst}')
 
-                if locale.key == 'zh-hant':
-                    card = self.newArticleCard(listingDocument, meta, locale.path + article.route)
-                    cardHost.insert_before(card)
-
-                total+=1
-
-        if total:
-            self._writeDocument(listing,listingDocument)
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                self._writeDocument(dst, doc)
+                total += 1
 
         return total
 
-    def apply(self):
+    def applyLegacy(self):
         baseline = self.root / 'data/markdown-baseline.json'
         hashes = json.loads(baseline.read_text(encoding='utf-8')) if baseline.exists() else {}
 
         pages = self._overlayPages(hashes)
         posts = self._overlayArchive(hashes)
-        fresh = self._overlayFreshPosts()
-
-        print(f'Markdown overlays: {len(pages)} pages, {len(posts)} legacy articles edited, {fresh} new locale posts')
+        print(f'Markdown overlays: {len(pages)} pages, {len(posts)} legacy articles edited')

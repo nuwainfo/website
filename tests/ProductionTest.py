@@ -1,0 +1,76 @@
+"""An approved production build advertises public routes and keeps previews isolated."""
+
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+from urllib.parse import unquote, urlsplit
+from xml.etree import ElementTree
+
+from bs4 import BeautifulSoup
+from nuwa_cms import SiteBuilder, Sitemap
+
+from build_snapshot import SnapshotRenderer
+
+
+class ProductionTest(TestCase):
+    def testProductionBuildProvidesCanonicalDiscovery(self):
+        root = Path(__file__).resolve().parents[1]
+        with TemporaryDirectory(prefix='nuwa-production-') as directory:
+            site = Path(directory) / 'site'
+            renderer = SnapshotRenderer(root, production=True)
+            SiteBuilder(site, renderer).build()
+
+            home = BeautifulSoup((site / 'zh-hant/index.html').read_text(encoding='utf-8'),
+                                 'html.parser')
+            self.assertEqual('https://www.nuwainfo.com/zh-hant/',
+                             home.select_one('link[rel="canonical"]')['href'])
+
+            for locale in ('en', 'zh-hans'):
+                alternate = BeautifulSoup((site / locale / 'index.html').read_text(encoding='utf-8'),
+                                          'html.parser')
+                self.assertEqual('https://www.nuwainfo.com/zh-hant/',
+                                 alternate.select_one('link[rel="canonical"]')['href'])
+                self.assertIn('noindex', alternate.select_one('meta[name="robots"]')['content'])
+
+            search = BeautifulSoup((site / 'zh-hant/blog/search/index.html').read_text(encoding='utf-8'),
+                                   'html.parser')
+            self.assertIn('noindex', search.select_one('meta[name="robots"]')['content'])
+
+            sitemap = ElementTree.parse(site / 'sitemap.xml')
+            locations = {entry.text for entry in sitemap.findall(f'.//{{{Sitemap.NAMESPACE}}}loc')}
+            self.assertIn('https://www.nuwainfo.com/zh-hant/', locations)
+            self.assertIn('https://www.nuwainfo.com/zh-hant/blog/', locations)
+            self.assertNotIn('https://www.nuwainfo.com/zh-hant/blog/search/', locations)
+            self.assertNotIn('https://www.nuwainfo.com/zh-hant/14_blog/', locations)
+            self.assertNotIn('https://www.nuwainfo.com/en/', locations)
+            self.assertNotIn('https://www.nuwainfo.com/zh-hans/', locations)
+            self.assertTrue(all(url.startswith('https://www.nuwainfo.com/') for url in locations))
+
+            for locale in ('zh-hant', 'en', 'zh-hans'):
+                key = f'/{locale}/blog/?page=2'
+                target = unquote(renderer.routes.listingPages[key]).lstrip('/')
+                asset = site / target
+                if asset.is_dir():
+                    asset /= 'index.html'
+                elif not asset.is_file():
+                    asset = asset.with_suffix('.html')
+
+                second = BeautifulSoup(asset.read_text(encoding='utf-8'), 'html.parser')
+                canonical = second.select_one('link[rel="canonical"]')['href']
+                self.assertEqual('https://www.nuwainfo.com/zh-hant/blog/?page=2', canonical)
+
+            self.assertIn('https://www.nuwainfo.com/zh-hant/blog/?page=2', locations)
+            self.assertFalse(any('.html' in urlsplit(url).path for url in locations),
+                             'Public sitemap must not expose capture filenames')
+
+            self.assertEqual(101, len([url for url in locations
+                                      if urlsplit(url).path.startswith('/zh-hant/blog/')
+                                      and urlsplit(url).path.count('/') == 4
+                                      and not urlsplit(url).query]))
+
+            robots = (site / 'robots.txt').read_text(encoding='utf-8')
+            self.assertIn('Sitemap: https://www.nuwainfo.com/sitemap.xml', robots)
+            self.assertNotIn('Disallow: /', robots)
+            self.assertNotIn('noindex', (site / '_headers').read_text(encoding='utf-8'))
+
+            self.assertIn('https://www.nuwainfo.com/', (site / 'zh-hant/feed.xml').read_text(encoding='utf-8'))

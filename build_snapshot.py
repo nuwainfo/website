@@ -7,13 +7,23 @@ introduced one page at a time *after* the baseline is approved.
 from __future__ import annotations
 from pathlib import Path
 import re
-import shutil
 
 from nuwa_cms import Renderer, SiteBuilder
+from BlogCatalog import BlogCatalog
+from BlogDiscovery import BlogDiscovery
+from BlogSearch import BlogSearch
+from BlogSidebar import BlogSidebar
+from FontAssets import FontAssets
+from LegacyRoutes import LegacyRoutes
+from LocalePages import LocalePages
+from PublicSite import PublicSite
+from PublicPolicy import PublicPolicy
+from ProductionMetadata import ProductionMetadata
 from LicensedAssets import LicensedAssets
 from NuwaArticleCatalog import NuwaArticleCatalog
 from SiteConfig import NuwaSiteConfig
 from SitePublishing import SitePublishing
+from SocialLinks import SocialLinks
 from SnapshotArchive import SnapshotArchive
 from markdown_overlay import MarkdownOverlay
 from strip_blog_engagement import remove_engagement
@@ -33,6 +43,7 @@ def normalize_static_urls(site: Path):
         (re.compile(r'(?P<q>["\'])(?:\.\./)+(ajax\.googleapis\.com|www\.prismglobalmarketing\.com)/'),r'\g<q>/\2/'),
     ]
     checked=0
+
     for page in site.rglob('*.html'):
         if not page.is_file():continue
         body=page.read_text(encoding='utf-8',errors='replace')
@@ -40,9 +51,11 @@ def normalize_static_urls(site: Path):
         for pat,repl in expressions:new=pat.sub(repl,new)
         if new!=body:page.write_text(new,encoding='utf-8')
         checked+=1
+
     required=('css/vendors/Bootstrap/bootstrap.min.css','css/plugins/navigation.min.css','css/main.css','css/theme-font.min.css','css/MyStyle.css')
     missing=[p for p in required if not (site/'static'/p).is_file()]
     if missing:raise AssertionError('Required licensed stylesheets missing: '+', '.join(missing))
+
     home=(site/'zh-hant'/'index.html').read_text(encoding='utf8')
     for p in required:
         if '/static/'+p not in home:raise AssertionError('Wrong stylesheet URL /static/'+p)
@@ -78,8 +91,9 @@ def disable_obsolete_cms_asset_rewriter(site: Path):
 
 
 class SnapshotRenderer(Renderer):
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, *, production=False):
         self.root = root
+        self.production = production
 
     def prepare(self):
         NuwaArticleCatalog.validateSources(self.root, NuwaSiteConfig(self.root).locales)
@@ -96,11 +110,35 @@ class SnapshotRenderer(Renderer):
         pages = archive.extract(site, 'html')
         assets = archive.extract(site, 'assets')
 
-        MarkdownOverlay(self.root, site).apply()
+        config = NuwaSiteConfig(self.root)
+        self.routes = LegacyRoutes(site, config, PublicPolicy(self.root))
+        self.routes.collect()
+
+        overlay = MarkdownOverlay(self.root, site)
+        overlay.applyLegacy()
+
+        self.localePages = LocalePages(self.root, site, self.routes)
+        self.localePages.copyBaseline()
         normalize_static_urls(site)
         disable_obsolete_cms_asset_rewriter(site)
+        FontAssets(self.root, site).apply()
 
         remove_engagement(site)
+        PublicSite(site, self.routes).apply()
+
+        self.blogCatalog = BlogCatalog(self.root, site, self.routes)
+        freshCount = overlay.applyFreshPosts(self.blogCatalog)
+        print(f'Markdown overlays: {freshCount} new locale posts')
+
+        freshPages = (site / locale.prefix / entry.article.route / 'index.html'
+                      for locale in config.locales.values()
+                      for entry in self.blogCatalog.forLocale(locale.key).entries if not entry.historical)
+        PublicSite(site, self.routes).apply(freshPages)
+
+        BlogDiscovery(site, self.blogCatalog, self.routes, overlay).build()
+        BlogSearch(self.root, site, config, self.blogCatalog).build()
+        self.localePages.applyNavigation(BlogSidebar(site, self.blogCatalog),
+                                         SocialLinks(self.blogCatalog, self.routes))
 
         home = site / 'zh-hant' / 'index.html'
         if not home.is_file():
@@ -112,7 +150,10 @@ class SnapshotRenderer(Renderer):
         print(f'HTTrack snapshot ready: {pages} HTML, {assets} assets, {articleCount} blog-related routes')
 
     def publishMetadata(self, output):
-        SitePublishing(self.root, output.directory).writeFeeds()
+        SitePublishing(self.root, output.directory, self.blogCatalog, preview=not self.production).writeFeeds()
+        if self.production:
+            ProductionMetadata(output.directory, self.routes, self.blogCatalog,
+                               self.localePages.fallbackPaths).write()
 
     def writeHostingFiles(self, output):
         site = output.directory
@@ -126,23 +167,22 @@ class SnapshotRenderer(Renderer):
             '<body><h1>404 - Page not found</h1><p><a href="/zh-hant/">Home</a></p></body></html>\n',
             encoding='utf-8',
         )
-        (site / 'robots.txt').write_text('User-agent: *\nDisallow: /\n', encoding='utf8')
-        (site / '_headers').write_text('/*\n  X-Robots-Tag: noindex, nofollow\n', encoding='utf8')
+        robots = 'User-agent: *\nDisallow: /\n'
+        headers = '/*\n  X-Robots-Tag: noindex, nofollow\n'
+        if self.production:
+            config = NuwaSiteConfig(self.root)
+            robots = f'User-agent: *\nAllow: /\nSitemap: {config.siteURL}sitemap.xml\n'
+            headers = '/*\n  X-Content-Type-Options: nosniff\n'
 
-        # Preview-only: point dynamic shopping links to the still-live Django site.
-        # REMOVE/REPLACE before production DNS cutover to avoid a redirect loop.
-        (site / '_redirects').write_text('/shop/* https://www.nuwainfo.com/shop/:splat 302\n', encoding='utf8')
+        (site / 'robots.txt').write_text(robots, encoding='utf8')
+        (site / '_headers').write_text(headers, encoding='utf8')
 
-        # Shop is a separate dynamic service, not a usable part of a static snapshot.
-        # An HTML link in the snapshot may still point to /shop; do not generate a fake checkout.
-        for banned in ('shop', 'captcha', 'cdn-cgi'):
-            target = site / banned
-            if target.exists():
-                shutil.rmtree(target)
+        (site / '_redirects').write_text('# Legacy public routes are handled by the Pages worker.\n', encoding='utf8')
+        self.routes.writeWorker(self.root, production=self.production)
 
 
-def build():
-    site = SiteBuilder(ROOT / 'site', SnapshotRenderer(ROOT)).build()
+def build(*, production=False):
+    site = SiteBuilder(ROOT / 'site', SnapshotRenderer(ROOT, production=production)).build()
     print('Site output:', site)
 
 

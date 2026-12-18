@@ -82,11 +82,14 @@ jobs:
         run: python -m tests.AcceptanceSuites
       - name: Audit captured company content and provenance
         run: python tools/audit_content.py
-      - uses: actions/upload-artifact@v4
-        if: github.event_name == 'push' || github.event_name == 'pull_request'
-        with:
-          name: nuwainfo-1to1-preview
-          path: site/
+      - name: Record validated build provenance
+        shell: bash
+        run: |
+          set -o pipefail
+          echo "Validated commit: $(git rev-parse HEAD)"
+          echo "Validated tree: $(git rev-parse HEAD^{tree})"
+          echo "Validated site file manifest SHA-256:"
+          find site -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum --zero | sha256sum
   editorial:
     needs: resolve
     runs-on: ubuntu-latest

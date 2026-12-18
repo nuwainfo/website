@@ -1,0 +1,64 @@
+{
+  "redirects": {
+    "pricing-tables/": "#pricing",
+    "seo-analysis/": "service/seo/",
+    "14_blog/": "blog/",
+    "blog/tag/Landing-Page/": "blog/tag/Landing/",
+    "blog/tag/LINE-行銷/": "blog/category/LINE行銷-2-1/",
+    "blog/tag/Email-行銷/": "blog/tag/Email/",
+    "blog/CP值超高行銷法！集客式行銷的第一步：吸引你的顧客/": "blog/CP值超高行銷法-集客式行銷的第一步-吸引你的顧客/"
+  },
+  "retired": [
+    "our-clients/",
+    "testimonials/",
+    "single-post-no-stunning/",
+    "error-page-404/",
+    "thank/"
+  ],
+  "category_parents": {
+    "網站": [
+      "網路"
+    ],
+    "網頁": [
+      "網路"
+    ],
+    "Email": [
+      "網路"
+    ],
+    "Django CMS": [
+      "網路"
+    ],
+    "部落格": [
+      "內容行銷",
+      "行銷"
+    ],
+    "內容行銷": [
+      "行銷"
+    ],
+    "觀念": [
+      "行銷"
+    ],
+    "電子報": [
+      "行銷"
+    ],
+    "集客式行銷": [
+      "行銷"
+    ],
+    "LINE行銷": [
+      "行銷"
+    ],
+    "演化行銷": [
+      "行銷"
+    ],
+    "品牌行銷": [
+      "行銷"
+    ]
+  },
+  "unavailable_images": [
+    "https://lh6.googleusercontent.com/GyC-_6Zsu8l0CNuigYFZCM--kyazLVnJ35TDfXH_xHnOGqmrFsjz1--cmpYS7H3Z1gXP_5s98FojDuwUF5uTl2yVe0XABuNRtshmocRqSG7CdV8eaycLOwtluFwKRLSWWQLw27-O",
+    "https://lh3.googleusercontent.com/sSD1yyJjMPN_MBuBQ086EQBsXXkfDXSvviWHsUw6sDBnjViIX7o-TDWY_-0Wg5Lo5VW4SkIa0dfVvchVyXDb2alQlIKIB0W8Z4Le-wG34Pouj4T2mMibbU9NLhmOOYqLO9WjUoSK"
+  ],
+  "root_aliases": [
+    "14_blog/"
+  ]
+}
