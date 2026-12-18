@@ -9,5 +9,9 @@ ul.article-info a.postTag {
 }
 
 .post-details-content .nuwa-article-body p {
-    margin: 0 0 1.5em;
+    margin: 0 0 2.5em;
+}
+
+.post-details-content .nuwa-article-body p:last-child {
+    margin-bottom: 0;
 }

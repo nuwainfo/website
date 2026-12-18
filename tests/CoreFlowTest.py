@@ -189,8 +189,10 @@ class CoreFlowTest(BrowserTestBase):
 
         paragraphs = self.browser.find_elements(By.CSS_SELECTOR, 'article.entry .nuwa-article-body > p')
         self.assertGreaterEqual(len(paragraphs), 2)
-        self.assertGreater(float(paragraphs[0].value_of_css_property('margin-bottom').removesuffix('px')), 0,
-                           'Paragraphs must have visible separation')
+        fontSize = float(paragraphs[0].value_of_css_property('font-size').removesuffix('px'))
+        marginBottom = float(paragraphs[0].value_of_css_property('margin-bottom').removesuffix('px'))
+        self.assertGreaterEqual(marginBottom, fontSize * 2,
+                                'Paragraphs must have an extra blank line of visual separation')
 
     def _assertDiscovery(self, title):
         cards = self.browser.find_elements(By.CSS_SELECTOR, '.posts-wrapper article.entry')
