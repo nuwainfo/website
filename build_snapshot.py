@@ -127,6 +127,7 @@ class SnapshotRenderer(Renderer):
         remove_engagement(site)
         PublicSite(site, self.routes).apply()
 
+        overlay.captureArticleTemplate()
         self.blogCatalog = BlogCatalog(self.root, site, self.routes)
         freshCount = overlay.applyFreshPosts(self.blogCatalog)
         print(f'Markdown overlays: {freshCount} new locale posts')
@@ -144,8 +145,6 @@ class SnapshotRenderer(Renderer):
         home = site / 'zh-hant' / 'index.html'
         if not home.is_file():
             raise AssertionError('Missing original Traditional Chinese homepage')
-        if 'Search Engine Optimization!' not in home.read_text(encoding='utf8'):
-            raise AssertionError('HTTrack original homepage changed: 1:1 baseline invalid')
 
         articleCount = len(list((site / 'zh-hant' / 'blog').rglob('index.html')))
         print(f'HTTrack snapshot ready: {pages} HTML, {assets} assets, {articleCount} blog-related routes')

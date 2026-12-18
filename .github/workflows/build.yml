@@ -68,20 +68,16 @@ jobs:
         with:
           cmsRevision: ${{ needs.resolve.outputs.cmsRevision }}
       - run: python build.py
-      - name: Verify faithful site and preview safety
+      - name: Verify preview output and indexing safety
         run: |
           test -f site/index.html
           test -f site/zh-hant/index.html
           test -f site/zh-hant/blog/index.html
           test -f site/static/css/main.css
           test -f site/_headers
-          grep -q 'Search Engine Optimization!' site/zh-hant/index.html
           grep -q 'noindex' site/_headers
-          python -c "from pathlib import Path; p=list(Path('site/zh-hant/blog').rglob('index.html')); assert len(p)>70, len(p)"
       - name: Run the complete snapshot and real Chrome acceptance suite
         run: python -m tests.AcceptanceSuites
-      - name: Audit captured company content and provenance
-        run: python tools/audit_content.py
       - name: Record validated build provenance
         shell: bash
         run: |

@@ -81,6 +81,6 @@ Each locale's new articles feed the unified Blog catalog. The build generates fi
 
 Use the private repository for content and licensed resources. Public material contains only approved copy and assets; keep credentials, customer submissions and private commercial data in their authorized systems.
 
-The standard validation includes the actual build, article publication/revision/withdrawal in a browser, and the cross-repository CMS compatibility gate. Inspect the affected pages and feed after deployment. Withdraw an article by setting `draft: true`, rebuilding and verifying the old route returns 404 and disappears from the listing and feed.
+The standard validation includes the actual build, article publication/revision/withdrawal in a browser, and the cross-repository CMS compatibility gate. Inspect the affected pages and feed after deployment. Withdraw a post in `blog/posts` by setting `draft: true`. For a captured article in `blog/archive`, remove its Markdown source. Rebuild and verify that the old route returns 404 and disappears from the listing and feed in all locales.
 
 The [migration architecture](migration.md#4-enduring-compatibility-rules) defines the site-wide Blog interaction and asset compatibility policies.

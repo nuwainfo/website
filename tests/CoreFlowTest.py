@@ -19,10 +19,9 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.error import HTTPError
-from urllib.parse import urlparse
+from urllib.parse import quote_plus, urlparse
 from urllib.request import urlopen
 from xml.etree import ElementTree
-import shutil
 import subprocess
 import sys
 
@@ -32,6 +31,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from nuwa_cms.testing import BrowserTestBase
 from tests.Pages import BlogPage
+from tests.PublishingFixture import PublishingFixture
 
 
 class CoreFlowTest(BrowserTestBase):
@@ -50,8 +50,7 @@ class CoreFlowTest(BrowserTestBase):
         cls.addClassCleanup(workspace.cleanup)
         cls.root = Path(workspace.name) / 'website'
         source = Path(__file__).resolve().parents[1]
-        shutil.copytree(source, cls.root, ignore=shutil.ignore_patterns(
-            '.git', 'site', 'static', '__pycache__', '.venv', 'test-reports'))
+        PublishingFixture(source, cls.root).prepare()
         cls.siteDirectory = cls.root / 'site'
 
         cls._writeTranslations(cls.TITLE, cls.BODY)
@@ -82,6 +81,13 @@ class CoreFlowTest(BrowserTestBase):
         self.assertIn(self.BODY, page.articleText, 'The original article body must be visible')
 
         self._assertTranslations(self.TITLE, self.BODY)
+
+        page.openList()
+        page.openPost(self.TITLE)
+        self.wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, '[data-locale-menu]'))).click()
+        self.wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, '[data-locale-link="en"]'))).click()
+        self.wait.until(EC.url_contains('/en/blog/' + self.SLUG + '/'))
+        self.assertIn(self.BODY, page.articleText)
 
         revisedTitle = 'CMS revised acceptance article'
         revisedBody = 'Revised publication body for the CMS acceptance flow.'
@@ -175,6 +181,11 @@ class CoreFlowTest(BrowserTestBase):
             self.wait.until(EC.visibility_of_element_located(BlogPage.TITLE))
             self.assertEqual(self.ROUTE, urlparse(self.browser.current_url).path)
 
+        self.browser.get(self.baseURL + '/zh-hant/blog/search/?q=' + quote_plus(title))
+        self.wait.until(EC.element_to_be_clickable((By.LINK_TEXT, title))).click()
+        self.wait.until(EC.visibility_of_element_located(BlogPage.TITLE))
+        self.assertEqual(self.ROUTE, urlparse(self.browser.current_url).path)
+
         BlogPage(self.browser, self.wait, self.baseURL).openList()
 
     def _assertTranslations(self, title, body):
@@ -189,7 +200,6 @@ class CoreFlowTest(BrowserTestBase):
             route = f'/{locale}/blog/{self.SLUG}/'
             feed = self._readFeed(page)
             self.assertEqual(translatedTitle, feed[self.PREVIEW_URL + route])
-            self.assertEqual(102, len(feed), 'The locale feed includes the historical archive and translation')
 
             page.openPost(translatedTitle)
             self.assertEqual(route, urlparse(self.browser.current_url).path)

@@ -17,6 +17,8 @@ class MarkdownOverlay:
         self.root = root
         self.site = site
         self.markdown = mistune.create_markdown(escape=False, plugins=['table', 'strikethrough'])
+        self.articleTemplate = None
+        self.navigationTemplate = None
 
     def _changed(self, p:Path, hashes:dict)->bool:
         return hashlib.sha256(p.read_bytes()).hexdigest()!=hashes.get(p.relative_to(self.root).as_posix())
@@ -79,6 +81,20 @@ class MarkdownOverlay:
                 return d
 
         raise RuntimeError('No captured blog detail template found')
+
+    def captureArticleTemplate(self):
+        self.articleTemplate = self._blogDetailTemplate()
+
+        for path in sorted((self.site / 'zh-hant/blog').glob('*/index.html')):
+            document = self._readDocument(path)
+            if (document.select_one('article.entry .post-details-content') and
+                    document.select_one('h2.post-title') and
+                    document.select_one('.post-pagination .btn-prev-wrap') and
+                    document.select_one('.post-pagination .btn-next-wrap')):
+                self.navigationTemplate = document
+                return
+
+        raise RuntimeError('No captured article template with navigation found')
 
     def _articleMetadataLines(self, meta):
         categories=meta.get('categories') or []
@@ -183,7 +199,7 @@ class MarkdownOverlay:
 
     def applyFreshPosts(self, catalog):
         total = 0
-        sample = self._blogDetailTemplate()
+        sample = self.articleTemplate or self._blogDetailTemplate()
         for locale in catalog.config.locales.values():
             available = [entry.article for entry in catalog.forLocale(locale.key).ordered
                          if not entry.historical]

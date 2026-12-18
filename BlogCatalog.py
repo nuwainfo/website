@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 from dataclasses import dataclass
+import shutil
 from urllib.parse import unquote, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
@@ -49,7 +50,7 @@ class LocaleBlogCatalog:
         return self._groups
 
     def _indexGroups(self):
-        result = defaultdict(list)
+        result = defaultdict(list, {'blog/': []})
         for entry in self.ordered:
             result['blog/'].append(entry)
             for group in entry.groups:
@@ -158,11 +159,18 @@ class BlogCatalog:
 
             sources[article.route] = article
 
-        if set(sources) != set(self.legacyCards):
-            raise ValueError('Historical Markdown and captured article identities differ')
+        missing = set(sources) - set(self.legacyCards)
+        if missing:
+            raise ValueError(f'Historical articles have no captured page: {sorted(missing)}')
+
+        for route in set(self.legacyCards) - set(sources):
+            for locale in self.config.locales.values():
+                article = self.site / locale.prefix / route
+                if article.is_dir():
+                    shutil.rmtree(article)
 
         self.historical = [BlogEntry(sources[route], tuple(memberships[route]), True, card)
-                           for route, card in self.legacyCards.items()]
+                           for route, card in self.legacyCards.items() if route in sources]
 
     def _group(self, kind, label):
         key = kind, label.casefold()

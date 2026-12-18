@@ -125,7 +125,7 @@ class BlogDiscovery:
             base = self.site / locale.prefix / group / 'index.html'
             isNew = not base.is_file()
             template = defaultTemplate if isNew else base.read_text(encoding='utf-8')
-            total = ceil(len(entries) / self.PAGE_SIZE)
+            total = max(1, ceil(len(entries) / self.PAGE_SIZE))
 
             for number in range(1, total + 1):
                 path = self.routes.registerListing(locale, group, number)
@@ -148,7 +148,13 @@ class BlogDiscovery:
             if all(links):
                 return dict(zip(('prev', 'next'), map(str, links)))
 
-        raise ValueError('Missing original article navigation template')
+        document = self.overlay.navigationTemplate
+        links = [document.select_one('.post-pagination .btn-' + name + '-wrap')
+                 for name in ('prev', 'next')]
+        if not all(links):
+            raise ValueError('Missing article navigation template')
+
+        return dict(zip(('prev', 'next'), map(str, links)))
 
     def _renderNeighbors(self, locale, view):
         ordered = view.recent
