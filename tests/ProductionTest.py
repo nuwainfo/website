@@ -78,6 +78,13 @@ class ProductionTest(TestCase):
 
                 second = BeautifulSoup(asset.read_text(encoding='utf-8'), 'html.parser')
                 self.assertEqual(1, len(second.head.select(f'script[src="{analytics.LOADER}"]')))
+                first = BeautifulSoup((site / locale / 'blog/index.html').read_text(encoding='utf-8'),
+                                      'html.parser')
+                firstTitles = {item.get_text(strip=True) for item in first.select('article.entry h2.post-title')}
+                secondTitles = {item.get_text(strip=True) for item in second.select('article.entry h2.post-title')}
+                self.assertEqual(5, len(firstTitles))
+                self.assertTrue(secondTitles, 'Page two must contain the remaining fixture articles')
+                self.assertTrue(firstTitles.isdisjoint(secondTitles), 'Pagination must not repeat articles')
                 canonical = second.select_one('link[rel="canonical"]')['href']
                 self.assertEqual(f'https://www.nuwainfo.com/{locale}/blog/?page=2', canonical)
 
