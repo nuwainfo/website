@@ -217,10 +217,12 @@ class CoreFlowTest(BrowserTestBase):
         self.browser.get(self.baseURL + '/zh-hant/blog/search/?q=' + quote_plus(title))
         self.assertEqual(1, len(self.browser.find_elements(By.CSS_SELECTOR, 'script[src="/static/js/locale-switcher.js"]')),
                          'The search page must load the locale switcher script once')
+
         with urlopen(self.baseURL + '/zh-hant/blog/search/index.json', timeout=10) as response:
             searchPayload = response.read().decode('utf-8')
         self.assertNotIn('Share on Facebook', searchPayload,
                          'Search excerpts must exclude injected social share links')
+
         self.wait.until(EC.element_to_be_clickable((By.LINK_TEXT, title))).click()
         self.wait.until(EC.visibility_of_element_located(BlogPage.TITLE))
         self.assertEqual(self.ROUTE, urlparse(self.browser.current_url).path)

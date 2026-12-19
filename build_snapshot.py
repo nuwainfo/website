@@ -178,6 +178,7 @@ class SnapshotRenderer(Renderer):
             '<body><h1>404 - Page not found</h1><p><a href="/zh-hant/">Home</a></p></body></html>\n',
             encoding='utf-8',
         )
+
         robots = 'User-agent: *\nDisallow: /\n'
         headers = '/*\n  X-Robots-Tag: noindex, nofollow\n'
         if self.production:

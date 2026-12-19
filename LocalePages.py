@@ -49,7 +49,6 @@ class PageNavigation:
             path = unquote(resolved.path)
             if path.startswith('/zh/'):
                 path = self.config.locales[self.config.defaultLocale].path + path[len('/zh/'):]
-
             if path in ('/', '/index.html'):
                 localized = locale.path
             else:
@@ -101,11 +100,11 @@ class PageNavigation:
                 link['data-preserve-location'] = ''
             if choice.key == locale.key:
                 link['aria-current'] = 'true'
-
             link.string = self.config.localeLabels[choice.key]
             menu.append(link)
 
         switcher.append(menu)
+
         if document.select_one(f'script[src="{self.SCRIPT_SRC}"]') is None:
             script = document.new_tag('script', src=self.SCRIPT_SRC, defer=True)
             document.body.append(script)
@@ -121,6 +120,7 @@ class PageNavigation:
         self.sidebar.applyDocument(document, locale)
         self.social.applyDocument(document, relative, locale)
         self._applySwitcher(document, relative, locale)
+
         return True
 
 

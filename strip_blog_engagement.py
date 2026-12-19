@@ -21,6 +21,7 @@ class BlogEngagement:
             return False
 
         changed = False
+
         for node in list(document.select(cls.SELECTOR)):
             if node.parent is not None:
                 node.decompose()

@@ -108,7 +108,6 @@ class BlogDiscovery:
             if current:
                 link['class'].append('current')
                 link['aria-current'] = 'page'
-
             link.string = str(label)
             nav.append(link)
 
@@ -122,7 +121,6 @@ class BlogDiscovery:
         for page in visible:
             if previous and page > previous + 1:
                 append('…', previous + 1)
-
             append(page, page, page == number)
             previous = page
 

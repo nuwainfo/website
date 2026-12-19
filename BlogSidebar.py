@@ -36,6 +36,7 @@ class BlogSidebar:
             return cached
 
         items = []
+
         for group, entries in groups.items():
             if not group.startswith('blog/category/'):
                 continue
@@ -66,6 +67,7 @@ class BlogSidebar:
 
         factory = HTMLDocument.parseFragment('')
         items = []
+
         for group in ['blog/', *[key for key in groups if key.startswith('blog/tag/')]]:
             item = factory.new_tag('li')
             anchor = factory.new_tag('a', href=self._url(locale, group))
@@ -89,6 +91,7 @@ class BlogSidebar:
             return cached
 
         items = []
+
         for entry in entries[:5]:
             article = entry.article
             item = HTMLDocument.parseFragment(template).select_one('.latest-news-wrap')
@@ -100,8 +103,8 @@ class BlogSidebar:
             for node in list(reading.contents):
                 if node.name != 'svg':
                     node.extract()
-
             reading.append(' ' + str(article.publishedDate))
+
             items.append(item)
 
         result = tuple(items)
