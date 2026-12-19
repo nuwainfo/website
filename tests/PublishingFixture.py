@@ -35,16 +35,22 @@ class PublishingFixture:
             listing = BeautifulSoup(original.read('zh-hant/blog/index.html'), 'html.parser')
             cards = listing.select('.posts-wrapper article.entry.post-standard h2.post-title a[href]')
             if not cards:
-                raise ValueError('The captured listing must provide an article template')
+                raise ValueError('The baseline listing must provide an article template')
 
             detail = self._detailTemplate(original, cards)
             details = self._writeArticles(cards, detail)
-            payload = self._makeCapture(original, listing, details)
+            payload = self._packPages(original, listing, details)
 
-        self._writeCapture(payload)
+        self._writeBaseline(payload)
+
+        routePath = self.root / 'data/legacy-routes.json'
+        routes = json.loads(routePath.read_text(encoding='utf-8'))
+        routes['pages'] = {}
+        routes['capture_links'] = {}
+        routePath.write_text(json.dumps(routes), encoding='utf-8')
 
     def _copySource(self):
-        ignored = ['.git', '.deps', 'site', 'static', '__pycache__', '.venv', 'test-reports']
+        ignored = ['.git', '.deps', 'site', 'static', '__pycache__', '.venv', 'test-reports', '.site-build-*', '.site-backup-*']
         if self.root.resolve().is_relative_to(self.source.resolve()):
             ignored.append(self.root.resolve().relative_to(self.source.resolve()).parts[0])
 
@@ -67,7 +73,7 @@ class PublishingFixture:
                     '.post-pagination .btn-next-wrap'):
                 return candidate
 
-        raise ValueError('The captured listing must provide an article navigation template')
+        raise ValueError('The baseline listing must provide an article navigation template')
 
     def _writeArticles(self, cards, detail):
         template = deepcopy(cards[0].find_parent('article'))
@@ -98,7 +104,7 @@ class PublishingFixture:
         return details
 
     @staticmethod
-    def _makeCapture(original, listing, details):
+    def _packPages(original, listing, details):
         output = io.BytesIO()
         with ZipFile(output, 'w', ZIP_DEFLATED) as reduced:
             for name in original.namelist():
@@ -114,7 +120,7 @@ class PublishingFixture:
 
         return output.getvalue()
 
-    def _writeCapture(self, payload):
+    def _writeBaseline(self, payload):
         for path in self.snapshot.glob('html-*.part'):
             path.unlink()
 

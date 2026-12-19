@@ -17,7 +17,7 @@ Markdown 是用純文字寫文章的格式。GitHub 是保存內容與程式碼�
 | 了解網站組成和維護規則 | [網站架構](docs/migration.md) |
 | 執行測試或修改程式 | [測試指南](TESTING.md) |
 | 查看部署與還原方式 | [部署與還原](docs/cutover-checklist.md) |
-| 維護原網站擷取資料 | [來源資料維護](docs/source-import.md) |
+| 了解官網基底與來源 | [來源資料維護](docs/source-import.md) |
 | 評估舊系統退役 | [舊系統與服務依賴](docs/legacy-system-audit.md) |
 
 ## First-time setup

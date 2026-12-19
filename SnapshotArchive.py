@@ -1,4 +1,4 @@
-"""Read the original captured website source packs."""
+"""Restore verified corporate baseline packs."""
 
 import hashlib
 import io
@@ -12,22 +12,19 @@ class SnapshotArchive:
         self.directory = root / '.snapshot'
 
     def _readPack(self, category):
-        pieces = sorted(self.directory.glob(f'{category}-[0-9][0-9][0-9].part'))
-        if not pieces:
-            raise FileNotFoundError(f'Missing .snapshot/{category}-NNN.part; see docs/source-import.md')
+        manifest = json.loads((self.directory / 'manifest.json').read_text(encoding='utf-8'))
+        details = manifest[category]
+        packed = b''.join((self.directory / name).read_bytes() for name in details['parts'])
 
-        packed = b''.join(part.read_bytes() for part in pieces)
-        manifestPath = self.directory / 'manifest.json'
-        if manifestPath.is_file():
-            details = json.loads(manifestPath.read_text(encoding='utf8')).get(category, {})
-            if details.get('sha256') != hashlib.sha256(packed).hexdigest():
-                raise ValueError(f'Corrupted {category} snapshot source parts')
+        if details['sha256'] != hashlib.sha256(packed).hexdigest():
+            raise ValueError(f'Corrupted {category} snapshot source parts')
 
         return packed
 
-    def extract(self, site: Path, category: str) -> int:
+    def extract(self, site: Path, category: str, *, transform=None) -> int:
         packed = self._readPack(category)
         count = 0
+
         with ZipFile(io.BytesIO(packed)) as archive:
             for member in archive.infolist():
                 if member.is_dir():
@@ -39,7 +36,8 @@ class SnapshotArchive:
                     raise ValueError(f'Invalid snapshot path {name}')
 
                 destination.parent.mkdir(parents=True, exist_ok=True)
-                destination.write_bytes(archive.read(member))
+                payload = archive.read(member)
+                destination.write_bytes(transform(payload) if transform is not None else payload)
                 count += 1
 
         return count

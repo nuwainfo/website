@@ -69,7 +69,7 @@ class MarkdownOverlay:
                 crumb=doc.select_one('.crumina-stunning-header .breadcrumbs-item.trail-end > span:last-child')
                 if crumb: crumb.string=title
 
-            self._writeDocument(dest,doc);touched.append(str(dest.relative_to(self.site)))
+            self._writeDocument(dest,doc);touched.append(dest)
 
         return touched
 
@@ -164,7 +164,7 @@ class MarkdownOverlay:
             doc=self._readDocument(dest)
             self._changeArticle(doc,meta,body)
             self._writeDocument(dest,doc)
-            touched.append(slug)
+            touched.append(dest)
 
         return touched
 
@@ -232,4 +232,6 @@ class MarkdownOverlay:
 
         pages = self._overlayPages(hashes)
         posts = self._overlayArchive(hashes)
+
         print(f'Markdown overlays: {len(pages)} pages, {len(posts)} legacy articles edited')
+        return pages + posts
