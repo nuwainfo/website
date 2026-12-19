@@ -135,17 +135,17 @@ class CoreFlowTest(BrowserTestBase):
         finally:
             broken.unlink()
 
-        # A damaged baseline must not replace the reader's last complete site.
-        archive = next(iter(sorted((self.root / '.snapshot').glob('html-*.part'))))
+        # A damaged page source must not replace the reader's last complete site.
+        archive = self.root / 'content/corporate/blog/00.jsonl'
         originalSize = archive.stat().st_size
         with archive.open('ab') as stream:
-            stream.write(b'corrupted snapshot source')
+            stream.write(b'not a JSON page record\n')
 
         try:
             result = subprocess.run([sys.executable, 'build.py'], cwd=self.root,
                                     capture_output=True, text=True)
-            self.assertNotEqual(result.returncode, 0, 'Corrupted snapshot sources must fail rendering')
-            self.assertIn('Corrupted html snapshot', result.stderr, 'Failure must report the corrupted source')
+            self.assertNotEqual(result.returncode, 0, 'Corrupted page sources must fail rendering')
+            self.assertIn('content/corporate/blog/00.jsonl', result.stderr, 'Failure must identify the corrupted page source')
 
             page.openList()
             page.openPost(revisedTitle)

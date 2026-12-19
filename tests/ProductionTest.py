@@ -10,7 +10,7 @@ from xml.etree import ElementTree
 from bs4 import BeautifulSoup
 from nuwa_cms import SiteBuilder, Sitemap
 
-from build_snapshot import SnapshotRenderer
+from CorporateRenderer import CorporateRenderer
 from PublicAnalytics import PublicAnalytics
 from SiteConfig import NuwaSiteConfig
 from tests.PublishingFixture import PublishingFixture
@@ -23,7 +23,7 @@ class ProductionTest(TestCase):
             fixture = Path(directory) / 'fixture'
             PublishingFixture(root, fixture).prepare()
             site = Path(directory) / 'site'
-            renderer = SnapshotRenderer(fixture, production=True)
+            renderer = CorporateRenderer(fixture, production=True)
             SiteBuilder(site, renderer).build()
 
             home = BeautifulSoup((site / 'zh-hant/index.html').read_text(encoding='utf-8'),
@@ -106,7 +106,7 @@ class ProductionTest(TestCase):
             self.assertIn('https://www.nuwainfo.com/', (site / 'zh-hant/feed.xml').read_text(encoding='utf-8'))
 
             (fixture / 'content/zh-hant/blog/archive/fixture-article-1.md').unlink()
-            SiteBuilder(site, SnapshotRenderer(fixture, production=True)).build()
+            SiteBuilder(site, CorporateRenderer(fixture, production=True)).build()
             for locale in ('zh-hant', 'en', 'zh-hans'):
                 route = f'{locale}/blog/fixture-article-1/'
                 self.assertFalse((site / route / 'index.html').exists(), route)
@@ -121,7 +121,7 @@ class ProductionTest(TestCase):
             for article in archive.glob('*.md'):
                 article.unlink()
 
-            SiteBuilder(site, SnapshotRenderer(fixture, production=True)).build()
+            SiteBuilder(site, CorporateRenderer(fixture, production=True)).build()
             for locale in ('zh-hant', 'en', 'zh-hans'):
                 listing = BeautifulSoup((site / locale / 'blog/index.html').read_text(encoding='utf-8'),
                                         'html.parser')
@@ -135,7 +135,7 @@ class ProductionTest(TestCase):
                 'description: Test article\nstatus: published\n'
                 'featured_image: /assets/publishing-test.png\n'
                 '---\n\nNew article body.\n', encoding='utf-8')
-            SiteBuilder(site, SnapshotRenderer(fixture, production=True)).build()
+            SiteBuilder(site, CorporateRenderer(fixture, production=True)).build()
             page = site / 'zh-hant/blog/new-article/index.html'
             article = BeautifulSoup(page.read_text(encoding='utf-8'), 'html.parser')
             self.assertIn('New article body.', article.get_text())

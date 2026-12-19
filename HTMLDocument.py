@@ -8,6 +8,7 @@ from bs4 import BeautifulSoup
 class HTMLDocument:
     PARSER = 'lxml'
     FRAGMENT_PARSER = 'html.parser'
+    _TEMPLATE_SPACING_TAGS = {'div', 'pre', 'textarea'}
     _REFRESH_PATTERN = re.compile(r'^refresh$', re.I)
 
     @classmethod
@@ -17,6 +18,10 @@ class HTMLDocument:
     @classmethod
     def parseFragment(cls, markup):
         return BeautifulSoup(markup, cls.FRAGMENT_PARSER)
+
+    @classmethod
+    def parseTemplatedFragment(cls, markup):
+        return BeautifulSoup(markup, cls.FRAGMENT_PARSER, preserve_whitespace_tags=cls._TEMPLATE_SPACING_TAGS)
 
     @classmethod
     def read(cls, path):

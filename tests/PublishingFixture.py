@@ -1,17 +1,15 @@
 """Create a small, isolated site for real publishing lifecycle tests."""
 
-from copy import deepcopy
 from base64 import b64decode
-import hashlib
-import io
+from copy import deepcopy
 import json
 from pathlib import Path
 import shutil
-from urllib.parse import unquote, urlsplit
-from zipfile import ZIP_DEFLATED, ZipFile
 
-from bs4 import BeautifulSoup
 import yaml
+
+from CorporateRecords import CorporateRecords
+from HTMLDocument import HTMLDocument
 
 
 class PublishingFixture:
@@ -25,29 +23,29 @@ class PublishingFixture:
     def __init__(self, source, root):
         self.source = Path(source)
         self.root = Path(root)
-        self.snapshot = self.root / '.snapshot'
+        self.corporate = self.root / 'content/corporate'
         self.archive = self.root / 'content/zh-hant/blog/archive'
 
     def prepare(self):
         self._copySource()
-        packed = b''.join(path.read_bytes() for path in sorted(self.snapshot.glob('html-*.part')))
-        with ZipFile(io.BytesIO(packed)) as original:
-            listing = BeautifulSoup(original.read('zh-hant/blog/index.html'), 'html.parser')
-            cards = listing.select('.posts-wrapper article.entry.post-standard h2.post-title a[href]')
-            if not cards:
-                raise ValueError('The baseline listing must provide an article template')
+        records = CorporateRecords(self.root)
+        blog = list(records.read('blog'))
+        headings = {record['path']: record for record in blog}
+        listing = headings['zh-hant/blog/index.html']
+        builtIn = next(records.read('catalog'))
+        detail = headings['zh-hant/' + builtIn['route'] + 'index.html']
+        syntheticPages, syntheticEntries = self._writeArticles(builtIn, detail)
 
-            detail = self._detailTemplate(original, cards)
-            details = self._writeArticles(cards, detail)
-            payload = self._packPages(original, listing, details)
-
-        self._writeBaseline(payload)
+        self._replaceRecords('blog', [listing, *syntheticPages])
+        self._replaceRecords('catalog', syntheticEntries)
+        redirects = [record for record in records.read('redirects') if not record['path'].startswith('zh/blog/')]
+        self._replaceRecords('redirects', redirects)
 
         routePath = self.root / 'data/legacy-routes.json'
-        routes = json.loads(routePath.read_text(encoding='utf-8'))
+        routes = json.loads(routePath.read_text(encoding='utf8'))
         routes['pages'] = {}
         routes['capture_links'] = {}
-        routePath.write_text(json.dumps(routes), encoding='utf-8')
+        routePath.write_text(json.dumps(routes), encoding='utf8')
 
     def _copySource(self):
         ignored = ['.git', '.deps', 'site', 'static', '__pycache__', '.venv', 'test-reports', '.site-build-*', '.site-backup-*']
@@ -63,70 +61,38 @@ class PublishingFixture:
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(loader, target)
 
-    @staticmethod
-    def _detailTemplate(original, cards):
-        for card in cards:
-            slug = unquote(urlsplit(card['href']).path).removesuffix('index.html').rstrip('/').split('/')[-1]
-            candidate = original.read(f'zh-hant/blog/{slug}/index.html')
-            document = BeautifulSoup(candidate, 'html.parser')
-            if document.select_one('.post-pagination .btn-prev-wrap') and document.select_one(
-                    '.post-pagination .btn-next-wrap'):
-                return candidate
+    def _replaceRecords(self, kind, records):
+        directory = self.corporate / kind
+        for batch in directory.glob('*.jsonl'):
+            batch.unlink()
 
-        raise ValueError('The baseline listing must provide an article navigation template')
+        data = ''.join(json.dumps(record, ensure_ascii=False) + '\n' for record in records)
+        (directory / '00.jsonl').write_text(data, encoding='utf8')
 
-    def _writeArticles(self, cards, detail):
-        template = deepcopy(cards[0].find_parent('article'))
-        container = cards[0].find_parent('article').parent
-        for card in cards:
-            card.find_parent('article').decompose()
-
+    def _writeArticles(self, existing, detail):
         for path in self.archive.glob('*.md'):
             path.unlink()
 
-        details = {}
+        baseCard = HTMLDocument.parseFragment(existing['card']).article
+        pages, catalog = [], []
         for index in range(1, 7):
             slug = f'fixture-article-{index}'
-            metadata = {'slug': slug, 'title': f'Fixture article {index}', 'date': '2020-01-01',
+            route = f'blog/{slug}/'
+            title = f'Fixture article {index}'
+            body = 'Fixture article body.'
+            metadata = {'slug': slug, 'title': title, 'date': '2020-01-01',
                         'description': 'A synthetic test article', 'author': 'Fixture author',
                         'categories': ['Fixture'], 'tags': ['Fixture']}
             path = self.archive / f'{slug}.md'
             path.write_text('---\n' + yaml.safe_dump(metadata, allow_unicode=True) +
-                            '---\n\nFixture article body.\n', encoding='utf-8')
+                            f'---\n\n{body}\n', encoding='utf8')
 
-            entry = deepcopy(template)
-            card = entry.select_one('h2.post-title a[href]')
-            card['href'] = f'{slug}/index.html'
-            card.string = metadata['title']
-            container.append(entry)
-            details[f'zh-hant/blog/{slug}/index.html'] = detail
+            card = deepcopy(baseCard)
+            anchor = card.select_one('h2.post-title a[href]')
+            anchor['href'] = f'/zh-hant/{route}'
+            anchor.string = title
+            catalog.append({'route': route, 'groups': [], 'card': str(card), 'search_title': title,
+                            'search_body': body})
+            pages.append({**detail, 'path': f'zh-hant/{route}index.html', 'edit_source': detail['path']})
 
-        return details
-
-    @staticmethod
-    def _packPages(original, listing, details):
-        output = io.BytesIO()
-        with ZipFile(output, 'w', ZIP_DEFLATED) as reduced:
-            for name in original.namelist():
-                if name.startswith('zh/blog/'):
-                    continue
-                if name == 'zh-hant/blog/index.html':
-                    reduced.writestr(name, str(listing))
-                elif not name.startswith('zh-hant/blog/'):
-                    reduced.writestr(name, original.read(name))
-
-            for name, body in details.items():
-                reduced.writestr(name, body)
-
-        return output.getvalue()
-
-    def _writeBaseline(self, payload):
-        for path in self.snapshot.glob('html-*.part'):
-            path.unlink()
-
-        (self.snapshot / 'html-000.part').write_bytes(payload)
-        manifestPath = self.snapshot / 'manifest.json'
-        manifest = json.loads(manifestPath.read_text(encoding='utf-8'))
-        manifest['html'].update({'sha256': hashlib.sha256(payload).hexdigest(),
-                                 'size': len(payload), 'parts': ['html-000.part']})
-        manifestPath.write_text(json.dumps(manifest), encoding='utf-8')
+        return pages, catalog

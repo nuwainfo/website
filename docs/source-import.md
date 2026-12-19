@@ -1,26 +1,21 @@
-# 官網基底與來源查核
+# 官網範本、資料與資源維護
 
-日常建置直接取用目前版本的基底。不需要匯入 HTTrack、執行舊網站的程式或重新擷取網頁。文章、封面與一般內容修改請依[文章發布指南](content-authoring.md)操作。
+日常發布不需下載、還原或清理外部網站快照。新的文章、封面與既有內容修改請依[文章發布指南](content-authoring.md)。
 
-| 檔案 | 用途 |
+| 位置 | 用途 |
 | --- | --- |
-| `.snapshot/html-*.part` | 已整理的 TopTen HTML 頁面，不含本次新文章、語系補頁、導覽、RSS 或正式索引輸出。 |
-| `.snapshot/assets-*.part`、`.assets/part-*` | 現有的擷取資源與私人授權版型，沿用原有 Git 檔案。 |
-| `baseline-assets/`、`vendor/roboto/` | 已整理的既有腳本及 CSS、保留字型與授權說明。 |
-| `data/legacy-routes.json` | 舊網址別名、擷取分頁路徑與連結對照；本次分頁由文章目錄重新建立。 |
-| `data/markdown-baseline.json` | 比對既有 Markdown 有無修訂；一般編輯不需刷新此檔。 |
+| `templates/corporate/page.html`、`header.html`、`footer.html` | 共用文件版型、頁首與頁尾。既有頁型的少量顯示差異以同一範本的條件維持，例如 Blog 頁首選單內容。 |
+| `templates/corporate/` Blog、轉址元件 | 文章、卡片、列表、鄰文連結、分頁、搜尋和舊網址相容頁面。 |
+| `content/corporate/` | 分批的 JSON Lines 路由、歷史正文及片段、既有分類及標籤對照。歷史正文不是從 Markdown 重新推算；保留與現行網站相同的富文字、媒體、日期和旁欄。 |
+| `resources/legacy-media/`、`.assets/` | 資源分割包及授權版型（保留既有 Git 內容）。媒體包有獨立驗證資訊，不含 HTML 頁面壓縮檔。 |
+| `baseline-assets/`、`vendor/roboto/` | 既有 CSS／JS 修補後檔案、字型及原有授權。 |
+| `data/legacy-routes.json`、`data/public-route-policy.json` | 舊網址、既有分頁與公開政策來源。 |
+| `data/markdown-baseline.json` | 辨識既有歷史文章和企業 Markdown 有無修訂；一般發文不必更新。 |
 
-分割頁面包與資源包的順序和 SHA-256 在 `.snapshot/manifest.json`。網站輸出只含公開頁面與所需資源，並不包含原始壓縮包、路由來源資料或授權版型原始包。私人來源的存取和原授權條件仍適用。
+共用頁首或頁尾變更時，不要批次改寫各頁內容資料。先確認原 TopTen 版型與期望行為，再修改對應的共用範本並檢查代表性頁型。舊分頁記錄與 HTML 片段是仍可開啟的相容內容，不是新的頁型來源；新增文章及列表依目前的目錄與範本直接產生。
 
-## 重現階段 1.2 的基底
+## 來源與回查
 
-原始擷取、歷史匯入紀錄及整理程式仍可由 [階段 1.1 的版本](https://github.com/nuwainfo/website/tree/c65fe0f6cda9833d20057fda1fd921e0348fcd8b) 追溯，無須保留第二條建置路徑。這是重現本次遷移的命令，不是日常發文或更新基底的操作。
+階段 1.2 的已驗證來源保留在 [Git 歷史](https://github.com/nuwainfo/website/tree/cbfae6889e103e4d69f861a9f3c66dce171f8d4e)。原始擷取與授權資料仍受私人 repository 存取及原授權限制；正式輸出不包含來源包、分割檔、JSON Lines 原始內容或授權版型原始包。
 
-1. 使用上述版本準備獨立 checkout，並依[本機設定](../README.md#first-time-setup)安裝該版本的依賴。此次凍結使用 Python 3.12.16、Beautiful Soup 4.15.0 與 lxml 6.2.1。
-2. 準備另一份目前版本的 checkout，再**從階段 1.1 checkout 根目錄**執行：
-   ```bash
-   PYTHONPATH=. python /path/to/current/tools/freeze_corporate_baseline.py /path/to/current
-   ```
-3. 比對新包的 SHA-256、`baseline-assets/` 和 `data/legacy-routes.json`，並依[測試指南](../TESTING.md)驗證乾淨建置、讀者路由與發布流程。不得直接放回未整理的擷取資料。需變更頁面殼或歷史路由時，將變更及輸出比較一起審查。
-
-過去的 HTTrack 匯入與 Markdown 重種操作僅對應舊版基底；請勿在目前的發布流程重新執行。
+依 [測試指南](../TESTING.md) 從乾淨 checkout 建置。比對歷史來源與候選輸出時，分開驗證預覽、正式模式及重導向；部署流程見[部署與還原](cutover-checklist.md)。

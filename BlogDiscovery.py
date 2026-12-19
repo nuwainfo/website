@@ -23,34 +23,16 @@ class BlogDiscovery:
 
         return frozenset(routes)
 
-    def __init__(self, site, catalog, routes, overlay, navigation):
+    def __init__(self, site, catalog, routes, templates, navigation):
         self.site = site
         self.catalog = catalog
         self.routes = routes
-        self.overlay = overlay
+        self.templates = templates
         self.navigation = navigation
         self._cardCache = {}
-        self._neighborTemplates = self._loadNeighborTemplates()
+        self._cardHTML = {}
+        self._neighborTemplates = templates.neighbors()
         self.finalizedPaths = set()
-
-    def _loadNeighborTemplates(self):
-        for entry in self.catalog.historical:
-            path = self.site / self.catalog.default.prefix / entry.article.route / 'index.html'
-            document = HTMLDocument.read(path)
-            links = [document.select_one('.post-pagination .btn-' + name + '-wrap')
-                     for name in ('prev', 'next')]
-            if all(links):
-                return {name: HTMLDocument.parseFragment(str(link)).a
-                        for name, link in zip(('prev', 'next'), links)}
-
-        document = self.overlay.navigationTemplate
-        links = [document.select_one('.post-pagination .btn-' + name + '-wrap')
-                 for name in ('prev', 'next')]
-        if not all(links):
-            raise ValueError('Missing article navigation template')
-
-        return {name: HTMLDocument.parseFragment(str(link)).a
-                for name, link in zip(('prev', 'next'), links)}
 
     def _historicalCard(self, entry):
         route = entry.article.route
@@ -85,31 +67,37 @@ class BlogDiscovery:
                 link.string = self.catalog.labels[group]
                 item.append(link)
 
-    def _card(self, document, locale, entry):
+    def _card(self, group, locale, entry):
         article = entry.article
+        key = (locale.key, article.route) if entry.historical else (locale.key, group, article.route)
+        rendered = self._cardHTML.get(key)
+        if rendered is not None:
+            return rendered
+
         uri = self._url(locale, article.route)
         if entry.historical:
             card = deepcopy(self._historicalCard(entry))
             anchor = card.select_one('h2.post-title a')
             anchor['href'] = uri
             anchor.string = str(article.metadata['title'])
-            return card
+        else:
+            card = self.templates.card(group, article.metadata, uri)
+            self._linkMetadata(card, locale, entry)
 
-        card = self.overlay.newArticleCard(document, article.metadata, uri)
-        self._linkMetadata(card, locale, entry)
-        return card
+        rendered = str(card)
+        self._cardHTML[key] = rendered
+        return rendered
 
-    def _pagination(self, document, host, base, number, total):
-        nav = document.new_tag('nav', attrs={'class': 'page-navigation', 'aria-label': 'Pagination'})
+    @staticmethod
+    def _pagination(base, number, total):
+        if total == 1:
+            return ()
+
+        links = []
 
         def append(label, page, current=False):
             href = base if page == 1 else f'{base}?page={page}'
-            link = document.new_tag('a', href=href, attrs={'class': 'page-numbers'})
-            if current:
-                link['class'].append('current')
-                link['aria-current'] = 'page'
-            link.string = str(label)
-            nav.append(link)
+            links.append({'label': label, 'url': href, 'current': current})
 
         if number > 1:
             append('‹', number - 1)
@@ -118,56 +106,34 @@ class BlogDiscovery:
                           *range(1, min(total, 5) + 1)})
 
         previous = 0
+
         for page in visible:
             if previous and page > previous + 1:
                 append('…', previous + 1)
+
             append(page, page, page == number)
             previous = page
 
         if number < total:
             append('›', number + 1)
 
-        if total > 1:
-            host.append(nav)
-
-    def _listing(self, locale, group, entries, template, number, total):
-        document = HTMLDocument.parse(template)
-        host = document.select_one('.posts-wrapper')
-        cards = [self._card(document, locale, entry)
-                 for entry in entries[(number - 1) * self.PAGE_SIZE:number * self.PAGE_SIZE]]
-
-        for node in host.select('article.entry.post-standard, nav.page-navigation'):
-            node.decompose()
-
-        for card in cards:
-            host.append(card)
-
-        self._pagination(document, host, self._url(locale, group), number, total)
-        return document
+        return links
 
     def _renderListings(self, locale, view):
-        main = self.site / locale.prefix / 'blog/index.html'
-        defaultTemplate = main.read_text(encoding='utf-8')
-
         for group, entries in view.groups().items():
-            base = self.site / locale.prefix / group / 'index.html'
-            isNew = not base.is_file()
-            template = defaultTemplate if isNew else base.read_text(encoding='utf-8')
+            label = self.catalog.labels[group] if group not in self.templates.listings else None
             total = max(1, ceil(len(entries) / self.PAGE_SIZE))
 
             for number in range(1, total + 1):
                 path = self.routes.registerListing(locale, group, number)
-                document = self._listing(locale, group, entries, template, number, total)
-                if group != 'blog/' and isNew:
-                    label = self.catalog.labels[group]
-                    document.title.string = f'{label} | Nuwa Information'
-                    heading = document.select_one('.crumina-stunning-header h1')
-                    if heading:
-                        heading.string = label
+                selected = entries[(number - 1) * self.PAGE_SIZE:number * self.PAGE_SIZE]
+                cards = [self._card(group, locale, entry) for entry in selected]
+                pages = self._pagination(self._url(locale, group), number, total)
+                document = self.templates.listing(group, cards, pages, label)
 
                 relative = path.relative_to(self.site).as_posix()
                 self.navigation.applyDocument(document, relative, locale)
-                HTMLDocument.write(path, document)
+                self.templates.writeListing(path, document)
                 self.finalizedPaths.add(relative)
 
     def _renderNeighbors(self, locale, view):

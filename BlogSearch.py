@@ -7,12 +7,15 @@ from HTMLDocument import HTMLDocument
 
 
 class BlogSearch:
-    def __init__(self, root, site, config, catalog):
+    def __init__(self, root, site, config, catalog, templates, navigation, *, revisedRoutes=()):
         self.root = root
         self.site = site
         self.config = config
         self.catalog = catalog
+        self.templates = templates
+        self.navigation = navigation
         self._historicalText = {}
+        self.revisedRoutes = frozenset(revisedRoutes)
 
     def _extractArticleText(self, path):
         document = HTMLDocument.read(path)
@@ -29,7 +32,9 @@ class BlogSearch:
         for entry in self.catalog.forLocale(locale.key).entries:
             article = entry.article
             path = self.site / locale.prefix / article.route / 'index.html'
-            if entry.historical:
+            if entry.historical and article.route not in self.revisedRoutes:
+                titleText, bodyText = entry.searchText
+            elif entry.historical:
                 extracted = self._historicalText.get(article.route)
                 if extracted is None:
                     extracted = self._extractArticleText(path)
@@ -46,19 +51,8 @@ class BlogSearch:
     def _buildLocale(self, locale):
         blog = self.site / locale.prefix / 'blog'
 
-        # The original listing provides the theme and navigation around the results.
-        page = HTMLDocument.read(blog / 'index.html')
-        page.title.string = '文章搜尋 | Nuwa Information'
-        host = page.select_one('.posts-wrapper')
-        host.clear()
-
-        fragment = HTMLDocument.parseFragment(
-            f'<h1>文章搜尋</h1><form action="{locale.path}blog/search/" method="get">'
-            '<label for="search-query">關鍵字</label><input id="search-query" name="q" type="search">'
-            '<button type="submit">搜尋</button></form>'
-            '<p id="search-status" role="status"></p><ul id="search-results"></ul>')
-        for node in list(fragment.contents):
-            host.append(node.extract())
+        page = self.templates.search(locale)
+        self.navigation.applyDocument(page, f'{locale.prefix}/blog/index.html', locale)
 
         # A copied page is one directory deeper; all local resources and navigation
         # must be resolved at their original base.

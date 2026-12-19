@@ -1,0 +1,1 @@
+{% extends 'page.html' %}{% block main %}{% for part in page.main %}{% if part is string %}{{ part }}{% else %}{{ fragments[part.kind][part.index] }}{% endif %}{% endfor %}{% endblock %}
