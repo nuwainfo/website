@@ -104,6 +104,7 @@ class BlogDiscovery:
 
         visible = sorted({1, total, *range(max(1, number - 2), min(total, number + 2) + 1),
                           *range(1, min(total, 5) + 1)})
+
         previous = 0
 
         for page in visible:

@@ -46,6 +46,7 @@ class ContentRevisions:
     def _revision(self, path, *, article):
         metadata, prose = MarkdownDocument.readParts(path)
         fragment = HTMLDocument.parseFragment(self.markdown(prose))
+
         if article:
             title = str(metadata.get('title', 'Untitled'))
             cover = metadata.get('featured_image')
@@ -87,6 +88,7 @@ class ContentRevisions:
 
         key = page.get('edit_source', page['path'])
         layout = self.layouts[key]
+
         if 'unsupported' in layout:
             raise ValueError(f'Cannot render authored source {page["path"]}: {layout["unsupported"]}')
 

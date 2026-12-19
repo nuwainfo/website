@@ -52,6 +52,7 @@ class BlogTemplates:
             alt=fields['title'] if cover else layout['fallback_alt'],
             cardroute=uri,
         )
+
         return HTMLDocument.parseTemplatedFragment(html).article
 
     def listing(self, group, cards, pagination, label):
@@ -93,6 +94,7 @@ class BlogTemplates:
             alt=alt,
             article_body=str(body),
         )
+
         return self.pages.applyStylesheetVersion(payload, self.styleVersion)
 
     def writeArticles(self, site, catalog):

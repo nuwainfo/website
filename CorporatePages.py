@@ -1,4 +1,5 @@
 """Write the company's declarative corporate, blog and compatibility routes."""
+
 from enum import Enum
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
@@ -51,6 +52,7 @@ class CorporatePages:
 
         for kind in CorporatePageKind:
             template = self.templates.get_template(kind.template)
+
             for page in self.records.read(kind.directory):
                 relative = page['path']
                 destination = (site / relative).resolve()
@@ -62,6 +64,7 @@ class CorporatePages:
                     html = template.render(**page).replace('\n', '\r\n')
                 else:
                     edit = self.revisions.forPage(page)
+
                     if edit:
                         revision, parts, omitFooter = edit
                         editedLayout = {**page, 'omit_footer': omitFooter}
