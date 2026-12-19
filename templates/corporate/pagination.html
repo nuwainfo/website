@@ -1,0 +1,1 @@
+{% if pages %}<nav aria-label="Pagination" class="page-navigation">{% for page in pages %}<a{% if page.current %} aria-current="page"{% endif %} class="page-numbers{% if page.current %} current{% endif %}" href="{{ page.url|e }}">{{ page.label|e }}</a>{% endfor %}</nav>{% endif %}

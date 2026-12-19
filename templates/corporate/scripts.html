@@ -1,0 +1,70 @@
+
+<!-- /FOOTER -->
+<!-- JS-scripts for Header Main Navigation -->
+<script defer="" src="/static/js/js-plugins/navigation.min.js"></script>
+<!-- /JS-scripts for Header Main Navigation -->
+<!-- JQuery -->
+<script src="/static/js/jquery-3.4.1.min.js"></script>
+<!-- /JQuery -->
+<!-- JS-scripts Bootstrap -->
+<script src="/static/js/Bootstrap/bootstrap.bundle.min.js"></script>
+<!-- JS-scripts Bootstrap -->
+<!-- JS-scripts Waypoints -->
+<script src="/static/js/js-plugins/waypoints.js"></script>
+<!-- JS-scripts Waypoints -->
+<!-- JS-scripts for Main Slider -->
+<script src="/static/js/js-plugins/imagesloaded.pkgd.min.js"></script>
+<!-- /JS-scripts for Main Slider -->
+<!-- JS-scripts custom Crumina select -->
+<script src="/static/js/js-plugins/select2.min.js"></script>
+<!-- /JS-scripts custom Crumina select -->
+<!-- JS-scripts for Sliders -->
+<script src="/static/js/js-plugins/swiper.min.js"></script>
+<!-- /JS-scripts for Sliders -->
+<!-- JS-scripts for ANIMATION -->
+<script src="/static/js/js-plugins/anime.min.js"></script>
+<!-- /JS-scripts for ANIMATION -->
+<!-- MAIN JS -->
+<script src="/static/js/main.js"></script>
+<!-- /MAIN JS -->
+<!-- SVG icons loader -->
+<script src="/static/js/svg-loader.js"></script>
+<!-- /SVG icons loader -->
+<div class="_cmsCollection"></div>
+<script>
+        jQuery(document).ready(function () {
+            let search = $('#popup-search form')[0];
+            search.classList.add('search-popup-form');
+            let searchInput = $('#popup-search form input')[0];
+            searchInput.classList.add('search-popup-input');
+            searchInput.setAttribute('placeholder', "What are you looking for?")
+            let searchButton = $('#popup-search form button')[0];
+            searchButton.classList.add('search-popup-enter');
+            $('#popup-search form').append('<div class="search-popup-close close" data-dismiss="modal"> \
+                                              <svg class="crumina-icon" width="20" height="20"> \
+                                                <use xlink:href="#icon-close"></use> \
+                                              </svg> \
+                                            </div>')
+            $('#popup-search form button svg').replaceWith('<svg class="crumina-icon" width="35" height="35"> \
+                  <use xlink:href="#icon-enter"></use> \
+                </svg>')
+
+            // sort
+            $('#select1').on('select2:select', function (e) {
+              console.log(e.params.data.id);
+              let selectedId = e.params.data.id;
+              if (document.location.pathname.indexOf('types') > 0 || document.location.pathname.indexOf('vendors') > 0 && document.location.search.indexOf('page') < 0) {
+                    var productSortQuery = document.location.origin + document.location.pathname + document.location.search + '?page=1&sort_by=' + selectedId;
+                } else if (document.location.pathname.indexOf('types') > 0 || document.location.pathname.indexOf('vendors') > 0 && document.location.search.indexOf('page') > 0) {
+                    var productSortQuery = document.location.origin + document.location.pathname + document.location.search.slice(0, document.location.search.indexOf('&') + 1) + '?page=1&sort_by=' + selectedId;
+                } else {
+                    var productSortQuery = document.location.origin + document.location.pathname  + '?page=1&sort_by=' + selectedId;
+                }
+                // console.log(productSortQuery);
+                document.location.href = productSortQuery;
+            });
+
+        });
+    </script>
+
+{% if variant in (1,) %}</section></div></div>{% else %}{% endif %}

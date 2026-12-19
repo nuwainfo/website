@@ -1,0 +1,60 @@
+"""Install corporate assets and render route sources before publishing content."""
+
+import hashlib
+import json
+from pathlib import Path
+import re
+
+from LegacyRoutes import LegacyRoutes
+from LicensedAssets import LicensedAssets
+from CorporateMedia import CorporateMedia
+from CorporatePages import CorporatePages
+
+
+class CorporateSources:
+    _STYLE_URL = re.compile(r"""(/static/css/MyStyle\.css)(?=["'])""")
+    _OLD_ASSET_URL = re.compile(
+        r"""(?P<quote>["'])(?:\.\./)+(?P<directory>static|media|ajax\.googleapis\.com|www\.prismglobalmarketing\.com)/"""
+    )
+
+    def __init__(self, root, output):
+        self.root = root
+        self.output = output
+        self.site = output.directory
+        self.media = CorporateMedia(root)
+        self.pages = CorporatePages(root)
+        self.styleVersion = None
+
+    def _installAssets(self):
+        LicensedAssets(self.root).extract(self.site)
+        self.output.copyAssets(self.root / 'static', Path('static'))
+        count = self.media.install(self.site)
+        self.output.copyAssets(self.root / 'baseline-assets', Path('static'))
+        self.output.copyAssets(self.root / 'vendor/roboto', Path('static/fonts/Roboto'))
+        self.output.copyAssets(self.root / 'content/assets', Path('assets'))
+
+        stylesheet = self.site / 'static/css/MyStyle.css'
+        with stylesheet.open('a', encoding='utf-8') as stream:
+            css = (self.root / 'templates/blog-articles.css').read_text(encoding='utf-8')
+            stream.write('\n' + css)
+
+        self.styleVersion = hashlib.sha256(stylesheet.read_bytes()).hexdigest()[:12]
+
+        return count
+
+    def write(self, config, policy):
+        assets = self._installAssets()
+        pages = self.pages.write(self.site, self.styleVersion)
+
+        capture = json.loads((self.root / 'data/legacy-routes.json').read_text(encoding='utf-8'))
+        print(f'Corporate sources: {pages} rendered pages, {assets} retained media files')
+        return LegacyRoutes(self.site, config, policy, capture)
+
+    def normalizeEditedPages(self, pages):
+        for page in pages:
+            body = page.read_text(encoding='utf-8')
+            updated = self._OLD_ASSET_URL.sub(r'\g<quote>/\g<directory>/', body)
+            updated = self._STYLE_URL.sub(rf'\1?v={self.styleVersion}', updated)
+
+            if updated != body:
+                page.write_text(updated, encoding='utf-8')

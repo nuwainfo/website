@@ -1,0 +1,54 @@
+{% extends 'page.html' %}{% block main %}<!-- /header -->
+<!-- MAIN CONTENT WRAPPER -->
+<div class="main-content-wrapper">
+<!-- STUNNING HEADER -->
+<section class="crumina-stunning-header section-image-bg-blue">
+<div class="container">
+<!-- STUNNING HEADER CONTENT -->
+<div class="stunning-header-content align-center">
+<!-- PAGE TITLE -->
+<h1 class="page-title text-white">Blog</h1>
+<!-- /PAGE TITLE -->
+<!-- BREADCRUMBS -->
+<div class="crumina-breadcrumbs">
+<!-- BREADCRUMBS LIST -->
+<ul class="breadcrumbs">
+<li class="breadcrumbs-item">
+<a href="/">Homepage</a>
+</li>
+<li class="breadcrumbs-item trail-end">
+<span class="crumina-icon">»</span>
+<span>Blog</span>
+</li>
+</ul>
+<!-- /BREADCRUMBS LIST -->
+</div>
+<!-- /BREADCRUMBS -->
+</div>
+<!-- /STUNNING HEADER CONTENT -->
+</div>
+</section>
+<!-- /STUNNING HEADER -->
+<div class="large-padding">
+<div class="container">
+<div class="row">
+<div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 posts-wrapper mb-4 mb-md-0"><h1>文章搜尋</h1><form action="{{ locale.path }}blog/search/" method="get"><label for="search-query">關鍵字</label><input id="search-query" name="q" type="search"/><button type="submit">搜尋</button></form><p id="search-status" role="status"></p><ul id="search-results"></ul></div>
+<!--right bar-->
+<div class="col-lg-3 col-md-4 col-sm-12 col-xs-12 ml-auto">
+{{ fragments.sidebar[1] }}
+</div>
+</div>
+</div>
+</div>
+<!-- BACK TO TOP -->
+<div class="back-to-top">
+<svg class="crumina-icon">
+<use xlink:href="#icon-back-to-top"></use>
+</svg>
+</div>
+<!-- /BACK TO TOP -->
+</div>
+<!-- /MAIN CONTENT WRAPPER -->
+</div>
+<!-- FOOTER -->
+{% endblock %}

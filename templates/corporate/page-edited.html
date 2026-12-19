@@ -1,0 +1,1 @@
+{% extends 'page.html' %}{% block main %}{% for part in parts %}{% if part is string %}{{ part }}{% elif part.field == 'sidebar' %}{{ fragments.sidebar[part.id] }}{% elif part.field == 'body' %}{{ revision.body }}{% else %}{{ revision|attr(part.field)|e }}{% endif %}{% endfor %}{% endblock %}

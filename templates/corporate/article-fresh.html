@@ -1,0 +1,180 @@
+{% extends 'page.html' %}{% block head %}<meta content="text/html;charset=utf-8" http-equiv="content-type"/><!-- /Added by HTTrack -->
+<!--
+    CMS page attribute
+    Slug: blog
+    Changed_date: 2025-05-13 12:46:23.315000+00:00
+    Changed_by: admin
+    -->
+<script>var CMS_STATIC = "/static/index.html";</script>
+<script src="/ajax.googleapis.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+<!--Workaround for fixing Django CMS issues-->
+<script src="/static/js/FixTemplate.js"></script>
+<meta content="The template was modified by Nuwainfo.com" name="comment"/>
+<meta content="{{ description|e }}" name="description"/>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport"/>
+<!-- bootstrap 4.3.1 -->
+<link href="/static/css/vendors/Bootstrap/bootstrap.min.css" rel="stylesheet"/>
+<!-- site header styles -->
+<link href="/static/css/plugins/navigation.min.css" rel="stylesheet"/>
+<!-- main styles -->
+<link href="/static/css/main.css" rel="stylesheet"/>
+<!-- theme font -->
+<link href="/static/css/theme-font.min.css" rel="stylesheet" type="text/css"/>
+<!-- Nuwa settings -->
+<link href="https://fonts.googleapis.com/" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com/" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC&amp;display=swap" rel="stylesheet"/>
+<link href="/static/css/MyStyle.css?v=__NUWA_STYLESHEET_VERSION__" rel="stylesheet"/>
+<!-- IE11 Support -->
+<script>window.MSInputMethodContext && document.documentMode && document.write('<script src="/static/js/ie11CustomProperties.js"><\x2fscript>');</script>
+<!-- styles for RTL -->
+<!--<link rel="stylesheet" type="text/css" href="css/rtl.min.css">-->
+<title>{{ title|e }} | Nuwa Information</title>
+<!-- Favicon -->
+<link href="/static/img/%e6%bc%b8%e5%b1%a4-%e5%a5%b3%e5%aa%a7-%e8%97%8d.png" rel="apple-touch-icon" sizes="180x180"/>
+<link href="/static/img/%e6%bc%b8%e5%b1%a4-%e5%a5%b3%e5%aa%a7-%e8%97%8d.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="/static/img/%e6%bc%b8%e5%b1%a4-%e5%a5%b3%e5%aa%a7-%e8%97%8d.png" rel="icon" sizes="16x16" type="image/png"/>
+<link href="/static/img/%e6%bc%b8%e5%b1%a4-%e5%a5%b3%e5%aa%a7-%e8%97%8d.png" rel="manifest"/>
+<meta content="#da532c" name="msapplication-TileColor"/>
+<meta content="#ffffff" name="theme-color"/>
+{% endblock %}{% block main %}<!-- /header -->
+<!-- MAIN CONTENT WRAPPER -->
+<div class="main-content-wrapper">
+<!-- STUNNING HEADER -->
+<section class="crumina-stunning-header section-image-bg-blue">
+<div class="container">
+<!-- STUNNING HEADER CONTENT -->
+<div class="stunning-header-content align-center">
+<!-- PAGE TITLE -->
+<h1 class="page-title text-white">{{ title|e }}</h1>
+<!-- /PAGE TITLE -->
+<!-- BREADCRUMBS -->
+<div class="crumina-breadcrumbs">
+<!-- BREADCRUMBS LIST -->
+<ul class="breadcrumbs">
+<li class="breadcrumbs-item">
+<a href="/">Homepage</a>
+</li>
+<li class="breadcrumbs-item trail-end">
+<span class="crumina-icon">»</span>
+<span>Blog</span>
+</li>
+</ul>
+<!-- /BREADCRUMBS LIST -->
+</div>
+<!-- /BREADCRUMBS -->
+</div>
+<!-- /STUNNING HEADER CONTENT -->
+</div>
+</section>
+<!-- /STUNNING HEADER -->
+<div class="large-padding">
+<div class="container">
+<div class="row">
+<div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 posts-wrapper mb-4 mb-md-0">
+<article class="entry post post-standard has-post-thumbnail post-standard-details post-standard-details--wide">
+<div class="post-details-content">
+<div>
+<div style="margin-bottom: 25px;">
+<img alt="{{ alt|e }}" src="{{ cover|e }}"/>
+</div>
+<!--<div class="post-content">-->
+<!--
+        <div class="post-category-wrap">
+            
+                <a class="post-category" href="/zh-hant/blog/category/%E7%A4%BE%E7%BE%A4%E8%A1%8C%E9%8A%B7-2/">社群行銷</a>
+                
+            
+        </div>
+    -->
+<h2 class="h4 post-title">{{ title|e }}</h2>
+<div><ul class="article-info"><li>作者：{{ author|e }}</li><li>日期：{{ date|e }}</li><li>分類：{{ categories|e }}</li><li>標籤：{{ tags|e }}</li></ul></div><div class="nuwa-article-body">{{ article_body }}</div></div>
+
+
+<div>
+<span>Share this post:</span>
+<span></span>
+<div class="socials">
+<iframe allow="encrypted-media" allowtransparency="true" frameborder="0" height="80" scrolling="no" src="https://www.facebook.com/plugins/like.php?href=https%3A//www.nuwainfo.com/zh-hant/blog/%25E6%25B2%2592%25E6%259C%2589%25E9%258C%25A2%25E4%25B9%259F%25E8%2583%25BD%25E6%2590%259E%25E5%25A5%25BD%25E8%25A1%258C%25E9%258A%25B7-3-%25E5%2580%258B%25E7%25A7%2581%25E6%2588%25BF%25E6%2596%25B9%25E6%25B3%2595%25E6%2595%2599%25E7%25B5%25A6%25E4%25BD%25A0/&amp;width=450&amp;layout=standard&amp;action=like&amp;size=small&amp;show_faces=&amp;share=True&amp;height=80&amp;appId=1435073943305111" style="border:none;overflow:hidden" width="450">
+</iframe>
+</div>
+</div>
+</div>
+</article>
+<div class="post-pagination">
+<a class="btn-nav btn-prev-wrap" href="/zh-hant/blog/%e9%9d%a0%e8%91%97%e7%b6%b2%e8%b7%af%e8%81%b2%e9%87%8f%e5%b0%b1%e8%83%bd%e7%bf%bb%e8%bd%89%e5%b0%8f%e5%93%81%e7%89%8c%e5%8a%a3%e5%8b%a2-%e5%be%9e-2018-%e6%9f%af%e6%96%87%e5%93%b2%e5%92%8c%e9%9f%93%e5%9c%8b%e7%91%9c%e7%9a%84%e5%b8%82%e9%95%b7%e5%8b%9d%e9%81%b8%e4%be%86%e5%88%86%e6%9e%90/">
+<svg class="crumina-icon btn-next" height="30" width="40">
+<use xlink:href="#icon-nav-prev"></use>
+</svg>
+<div class="btn-content">
+<div class="btn-content-title">Previous Article</div>
+</div>
+</a>
+<a class="btn-nav btn-next-wrap" href="/zh-hant/blog/%e5%a6%82%e4%bd%95%e6%8f%90%e9%ab%98%e8%87%89%e6%9b%b8%e4%ba%92%e5%8b%95%e7%8e%87-10-%e6%8b%9b%e6%95%99%e4%bd%a0%e7%b0%a1%e5%96%ae%e6%8f%90%e5%8d%87%e8%87%89%e6%9b%b8%e7%b2%89%e7%b5%b2%e4%ba%92%e5%8b%95%e7%8e%87/">
+<div class="btn-content">
+<div class="btn-content-title">Next Article</div>
+</div>
+<svg class="crumina-icon btn-next" height="30" width="40">
+<use xlink:href="#icon-nav-next"></use>
+</svg>
+</a>
+</div>
+<script>
+        document.getElementsByClassName("hideForm").onsubmit = function(){
+            return confirm('Do you want to hide the comment?')
+        };
+        jQuery(document).ready(function () {
+            let captcha = document.getElementById("id_captcha_1");
+            captcha.classList.add('input--white');
+            captcha.setAttribute('placeholder', 'Verification code');
+        });
+    </script>
+<!--<form method="POST" action="/comments/add">
+    <input type="hidden" name="csrfmiddlewaretoken" value="krMoFREV5TdcqUqgSUeoY3Oaq02JUOGWnRTLaqRBalWtY3sqQzH9ZcV2P6pSvxab">
+
+    
+
+    <input type="hidden" name="url" value="https://www.nuwainfo.com/zh-hant/blog/%E6%B2%92%E6%9C%89%E9%8C%A2%E4%B9%9F%E8%83%BD%E6%90%9E%E5%A5%BD%E8%A1%8C%E9%8A%B7-3-%E5%80%8B%E7%A7%81%E6%88%BF%E6%96%B9%E6%B3%95%E6%95%99%E7%B5%A6%E4%BD%A0/" />
+    <input type="hidden" name="pluginId" value="9247" />
+    
+        <label for="email">Email: </label>
+        <br />
+        <input type="email" name="email" maxlength="254" id="id_email">
+        <br />
+    
+        <label for="message">Massage: </label>
+        <br />
+        <textarea name="message" cols="40" rows="10" required id="id_message">
+</textarea>
+        <br />
+        <img src="/captcha/image/47baeb8bff513676f9b29c8b01c03d683a3f1e47/" alt="captcha" class="captcha" />
+<input type="hidden" name="captcha_0" value="47baeb8bff513676f9b29c8b01c03d683a3f1e47" required id="id_captcha_0"><input type="text" name="captcha_1" required id="id_captcha_1" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false">
+        <br />
+        <input type="submit" />
+</form>-->
+<!--comment-->
+<!--<ul>
+    
+</ul>-->
+<!-- /PAGE NAVIGATION -->
+</div>
+<!--right bar-->
+<div class="col-lg-3 col-md-4 col-sm-12 col-xs-12 ml-auto">
+{{ fragments.sidebar[0] }}
+</div>
+</div>
+</div>
+</div>
+<!-- BACK TO TOP -->
+<div class="back-to-top">
+<svg class="crumina-icon">
+<use xlink:href="#icon-back-to-top"></use>
+</svg>
+</div>
+<!-- /BACK TO TOP -->
+</div>
+<!-- /MAIN CONTENT WRAPPER -->
+</div>
+<!-- FOOTER -->
+{% endblock %}

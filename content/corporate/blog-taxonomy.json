@@ -1,0 +1,642 @@
+{
+  "labels": {
+    "blog/author/how-1/": "How",
+    "blog/category/實習-2-1/": "實習",
+    "blog/tag/實習/": "實習",
+    "blog/tag/員工/": "員工",
+    "blog/author/jacky/": "Jacky",
+    "blog/author/mia/": "Mia",
+    "blog/author/lavender/": "Lavender",
+    "blog/author/trista/": "Trista",
+    "blog/author/andy/": "Andy",
+    "blog/category/行銷-2-1/": "行銷",
+    "blog/tag/客戶參與/": "客戶參與",
+    "blog/tag/數據分析/": "數據分析",
+    "blog/tag/參與策略/": "參與策略",
+    "blog/category/品牌行銷-2-1/": "品牌行銷",
+    "blog/tag/品牌行銷/": "品牌行銷",
+    "blog/tag/行銷/": "行銷",
+    "blog/tag/行銷失誤/": "行銷失誤",
+    "blog/tag/登錄頁面/": "登錄頁面",
+    "blog/tag/標題/": "標題",
+    "blog/tag/客戶忠誠度/": "客戶忠誠度",
+    "blog/tag/忠誠度計畫/": "忠誠度計畫",
+    "blog/tag/內容本地化/": "內容本地化",
+    "blog/tag/網站內容/": "網站內容",
+    "blog/tag/語言本地化/": "語言本地化",
+    "blog/tag/數位行銷/": "數位行銷",
+    "blog/tag/冠狀病毒/": "冠狀病毒",
+    "blog/category/社群行銷-2/": "社群行銷",
+    "blog/tag/行銷策略/": "行銷策略",
+    "blog/tag/社群行銷/": "社群行銷",
+    "blog/tag/社群媒體/": "社群媒體",
+    "blog/tag/專案行銷/": "專案行銷",
+    "blog/tag/推薦行銷/": "推薦行銷",
+    "blog/tag/反向連結/": "反向連結",
+    "blog/tag/連結建立/": "連結建立",
+    "blog/tag/演示軟體/": "演示軟體",
+    "blog/tag/簡報軟體/": "簡報軟體",
+    "blog/tag/社交媒體/": "社交媒體",
+    "blog/tag/專案行銷-關鍵字研究/": "專案行銷，關鍵字研究",
+    "blog/tag/問答網站/": "問答網站",
+    "blog/tag/問答社團/": "問答社團",
+    "blog/tag/錯誤監控/": "錯誤監控",
+    "blog/tag/網站設置/": "網站設置",
+    "blog/tag/分析工具/": "分析工具",
+    "blog/tag/網站分析/": "網站分析",
+    "blog/tag/競爭對手研究/": "競爭對手研究",
+    "blog/tag/網站監控工具/": "網站監控工具",
+    "blog/tag/網站監控/": "網站監控",
+    "blog/category/集客式行銷-2-1/": "集客式行銷",
+    "blog/author/10/": "10",
+    "blog/author/ivy/": "Ivy",
+    "blog/category/內容行銷-2-1/": "內容行銷",
+    "blog/tag/演化行銷/": "演化行銷",
+    "blog/tag/內容行銷/": "內容行銷",
+    "blog/tag/集客式行銷/": "集客式行銷",
+    "blog/author/olivia/": "Olivia",
+    "blog/tag/文案/": "文案",
+    "blog/tag/部落格/": "部落格",
+    "blog/tag/目標市場/": "目標市場",
+    "blog/tag/SEO/": "SEO",
+    "blog/tag/企業/": "企業",
+    "blog/tag/口碑行銷/": "口碑行銷",
+    "blog/tag/做生意/": "做生意",
+    "blog/author/kevin/": "Kevin",
+    "blog/tag/顧客關係/": "顧客關係",
+    "blog/tag/粉絲團/": "粉絲團",
+    "blog/tag/Email/": "Email",
+    "blog/tag/行動號召/": "行動號召",
+    "blog/category/觀念-2-1/": "觀念",
+    "blog/tag/網站製作/": "網站製作",
+    "blog/tag/網站行銷/": "網站行銷",
+    "blog/category/網頁-2/": "網頁",
+    "blog/tag/網頁設計/": "網頁設計",
+    "blog/tag/Wordpress/": "Wordpress",
+    "blog/tag/網站美工/": "網站美工",
+    "blog/tag/商店/": "商店",
+    "blog/tag/網站/": "網站",
+    "blog/category/部落格-2-1/": "部落格",
+    "blog/tag/Blogger/": "Blogger",
+    "blog/category/網站-2/": "網站",
+    "blog/tag/Wix/": "Wix",
+    "blog/tag/內容管理系統/": "內容管理系統",
+    "blog/tag/行銷自動化/": "行銷自動化",
+    "blog/category/顧客關係-2/": "顧客關係",
+    "blog/tag/網路/": "網路",
+    "blog/tag/Landing/": "Landing",
+    "blog/tag/Page/": "Page",
+    "blog/author/bear/": "Bear",
+    "blog/category/演化行銷-2-1/": "演化行銷",
+    "blog/author/coco/": "Coco",
+    "blog/author/eric/": "Eric",
+    "blog/author/david/": "David",
+    "blog/category/電子報-2-1/": "電子報",
+    "blog/tag/信箱/": "信箱",
+    "blog/tag/資訊/": "資訊",
+    "blog/tag/GDPR/": "GDPR",
+    "blog/tag/checklist/": "checklist",
+    "blog/category/LINE行銷-2-1/": "LINE行銷",
+    "blog/tag/LINE/": "LINE",
+    "blog/category/關於我們-2/": "關於我們",
+    "blog/tag/IP/": "IP",
+    "blog/tag/連線/": "連線",
+    "blog/category/Email-2/": "Email",
+    "blog/category/網路-2/": "網路",
+    "blog/tag/瀏覽器/": "瀏覽器",
+    "blog/author/Claire/": "Claire",
+    "blog/author/Willa/": "Willa"
+  },
+  "groups": [
+    {
+      "kind": "author",
+      "label": "how",
+      "route": "blog/author/how-1/"
+    },
+    {
+      "kind": "category",
+      "label": "實習",
+      "route": "blog/category/實習-2-1/"
+    },
+    {
+      "kind": "tag",
+      "label": "實習",
+      "route": "blog/tag/實習/"
+    },
+    {
+      "kind": "tag",
+      "label": "員工",
+      "route": "blog/tag/員工/"
+    },
+    {
+      "kind": "author",
+      "label": "jacky",
+      "route": "blog/author/jacky/"
+    },
+    {
+      "kind": "author",
+      "label": "mia",
+      "route": "blog/author/mia/"
+    },
+    {
+      "kind": "author",
+      "label": "lavender",
+      "route": "blog/author/lavender/"
+    },
+    {
+      "kind": "author",
+      "label": "trista",
+      "route": "blog/author/trista/"
+    },
+    {
+      "kind": "author",
+      "label": "andy",
+      "route": "blog/author/andy/"
+    },
+    {
+      "kind": "category",
+      "label": "行銷",
+      "route": "blog/category/行銷-2-1/"
+    },
+    {
+      "kind": "tag",
+      "label": "客戶參與",
+      "route": "blog/tag/客戶參與/"
+    },
+    {
+      "kind": "tag",
+      "label": "數據分析",
+      "route": "blog/tag/數據分析/"
+    },
+    {
+      "kind": "tag",
+      "label": "參與策略",
+      "route": "blog/tag/參與策略/"
+    },
+    {
+      "kind": "category",
+      "label": "品牌行銷",
+      "route": "blog/category/品牌行銷-2-1/"
+    },
+    {
+      "kind": "tag",
+      "label": "品牌行銷",
+      "route": "blog/tag/品牌行銷/"
+    },
+    {
+      "kind": "tag",
+      "label": "行銷",
+      "route": "blog/tag/行銷/"
+    },
+    {
+      "kind": "tag",
+      "label": "行銷失誤",
+      "route": "blog/tag/行銷失誤/"
+    },
+    {
+      "kind": "tag",
+      "label": "登錄頁面",
+      "route": "blog/tag/登錄頁面/"
+    },
+    {
+      "kind": "tag",
+      "label": "標題",
+      "route": "blog/tag/標題/"
+    },
+    {
+      "kind": "tag",
+      "label": "客戶忠誠度",
+      "route": "blog/tag/客戶忠誠度/"
+    },
+    {
+      "kind": "tag",
+      "label": "忠誠度計畫",
+      "route": "blog/tag/忠誠度計畫/"
+    },
+    {
+      "kind": "tag",
+      "label": "內容本地化",
+      "route": "blog/tag/內容本地化/"
+    },
+    {
+      "kind": "tag",
+      "label": "網站內容",
+      "route": "blog/tag/網站內容/"
+    },
+    {
+      "kind": "tag",
+      "label": "語言本地化",
+      "route": "blog/tag/語言本地化/"
+    },
+    {
+      "kind": "tag",
+      "label": "數位行銷",
+      "route": "blog/tag/數位行銷/"
+    },
+    {
+      "kind": "tag",
+      "label": "冠狀病毒",
+      "route": "blog/tag/冠狀病毒/"
+    },
+    {
+      "kind": "category",
+      "label": "社群行銷",
+      "route": "blog/category/社群行銷-2/"
+    },
+    {
+      "kind": "tag",
+      "label": "行銷策略",
+      "route": "blog/tag/行銷策略/"
+    },
+    {
+      "kind": "tag",
+      "label": "社群行銷",
+      "route": "blog/tag/社群行銷/"
+    },
+    {
+      "kind": "tag",
+      "label": "社群媒體",
+      "route": "blog/tag/社群媒體/"
+    },
+    {
+      "kind": "tag",
+      "label": "專案行銷",
+      "route": "blog/tag/專案行銷/"
+    },
+    {
+      "kind": "tag",
+      "label": "推薦行銷",
+      "route": "blog/tag/推薦行銷/"
+    },
+    {
+      "kind": "tag",
+      "label": "反向連結",
+      "route": "blog/tag/反向連結/"
+    },
+    {
+      "kind": "tag",
+      "label": "連結建立",
+      "route": "blog/tag/連結建立/"
+    },
+    {
+      "kind": "tag",
+      "label": "演示軟體",
+      "route": "blog/tag/演示軟體/"
+    },
+    {
+      "kind": "tag",
+      "label": "簡報軟體",
+      "route": "blog/tag/簡報軟體/"
+    },
+    {
+      "kind": "tag",
+      "label": "社交媒體",
+      "route": "blog/tag/社交媒體/"
+    },
+    {
+      "kind": "tag",
+      "label": "專案行銷，關鍵字研究",
+      "route": "blog/tag/專案行銷-關鍵字研究/"
+    },
+    {
+      "kind": "tag",
+      "label": "問答網站",
+      "route": "blog/tag/問答網站/"
+    },
+    {
+      "kind": "tag",
+      "label": "問答社團",
+      "route": "blog/tag/問答社團/"
+    },
+    {
+      "kind": "tag",
+      "label": "錯誤監控",
+      "route": "blog/tag/錯誤監控/"
+    },
+    {
+      "kind": "tag",
+      "label": "網站設置",
+      "route": "blog/tag/網站設置/"
+    },
+    {
+      "kind": "tag",
+      "label": "分析工具",
+      "route": "blog/tag/分析工具/"
+    },
+    {
+      "kind": "tag",
+      "label": "網站分析",
+      "route": "blog/tag/網站分析/"
+    },
+    {
+      "kind": "tag",
+      "label": "競爭對手研究",
+      "route": "blog/tag/競爭對手研究/"
+    },
+    {
+      "kind": "tag",
+      "label": "網站監控工具",
+      "route": "blog/tag/網站監控工具/"
+    },
+    {
+      "kind": "tag",
+      "label": "網站監控",
+      "route": "blog/tag/網站監控/"
+    },
+    {
+      "kind": "category",
+      "label": "集客式行銷",
+      "route": "blog/category/集客式行銷-2-1/"
+    },
+    {
+      "kind": "author",
+      "label": "10",
+      "route": "blog/author/10/"
+    },
+    {
+      "kind": "author",
+      "label": "ivy",
+      "route": "blog/author/ivy/"
+    },
+    {
+      "kind": "category",
+      "label": "內容行銷",
+      "route": "blog/category/內容行銷-2-1/"
+    },
+    {
+      "kind": "tag",
+      "label": "演化行銷",
+      "route": "blog/tag/演化行銷/"
+    },
+    {
+      "kind": "tag",
+      "label": "內容行銷",
+      "route": "blog/tag/內容行銷/"
+    },
+    {
+      "kind": "tag",
+      "label": "集客式行銷",
+      "route": "blog/tag/集客式行銷/"
+    },
+    {
+      "kind": "author",
+      "label": "olivia",
+      "route": "blog/author/olivia/"
+    },
+    {
+      "kind": "tag",
+      "label": "文案",
+      "route": "blog/tag/文案/"
+    },
+    {
+      "kind": "tag",
+      "label": "部落格",
+      "route": "blog/tag/部落格/"
+    },
+    {
+      "kind": "tag",
+      "label": "目標市場",
+      "route": "blog/tag/目標市場/"
+    },
+    {
+      "kind": "tag",
+      "label": "seo",
+      "route": "blog/tag/SEO/"
+    },
+    {
+      "kind": "tag",
+      "label": "企業",
+      "route": "blog/tag/企業/"
+    },
+    {
+      "kind": "tag",
+      "label": "口碑行銷",
+      "route": "blog/tag/口碑行銷/"
+    },
+    {
+      "kind": "tag",
+      "label": "做生意",
+      "route": "blog/tag/做生意/"
+    },
+    {
+      "kind": "author",
+      "label": "kevin",
+      "route": "blog/author/kevin/"
+    },
+    {
+      "kind": "tag",
+      "label": "顧客關係",
+      "route": "blog/tag/顧客關係/"
+    },
+    {
+      "kind": "tag",
+      "label": "粉絲團",
+      "route": "blog/tag/粉絲團/"
+    },
+    {
+      "kind": "tag",
+      "label": "email",
+      "route": "blog/tag/Email/"
+    },
+    {
+      "kind": "tag",
+      "label": "行動號召",
+      "route": "blog/tag/行動號召/"
+    },
+    {
+      "kind": "category",
+      "label": "觀念",
+      "route": "blog/category/觀念-2-1/"
+    },
+    {
+      "kind": "tag",
+      "label": "網站製作",
+      "route": "blog/tag/網站製作/"
+    },
+    {
+      "kind": "tag",
+      "label": "網站行銷",
+      "route": "blog/tag/網站行銷/"
+    },
+    {
+      "kind": "category",
+      "label": "網頁",
+      "route": "blog/category/網頁-2/"
+    },
+    {
+      "kind": "tag",
+      "label": "網頁設計",
+      "route": "blog/tag/網頁設計/"
+    },
+    {
+      "kind": "tag",
+      "label": "wordpress",
+      "route": "blog/tag/Wordpress/"
+    },
+    {
+      "kind": "tag",
+      "label": "網站美工",
+      "route": "blog/tag/網站美工/"
+    },
+    {
+      "kind": "tag",
+      "label": "商店",
+      "route": "blog/tag/商店/"
+    },
+    {
+      "kind": "tag",
+      "label": "網站",
+      "route": "blog/tag/網站/"
+    },
+    {
+      "kind": "category",
+      "label": "部落格",
+      "route": "blog/category/部落格-2-1/"
+    },
+    {
+      "kind": "tag",
+      "label": "blogger",
+      "route": "blog/tag/Blogger/"
+    },
+    {
+      "kind": "category",
+      "label": "網站",
+      "route": "blog/category/網站-2/"
+    },
+    {
+      "kind": "tag",
+      "label": "wix",
+      "route": "blog/tag/Wix/"
+    },
+    {
+      "kind": "tag",
+      "label": "內容管理系統",
+      "route": "blog/tag/內容管理系統/"
+    },
+    {
+      "kind": "tag",
+      "label": "行銷自動化",
+      "route": "blog/tag/行銷自動化/"
+    },
+    {
+      "kind": "category",
+      "label": "顧客關係",
+      "route": "blog/category/顧客關係-2/"
+    },
+    {
+      "kind": "tag",
+      "label": "網路",
+      "route": "blog/tag/網路/"
+    },
+    {
+      "kind": "tag",
+      "label": "landing",
+      "route": "blog/tag/Landing/"
+    },
+    {
+      "kind": "tag",
+      "label": "page",
+      "route": "blog/tag/Page/"
+    },
+    {
+      "kind": "author",
+      "label": "bear",
+      "route": "blog/author/bear/"
+    },
+    {
+      "kind": "category",
+      "label": "演化行銷",
+      "route": "blog/category/演化行銷-2-1/"
+    },
+    {
+      "kind": "author",
+      "label": "coco",
+      "route": "blog/author/coco/"
+    },
+    {
+      "kind": "author",
+      "label": "eric",
+      "route": "blog/author/eric/"
+    },
+    {
+      "kind": "author",
+      "label": "david",
+      "route": "blog/author/david/"
+    },
+    {
+      "kind": "category",
+      "label": "電子報",
+      "route": "blog/category/電子報-2-1/"
+    },
+    {
+      "kind": "tag",
+      "label": "信箱",
+      "route": "blog/tag/信箱/"
+    },
+    {
+      "kind": "tag",
+      "label": "資訊",
+      "route": "blog/tag/資訊/"
+    },
+    {
+      "kind": "tag",
+      "label": "gdpr",
+      "route": "blog/tag/GDPR/"
+    },
+    {
+      "kind": "tag",
+      "label": "checklist",
+      "route": "blog/tag/checklist/"
+    },
+    {
+      "kind": "category",
+      "label": "line行銷",
+      "route": "blog/category/LINE行銷-2-1/"
+    },
+    {
+      "kind": "tag",
+      "label": "line",
+      "route": "blog/tag/LINE/"
+    },
+    {
+      "kind": "category",
+      "label": "關於我們",
+      "route": "blog/category/關於我們-2/"
+    },
+    {
+      "kind": "tag",
+      "label": "ip",
+      "route": "blog/tag/IP/"
+    },
+    {
+      "kind": "tag",
+      "label": "連線",
+      "route": "blog/tag/連線/"
+    },
+    {
+      "kind": "category",
+      "label": "email",
+      "route": "blog/category/Email-2/"
+    },
+    {
+      "kind": "category",
+      "label": "網路",
+      "route": "blog/category/網路-2/"
+    },
+    {
+      "kind": "tag",
+      "label": "瀏覽器",
+      "route": "blog/tag/瀏覽器/"
+    },
+    {
+      "kind": "author",
+      "label": "claire",
+      "route": "blog/author/Claire/"
+    },
+    {
+      "kind": "author",
+      "label": "willa",
+      "route": "blog/author/Willa/"
+    }
+  ]
+}
