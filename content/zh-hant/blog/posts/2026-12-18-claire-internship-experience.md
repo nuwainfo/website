@@ -6,8 +6,8 @@ author: Claire
 description: Claire 分享在女媧資訊兩年實習中，從程式開發到溝通合作的學習與成長。
 categories: [實習]
 tags: [實習, 員工]
-featured_image: /media/filer_public_thumbnails/filer_public/02/ee/02ee4229-7ddd-4cba-8be8-959fe34e9db0/pexels-goumbik-574077.jpg__800x450_q85_crop_subsampling-2.jpg
-featured_image_alt: 在筆記型電腦上編寫程式
+featured_image: /assets/claire-internship-experience.webp
+featured_image_alt: 明亮辦公室書桌上的筆記型電腦程式碼畫面、流程圖筆記本、耳機與冰茶
 status: published
 draft: false
 ---
