@@ -16,6 +16,11 @@ flowchart TD
 
 GitHub repository 是保存官網原始檔的專案；分支是隔離一組修改的工作空間。Pull Request（PR）是提交變更供審查的請求。`main` 是正式站使用的主要分支。GitHub Actions 自動執行建置與測試；Cloudflare Pages 根據分支建立預覽，並在 `main` 更新後部署正式站。完整網站組成見[網站架構](migration.md)。
 
+| 環境 | 觸發時機 | 網址 | 搜尋索引 |
+| --- | --- | --- | --- |
+| PR 預覽站 | 推送至非 `main` 分支或更新 PR | `https://<hash>.website-1w3.pages.dev`（或分支固定預覽網址） | `noindex`（不收錄，但**無須登入**） |
+| 正式站 | PR 合併至 `main` | `https://www.nuwainfo.com` | 依[發布狀態](#發布狀態)收錄 |
+
 **預覽網址供審查使用，知道網址的人可能開啟；搜尋引擎不索引不代表需要登入。** 只把已獲准供預覽的人員與外部訪客看到的內容放進預覽。合併至 `main` 會自動部署正式站，請在合併前完成內容核准。
 
 ## 發布前準備
@@ -27,7 +32,8 @@ GitHub repository 是保存官網原始檔的專案；分支是隔離一組修�
 ## 1. 建立文章與封面
 
 1. 從最新的 `main` 建立分支，例如 `content/my-article`。
-2. 把封面圖片加入 `content/assets/my-article.webp`；這個路徑會與文章一同提交到 GitHub。使用適合網頁的 JPG、PNG 或 WebP，並確認圖片授權。
+2. 把封面圖片加入 `content/assets/my-article.webp`；這個路徑會與文章一同提交到 GitHub。
+   - **建議規格**：橫向 **16:9 比例（建議 `800×450` px）**，優先使用 **WebP**（也可使用 JPG 或 PNG），檔案大小盡量壓縮至網頁友善範圍（數十至數百 KB 內），並確認圖片授權。
 3. 建立 `content/zh-hant/blog/posts/2026-12-19-my-article.md`，以[文章範本](new-article.example.md)填入資料和正文。檔名中的日期有助於辨識；文章網址由 `slug` 決定。
 4. 將 `featured_image` 設為 `/assets/my-article.webp`，並以 `featured_image_alt` 簡述圖片，供無法看見圖片的讀者理解。
 5. 以空白行分隔段落，並檢查標題、連結和圖片。圖片的 repository 路徑與網址的對應方式是：
@@ -36,7 +42,7 @@ GitHub repository 是保存官網原始檔的專案；分支是隔離一組修�
    | --- | --- |
    | `content/assets/my-article.webp` | `/assets/my-article.webp` |
 
-使用 GitHub 網頁時，可在 `content/assets/` 選擇 **Add file → Upload files** 上傳封面，在 `content/zh-hant/blog/posts/` 選擇 **Add file → Create new file** 建立文章，兩者都提交到同一分支。提交後可在分支的檔案列表確認圖片和 Markdown 檔都存在。
+使用 GitHub 網頁時，**請先切換到該次發文的分支**（不要在 Pull Request 頁面尋找上傳按鈕；在分支的 Code 頁面進入目標資料夾即可）：在 `content/assets/` 選擇 **Add file → Upload files** 上傳封面，在 `content/zh-hant/blog/posts/` 選擇 **Add file → Create new file** 建立文章，兩者都選擇 **Commit directly to the `<你的分支>` branch**。只要提交進同一分支，變更就會自動同步出現在對應的 PR 中。提交後可在分支的檔案列表確認圖片和 Markdown 檔都存在。
 
 Markdown 檔案開頭由 `---` 包住的資料稱為 frontmatter（文章資訊區塊），後面是文章正文。以下欄位的完整格式見[文章範本](new-article.example.md)。
 
@@ -54,15 +60,18 @@ Markdown 檔案開頭由 `---` 包住的資料稱為 frontmatter（文章資訊�
 
 ## 2. 提交並檢查預覽
 
-1. 在分支提交文章檔和圖片，建立指向 `main` 的 PR。GitHub 網頁或本機 Git 都可以使用；本機環境及命令見[專案首頁](../README.md#first-time-setup)。
-2. 在 PR 的檢查結果等待 `Private CMS release gate` 成功。這個檢查彙整網站建置、瀏覽器驗收與共用 CMS 相容性測試。查看 Cloudflare Pages 的預覽部署，等它成功後打開該次部署網址。
-3. 在預覽站的 Blog 列表打開文章。以桌機和手機寬度核對標題、作者、日期、分類與標籤的排列，確認封面已載入、替代文字正確、段落有間距、正文及連結可讀可用。確認列表與 RSS 包含這篇文章，並核對文章網址。
-4. 請內容負責人核准 PR。測試失敗時，查看 PR 中失敗項目的紀錄；修正後等待新一輪檢查和預覽完成。
+1. 在分支備妥文章檔與封面圖片後，建立指向 `main` 的 PR（建議盡量一次整理完再推送，避免短時間內多次零碎提交而造成 Cloudflare Pages 建置排隊）。GitHub 網頁或本機 Git 都可以使用；本機環境及命令見[專案首頁](../README.md#first-time-setup)。
+2. 在 PR 的檢查結果等待 `Private CMS release gate` 成功（完整網站建置、瀏覽器驗收與共用 CMS 相容性測試，一般約需 **5–8 分鐘**）。
+3. 同時查看 Cloudflare Pages 的預覽部署（單次全站建置通常約 **5–6 分鐘**）。在 PR 頁面有兩個位置可以找到預覽網址：
+   - **PR 的 Conversation 留言區**：往下捲動找到 `cloudflare-workers-and-pages[bot]` 的自動留言（標題為 *Deploying website with Cloudflare Pages*）；建置中會顯示 `Build in progress...`，完成後會更新出 **Preview URL** 與 **Branch Preview URL**。
+   - **PR 底部的 Checks 清單**：找到 **Cloudflare Pages** 項目，出現綠勾後點右側 **Details**（或 **View deployment**）。
+4. 在預覽站的 Blog 列表打開文章（例如 `<預覽網址>/zh-hant/blog/my-article/`）。以桌機和手機寬度核對標題、作者、日期、分類與標籤的排列，確認封面已載入、替代文字正確、段落有間距、正文及連結可讀可用。確認列表與 RSS 包含這篇文章，並核對文章網址。
+5. 請內容負責人核准 PR。測試失敗時，查看 PR 中失敗項目的紀錄；修正後等待新一輪檢查和預覽完成。
 
 ## 3. 正式發布及確認
 
-1. 合併已核准、檢查通過的 PR 至 `main`。Cloudflare Pages 自動建置正式網站；在部署紀錄確認此次部署成功並對應合併後的版本。
-2. 開啟 `https://www.nuwainfo.com/zh-hant/blog/my-article/`，再次檢查正文、封面、資訊欄及桌機／手機版面。
+1. 合併已核准、檢查通過的 PR 至 `main`。Cloudflare Pages 會自動以 `main` 重新建置正式網站（通常約需數分鐘；若合併前剛連續推送過多次分支提交，正式建置會排在未完成的預覽之後）。在 Cloudflare Pages 部署紀錄確認此次部署成功且對應合併後的 commit 版本。
+2. 開啟 `https://www.nuwainfo.com/zh-hant/blog/my-article/`，再次檢查正文、封面、資訊欄及桌機／手機版面。若部署已顯示成功但瀏覽器仍看到舊畫面，請用無痕視窗或強制重新整理（`Ctrl+Shift+R`／`Cmd+Shift+R`）排除快取。
 3. 確認[文章列表](https://www.nuwainfo.com/zh-hant/blog/)和 [RSS](https://www.nuwainfo.com/zh-hant/feed.xml) 出現新文章。文章語言不同時，使用對應語言路徑。
 
 ## 修改與下架
