@@ -1,40 +1,31 @@
-"""Generate locale-specific routes from the shared migration baseline."""
+"""Generate locale-specific routes and finalize page navigation."""
 
-import re
 import shutil
 from urllib.parse import quote, unquote, urljoin, urlsplit, urlunsplit
 
-from bs4 import BeautifulSoup
+from HTMLDocument import HTMLDocument
+from PublicSite import HeaderPresentation, ReaderForms
 
 
-class LocalePages:
-    def __init__(self, root, site, routes):
-        self.root = root
+class PageNavigation:
+    """Applies locale links, forms, sidebar, social actions and language switcher to a document."""
+
+    SCRIPT_SRC = '/static/js/locale-switcher.js'
+
+    def __init__(self, site, routes, sidebar, social, *, plannedRoutes=()):
         self.site = site
         self.routes = routes
         self.config = routes.config
-        self.fallbackPaths = set()
-
-    def copyBaseline(self):
-        default = self.config.locales[self.config.defaultLocale]
-        source = self.site / default.prefix
-        pages = sorted(page for page in source.rglob('*.html') if page.is_file())
-
-        for locale in self.config.locales.values():
-            if locale.key == default.key:
-                continue
-
-            for page in pages:
-                target = self.site / locale.prefix / page.relative_to(source)
-                if target.exists():
-                    continue
-
-                target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(page, target)
-                self.fallbackPaths.add(target.relative_to(self.site).as_posix())
+        self.sidebar = sidebar
+        self.social = social
+        self.plannedRoutes = frozenset(unquote(route) for route in plannedRoutes)
 
     def _exists(self, path):
-        target = self.site / unquote(path).lstrip('/')
+        decoded = unquote(path)
+        if decoded in self.plannedRoutes:
+            return True
+
+        target = self.site / decoded.lstrip('/')
         if path.endswith('/'):
             return (target / 'index.html').is_file()
 
@@ -77,9 +68,9 @@ class LocalePages:
                 continue
 
             anchor['href'] = urlunsplit(('', '', quote(localized, safe='/'),
-                                       resolved.query, resolved.fragment))
+                                         resolved.query, resolved.fragment))
 
-    def _switcher(self, document, relative, locale):
+    def _applySwitcher(self, document, relative, locale):
         switcher = document.select_one('.crumina-language-switcher')
         if switcher is None:
             return
@@ -93,7 +84,7 @@ class LocalePages:
         switcher.append(toggle)
 
         menu = document.new_tag('div', attrs={'class': 'dropdown-menu',
-                                               'aria-labelledby': toggle['id']})
+                                              'aria-labelledby': toggle['id']})
         current = urlsplit(self.routes.publicURL(relative))
 
         for choice in self.config.locales.values():
@@ -115,11 +106,52 @@ class LocalePages:
             menu.append(link)
 
         switcher.append(menu)
-        script = document.new_tag('script', src='/static/js/locale-switcher.js', defer=True)
-        document.body.append(script)
+        if document.select_one(f'script[src="{self.SCRIPT_SRC}"]') is None:
+            script = document.new_tag('script', src=self.SCRIPT_SRC, defer=True)
+            document.body.append(script)
 
-    def applyNavigation(self, sidebar, social):
-        script = self.site / 'static/js/locale-switcher.js'
+    def applyDocument(self, document, relative, locale):
+        if not document.html or HTMLDocument.isRefreshRedirect(document):
+            return False
+
+        document.html['data-site-locale'] = locale.key
+        HeaderPresentation.localize(document, locale)
+        ReaderForms.localize(document, locale)
+        self._localizeLinks(document, relative, locale)
+        self.sidebar.applyDocument(document, locale)
+        self.social.applyDocument(document, relative, locale)
+        self._applySwitcher(document, relative, locale)
+        return True
+
+
+class LocalePages:
+    def __init__(self, root, site, routes):
+        self.root = root
+        self.site = site
+        self.routes = routes
+        self.config = routes.config
+        self.fallbackPaths = set()
+
+    def copyBaseline(self):
+        default = self.config.locales[self.config.defaultLocale]
+        source = self.site / default.prefix
+        pages = sorted(page for page in source.rglob('*.html') if page.is_file())
+
+        for locale in self.config.locales.values():
+            if locale.key == default.key:
+                continue
+
+            for page in pages:
+                target = self.site / locale.prefix / page.relative_to(source)
+                if target.exists():
+                    continue
+
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(page, target)
+                self.fallbackPaths.add(target.relative_to(self.site).as_posix())
+
+    def applyNavigation(self, navigation, *, skipPaths=frozenset()):
+        script = self.site / PageNavigation.SCRIPT_SRC.lstrip('/')
         shutil.copyfile(self.root / 'hosting/locale-switcher.js', script)
 
         for locale in self.config.locales.values():
@@ -128,13 +160,9 @@ class LocalePages:
                     continue
 
                 relative = page.relative_to(self.site).as_posix()
-                document = BeautifulSoup(page.read_text(encoding='utf-8'), 'html.parser')
-                if not document.html or document.find('meta', attrs={'http-equiv': re.compile('^refresh$', re.I)}):
+                if relative in skipPaths:
                     continue
 
-                document.html['data-site-locale'] = locale.key
-                self._localizeLinks(document, relative, locale)
-                sidebar.applyDocument(document, locale)
-                social.applyDocument(document, relative, locale)
-                self._switcher(document, relative, locale)
-                page.write_text(str(document), encoding='utf-8')
+                document = HTMLDocument.read(page)
+                if navigation.applyDocument(document, relative, locale):
+                    HTMLDocument.write(page, document)
