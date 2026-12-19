@@ -6,8 +6,8 @@ author: Willa
 description: Willa 分享在女媧資訊兩年實習中，從系統性打底、學會除錯與維護專案，到參與開源 PR 協作的成長收穫。
 categories: [實習]
 tags: [實習, 員工]
-featured_image: /media/filer_public_thumbnails/filer_public/02/ee/02ee4229-7ddd-4cba-8be8-959fe34e9db0/pexels-goumbik-574077.jpg__800x450_q85_crop_subsampling-2.jpg
-featured_image_alt: 在筆記型電腦上編寫程式
+featured_image: /assets/willa-internship-experience.webp
+featured_image_alt: 明亮木桌上的筆記型電腦程式碼畫面、筆記本與熱咖啡
 status: published
 draft: false
 ---
