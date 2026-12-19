@@ -193,6 +193,7 @@ class CoreFlowTest(BrowserTestBase):
     def _assertMobileArticle(self):
         self.browser.execute_cdp_cmd('Emulation.setDeviceMetricsOverride', {
             'width': 390, 'height': 844, 'deviceScaleFactor': 1, 'mobile': True})
+
         try:
             self.browser.get(self.baseURL + self.ROUTE)
             self.assertIn(self.BODY, BlogPage(self.browser, self.wait, self.baseURL).articleText)

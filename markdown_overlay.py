@@ -232,5 +232,6 @@ class MarkdownOverlay:
 
         pages = self._overlayPages(hashes)
         posts = self._overlayArchive(hashes)
+
         print(f'Markdown overlays: {len(pages)} pages, {len(posts)} legacy articles edited')
         return pages + posts

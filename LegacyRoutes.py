@@ -3,6 +3,7 @@
 import json
 from urllib.parse import quote, unquote, urljoin, urlsplit
 
+
 class LegacyRoutes:
     ORIGIN = 'https://www.nuwainfo.com'
 
@@ -20,9 +21,11 @@ class LegacyRoutes:
         self.site = site
         self.config = config
         self.policy = policy
+
         self.pages = capture['pages']
         self.aliases = capture['aliases']
         self.captureLinks = capture['capture_links']
+
         self.listingPages = {}
         self.listingPaths = set()
         self.generatedFiles = set()

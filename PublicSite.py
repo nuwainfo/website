@@ -80,6 +80,7 @@ class CommercePresentation:
             if '/static/oscar/' in value or '/cdn-cgi/' in value or 'd.line-scdn.net/' in value:
                 node.decompose()
 
+
 class HeaderPresentation:
     @staticmethod
     def localize(document, locale):

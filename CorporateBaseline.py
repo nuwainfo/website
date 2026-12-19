@@ -38,6 +38,7 @@ class CorporateBaseline:
             stream.write('\n' + css)
 
         self.styleVersion = hashlib.sha256(stylesheet.read_bytes()).hexdigest()[:12]
+
         return count
 
     def _versionPage(self, payload):
@@ -46,6 +47,7 @@ class CorporateBaseline:
     def restore(self, config, policy):
         assets = self._installAssets()
         pages = self.archive.extract(self.site, 'html', transform=self._versionPage)
+
         capture = json.loads((self.root / 'data/legacy-routes.json').read_text(encoding='utf-8'))
         print(f'Corporate baseline: {pages} HTML pages, {assets} archived assets')
         return LegacyRoutes(self.site, config, policy, capture)
@@ -55,5 +57,6 @@ class CorporateBaseline:
             body = page.read_text(encoding='utf-8')
             updated = self._OLD_ASSET_URL.sub(r'\g<quote>/\g<directory>/', body)
             updated = self._STYLE_URL.sub(rf'\1?v={self.styleVersion}', updated)
+
             if updated != body:
                 page.write_text(updated, encoding='utf-8')

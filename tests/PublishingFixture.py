@@ -42,6 +42,7 @@ class PublishingFixture:
             payload = self._packPages(original, listing, details)
 
         self._writeBaseline(payload)
+
         routePath = self.root / 'data/legacy-routes.json'
         routes = json.loads(routePath.read_text(encoding='utf-8'))
         routes['pages'] = {}

@@ -58,12 +58,14 @@ class CorporateBaselineFreeze:
         SnapshotRenderer._disableObsoleteCMSAssetRewriter(site)
         FontAssets(self.source, site).apply()
         PublicSite(site, routes).apply()
+
         return site, routes, version
 
     def _packPages(self, site, version):
         output = io.BytesIO()
         stylesheet = b'/static/css/MyStyle.css?v='
         count = 0
+
         with ZipFile(output, 'w', ZIP_DEFLATED, compresslevel=6) as archive:
             for page in sorted(site.rglob('*.html')):
                 if page.is_file():

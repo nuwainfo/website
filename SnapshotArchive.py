@@ -15,6 +15,7 @@ class SnapshotArchive:
         manifest = json.loads((self.directory / 'manifest.json').read_text(encoding='utf-8'))
         details = manifest[category]
         packed = b''.join((self.directory / name).read_bytes() for name in details['parts'])
+
         if details['sha256'] != hashlib.sha256(packed).hexdigest():
             raise ValueError(f'Corrupted {category} snapshot source parts')
 
@@ -23,6 +24,7 @@ class SnapshotArchive:
     def extract(self, site: Path, category: str, *, transform=None) -> int:
         packed = self._readPack(category)
         count = 0
+
         with ZipFile(io.BytesIO(packed)) as archive:
             for member in archive.infolist():
                 if member.is_dir():
