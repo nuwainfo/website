@@ -4,9 +4,9 @@ import re
 import shutil
 from urllib.parse import unquote, urljoin, urlsplit
 
-from bs4 import BeautifulSoup
-
+from HTMLDocument import HTMLDocument
 from LegacyRoutes import LegacyRoutes
+from strip_blog_engagement import BlogEngagement
 
 
 class CommercePresentation:
@@ -60,7 +60,6 @@ class CommercePresentation:
                 section = anchor.find_parent('section')
                 if section:
                     section['id'] = 'pricing'
-
                 continue
 
             parent = anchor.find_parent('li') if 'navigation-link' in anchor.get('class', []) else None
@@ -93,7 +92,14 @@ class CommercePresentation:
 
 class HeaderPresentation:
     @staticmethod
-    def apply(document, locale):
+    def localize(document, locale):
+        for selector in ('.navigation-header a.site-logo', '.navigation-body-header a.site-logo'):
+            logo = document.select_one(selector)
+            if logo is not None:
+                logo['href'] = locale.path
+
+    @classmethod
+    def apply(cls, document, locale):
         desktop = document.select_one('.navigation-body-header .navigation-logo')
         mobile = document.select_one('.navigation-header .navigation-logo')
         if desktop is None or mobile is None:
@@ -106,8 +112,7 @@ class HeaderPresentation:
         for field in ('.logo-title', '.logo-sub-title'):
             mobile.select_one(field).string = desktop.select_one(field).get_text(' ', strip=True)
 
-        mobile.select_one('a.site-logo')['href'] = locale.path
-        desktop.select_one('a.site-logo')['href'] = locale.path
+        cls.localize(document, locale)
 
         toolbar = document.select_one('#top-bar-js')
         if toolbar:
@@ -116,6 +121,17 @@ class HeaderPresentation:
 
 
 class ReaderForms:
+    @staticmethod
+    def localize(document, locale):
+        for form in document.select('form'):
+            if form.get('action', '').endswith('/blog/search/'):
+                form['action'] = locale.path + 'blog/search/'
+
+        for link in document.select('a[href]'):
+            href = link['href']
+            if href.startswith('/') and href.endswith('/feed.xml'):
+                link['href'] = locale.path + 'feed.xml'
+
     @classmethod
     def _configureSearch(cls, form, locale):
         form['action'] = locale.path + 'blog/search/'
@@ -158,7 +174,7 @@ class ReaderForms:
 
 
 class PublicSite:
-    _IMAGE_LINK_OVERRIDE = re.sub(r'\s+', '', '''
+    _IMAGE_LINK_OVERRIDE = re.sub(r'\s+', '', """
         document.addEventListener("DOMContentLoaded", function () {
             document.querySelectorAll("a").forEach(function (link) {
                 if (link.querySelector("img")) {
@@ -166,11 +182,7 @@ class PublicSite:
                 }
             });
         });
-    ''')
-
-    def __init__(self, site, routes):
-        self.site = site
-        self.routes = routes
+    """)
 
     @classmethod
     def _restoreImageNavigation(cls, document):
@@ -178,6 +190,10 @@ class PublicSite:
             source = re.sub(r'\s+', '', script.get_text())
             if source == cls._IMAGE_LINK_OVERRIDE:
                 script.decompose()
+
+    def __init__(self, site, routes):
+        self.site = site
+        self.routes = routes
 
     def _repairImages(self, document):
         for image in document.select('img[src]'):
@@ -200,10 +216,11 @@ class PublicSite:
             if locale is None:
                 continue
 
-            document = BeautifulSoup(page.read_text(encoding='utf-8'), 'html.parser')
-            if document.find('meta', attrs={'http-equiv': re.compile('^refresh$', re.I)}):
+            document = HTMLDocument.read(page)
+            if HTMLDocument.isRefreshRedirect(document):
                 continue
 
+            BlogEngagement.applyDocument(document, relative)
             CommercePresentation.apply(document, relative)
             ReaderForms.apply(document, locale)
             HeaderPresentation.apply(document, locale)
@@ -211,4 +228,4 @@ class PublicSite:
             self._restoreImageNavigation(document)
             self._repairImages(document)
 
-            page.write_text(str(document), encoding='utf-8')
+            HTMLDocument.write(page, document)

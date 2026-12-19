@@ -209,7 +209,20 @@ class CoreFlowTest(BrowserTestBase):
             self.wait.until(EC.visibility_of_element_located(BlogPage.TITLE))
             self.assertEqual(self.ROUTE, urlparse(self.browser.current_url).path)
 
+        self.browser.get(self.baseURL + '/zh-hant/blog/category/AI/')
+        self.wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, '[data-locale-menu]'))).click()
+        self.wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, '[data-locale-link="en"]'))).click()
+        self.wait.until(EC.url_contains('/en/blog/category/AI/'))
+
         self.browser.get(self.baseURL + '/zh-hant/blog/search/?q=' + quote_plus(title))
+        self.assertEqual(1, len(self.browser.find_elements(By.CSS_SELECTOR, 'script[src="/static/js/locale-switcher.js"]')),
+                         'The search page must load the locale switcher script once')
+
+        with urlopen(self.baseURL + '/zh-hant/blog/search/index.json', timeout=10) as response:
+            searchPayload = response.read().decode('utf-8')
+        self.assertNotIn('Share on Facebook', searchPayload,
+                         'Search excerpts must exclude injected social share links')
+
         self.wait.until(EC.element_to_be_clickable((By.LINK_TEXT, title))).click()
         self.wait.until(EC.visibility_of_element_located(BlogPage.TITLE))
         self.assertEqual(self.ROUTE, urlparse(self.browser.current_url).path)
@@ -229,9 +242,16 @@ class CoreFlowTest(BrowserTestBase):
             feed = self._readFeed(page)
             self.assertEqual(translatedTitle, feed[self.PREVIEW_URL + route])
 
+            searchForms = self.browser.find_elements(By.CSS_SELECTOR, f'form[action="/{locale}/blog/search/"]')
+            self.assertTrue(searchForms, f'Search form on /{locale}/blog/ must submit to /{locale}/blog/search/')
+            feedLinks = self.browser.find_elements(By.CSS_SELECTOR, f'a[href="/{locale}/feed.xml"]')
+            self.assertTrue(feedLinks, f'RSS link on /{locale}/blog/ must point to /{locale}/feed.xml')
+
             page.openPost(translatedTitle)
             self.assertEqual(route, urlparse(self.browser.current_url).path)
             self.assertIn(translatedBody, page.articleText)
+            self.assertTrue(self.browser.find_elements(By.CSS_SELECTOR, f'.w-latest-news a[href="{route}"]'),
+                            'Cached sidebar must advertise the current article on detail pages')
 
     def _readFeed(self, page):
         feedURL = page.feedURL

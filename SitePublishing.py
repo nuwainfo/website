@@ -3,9 +3,9 @@
 from pathlib import Path
 import re
 
-from bs4 import BeautifulSoup
 from nuwa_cms import PageSEO, SiteFeeds
 
+from HTMLDocument import HTMLDocument
 from SiteConfig import NuwaSiteConfig
 
 
@@ -40,7 +40,7 @@ class SitePublishing:
         if not match:
             raise ValueError(f'Missing HTML head: {page}')
 
-        head = BeautifulSoup(match.group(2), 'html.parser')
+        head = HTMLDocument.parseFragment(match.group(2))
         for link in head.select('link[type="application/rss+xml"]'):
             link.decompose()
 

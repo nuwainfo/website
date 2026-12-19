@@ -5,9 +5,9 @@ from dataclasses import dataclass
 import shutil
 from urllib.parse import unquote, urljoin, urlsplit
 
-from bs4 import BeautifulSoup
 from nuwa_cms import Article, ArticleIndex, MarkdownDocument
 
+from HTMLDocument import HTMLDocument
 from NuwaArticleCatalog import NuwaArticleCatalog
 
 
@@ -86,7 +86,7 @@ class BlogCatalog:
         return path[len(locale.path):]
 
     def _cards(self, path):
-        document = BeautifulSoup(path.read_text(encoding='utf-8'), 'html.parser')
+        document = HTMLDocument.read(path)
         return [card for card in document.select(self.CARD)
                 if card.select_one('h2.post-title a[href]')]
 

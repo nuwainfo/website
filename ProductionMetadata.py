@@ -3,8 +3,9 @@
 from urllib.parse import quote, urljoin
 from xml.etree import ElementTree
 
-from bs4 import BeautifulSoup
 from nuwa_cms import Sitemap
+
+from HTMLDocument import HTMLDocument
 
 
 class ProductionMetadata:
@@ -55,8 +56,8 @@ class ProductionMetadata:
 
         for locale in self.config.locales.values():
             for page in self._publicPages(locale):
-                document = BeautifulSoup(page.read_text(encoding='utf-8'), 'html.parser')
-                if not document.head or document.head.select_one('meta[http-equiv="refresh" i]'):
+                document = HTMLDocument.read(page)
+                if not document.head or HTMLDocument.isRefreshRedirect(document):
                     continue
 
                 relative = page.relative_to(self.site).as_posix()
@@ -72,7 +73,7 @@ class ProductionMetadata:
                 self._setCanonical(document, canonical, indexable)
                 self.analytics.apply(document)
 
-                page.write_text(str(document), encoding='utf-8')
+                HTMLDocument.write(page, document)
 
                 if indexable:
                     if canonical in locations:

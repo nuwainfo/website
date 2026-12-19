@@ -4,7 +4,7 @@ import json
 import re
 from urllib.parse import quote, unquote, urljoin, urlsplit
 
-from bs4 import BeautifulSoup
+from HTMLDocument import HTMLDocument
 
 
 class LegacyRoutes:
@@ -68,7 +68,7 @@ class LegacyRoutes:
         if not url or url.query:
             return
 
-        document = BeautifulSoup(html, 'html.parser')
+        document = HTMLDocument.parse(html)
         refresh = document.find('meta', attrs={'http-equiv': re.compile('^refresh$', re.I)})
         if not refresh:
             return

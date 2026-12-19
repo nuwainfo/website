@@ -9,7 +9,7 @@ from pathlib import Path
 import hashlib,json,re,html
 import mistune
 from nuwa_cms import MarkdownDocument
-from bs4 import BeautifulSoup
+from HTMLDocument import HTMLDocument
 
 
 class MarkdownOverlay:
@@ -23,11 +23,11 @@ class MarkdownOverlay:
     def _changed(self, p:Path, hashes:dict)->bool:
         return hashlib.sha256(p.read_bytes()).hexdigest()!=hashes.get(p.relative_to(self.root).as_posix())
 
-    def _readDocument(self, p:Path):return BeautifulSoup(p.read_text(encoding='utf-8'),'html.parser')
+    def _readDocument(self, p:Path):return HTMLDocument.read(p)
 
-    def _writeDocument(self, p:Path,soup):p.write_text(str(soup),encoding='utf-8')
+    def _writeDocument(self, p:Path,soup):HTMLDocument.write(p,soup)
 
-    def _bodyFragment(self, body:str):return BeautifulSoup(self.markdown(body),'html.parser')
+    def _bodyFragment(self, body:str):return HTMLDocument.parseFragment(self.markdown(body))
 
     def _replaceSections(self, doc,body):
         old=[s for s in doc.select('section') if ('large-padding' in ' '.join(s.get('class',[])) or 'large-padding-top' in ' '.join(s.get('class',[])))]
@@ -40,7 +40,7 @@ class MarkdownOverlay:
             for s in sections:old[0].insert_before(s)
         else:
             # Plain Markdown works too. Keep the original layout's container/grid classes.
-            wrap=BeautifulSoup('<section class="large-padding"><div class="container"><div class="row"><div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 nuwa-md-content"></div></div></div></section>','html.parser')
+            wrap=HTMLDocument.parseFragment('<section class="large-padding"><div class="container"><div class="row"><div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 nuwa-md-content"></div></div></div></section>')
             block=wrap.select_one('.nuwa-md-content')
             for child in list(fragment.contents):block.append(child.extract())
             old[0].insert_before(wrap.section)
@@ -171,7 +171,7 @@ class MarkdownOverlay:
     def newArticleCard(self, templateDocument,post,uri):
         old=templateDocument.select_one('article.entry.post-standard')
         if old is None:raise ValueError('Original Blog listing card missing')
-        card=BeautifulSoup(str(old),'html.parser').select_one('article')
+        card=HTMLDocument.parseFragment(str(old)).select_one('article')
         if card is None:raise ValueError('Card clone failed')
 
         # Reuse TopTen card styles, replace only semantic contents.
@@ -181,7 +181,7 @@ class MarkdownOverlay:
         else:
             title=card.find(['h2','h3'])
             if title:
-                title.clear();a=BeautifulSoup('<a></a>','html.parser').a;a['href']=uri;a.string=str(post['title']);title.append(a)
+                title.clear();a=HTMLDocument.parseFragment('<a></a>').a;a['href']=uri;a.string=str(post['title']);title.append(a)
         for a in card.select('a[href]'):
             if a.get_text(' ',strip=True)==str(post['title']):a['href']=uri
 
@@ -192,7 +192,7 @@ class MarkdownOverlay:
         if data:
             data.clear()
             for text in self._articleMetadataLines(post):
-                li=BeautifulSoup('<li></li>','html.parser').li;li.string=text;data.append(li)
+                li=HTMLDocument.parseFragment('<li></li>').li;li.string=text;data.append(li)
 
         thumb=card.select_one('.post-thumb')
         if thumb and thumb.select_one('a'):
@@ -212,7 +212,7 @@ class MarkdownOverlay:
 
             for article in available:
                 meta, body = article.metadata, article.body
-                doc = BeautifulSoup(str(sample), 'html.parser')
+                doc = HTMLDocument.parse(str(sample))
                 meta = dict(meta, language=locale.language)
                 self._changeArticle(doc, meta, body, newPost=True)
 
