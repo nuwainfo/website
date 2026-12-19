@@ -1,7 +1,6 @@
 """Apply corporate-site presentation policies to the generated pages."""
 
 import re
-import shutil
 from urllib.parse import unquote, urljoin, urlsplit
 
 from HTMLDocument import HTMLDocument
@@ -80,15 +79,6 @@ class CommercePresentation:
             value = node.get('src', node.get('href', ''))
             if '/static/oscar/' in value or '/cdn-cgi/' in value or 'd.line-scdn.net/' in value:
                 node.decompose()
-
-    @classmethod
-    def removePages(cls, site):
-        for folder in ('', *sorted(cls.LOCALES)):
-            for name in cls.RETIRED:
-                path = site / folder / name
-                if path.is_dir():
-                    shutil.rmtree(path)
-
 
 class HeaderPresentation:
     @staticmethod
@@ -202,11 +192,7 @@ class PublicSite:
             if source in self.routes.policy.unavailableImages or (source in ('', '#') and not hasDeferredSource):
                 image.decompose()
 
-    def apply(self, pages=None):
-        if pages is None:
-            CommercePresentation.removePages(self.site)
-            pages = self.site.rglob('*.html')
-
+    def apply(self, pages):
         for page in pages:
             if not page.is_file():
                 continue

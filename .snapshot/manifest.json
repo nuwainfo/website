@@ -1,20 +1,6 @@
 {
-  "html": {
-    "count": 473,
-    "size": 6216267,
-    "sha256": "1ccb2081d573d3e5cd7d36f7b5e3ae7a27f3f9455b6e9fbb07f381e9afff8dc9",
-    "parts": [
-      "html-000.part",
-      "html-001.part",
-      "html-002.part",
-      "html-003.part",
-      "html-004.part"
-    ]
-  },
   "assets": {
     "count": 380,
-    "size": 55321815,
-    "sha256": "632b89ec3ede072389ca5ab7a6dc7b23354228cddbe4338276c2009de880a278",
     "parts": [
       "assets-000.part",
       "assets-001.part",
@@ -56,6 +42,25 @@
       "assets-037.part",
       "assets-038.part",
       "assets-039.part"
-    ]
+    ],
+    "sha256": "632b89ec3ede072389ca5ab7a6dc7b23354228cddbe4338276c2009de880a278",
+    "size": 55321815
+  },
+  "html": {
+    "count": 448,
+    "parts": [
+      "html-000.part",
+      "html-001.part",
+      "html-002.part",
+      "html-003.part",
+      "html-004.part",
+      "html-005.part",
+      "html-006.part",
+      "html-007.part",
+      "html-008.part",
+      "html-009.part"
+    ],
+    "sha256": "6a4846d842b8b90508295d14b15fd58ee8b5e2c5194657cafec7e932829c56fa",
+    "size": 4992233
   }
 }

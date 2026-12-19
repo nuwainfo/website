@@ -13,7 +13,7 @@ flowchart LR
 
 每次變更執行 `Private CMS release gate`：GitHub Actions 會驗證指定版本的 Nuwa CMS、Company Notes、官網及另一套編輯介面。官網的完整建置涵蓋資源、讀者導覽、索引設定與公開路由。瀏覽器驗收透過實際網站建置程式，在暫存目錄使用測試文章，檢查發布、修訂、下架、搜尋、分頁、分類、RSS、語言切換及失敗復原。測試資料獨立於現有文章數量、標題與正文。
 
-文章下架後，確認各語言的相關頁面、列表和 RSS 符合發布狀態。空文章列表仍能建置與發布新文章。公開網址依 `data/public-route-policy.json` 維持相容。修改擷取資料匯入或重新建立來源的工具時，額外執行 `python -m tests.AcceptanceSuites --maintenance`；操作步驟見[來源資料維護](docs/source-import.md)。
+文章下架後，確認各語言的相關頁面、列表和 RSS 符合發布狀態。空文章列表仍能建置與發布新文章。公開網址依 `data/public-route-policy.json` 維持相容。變更基底時，先依[基底與來源查核](docs/source-import.md)從乾淨 checkout 建置，另比較變更前後的輸出路由、資源及正式站索引行為。
 
 ## 部署驗收
 

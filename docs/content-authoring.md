@@ -62,7 +62,7 @@ Markdown 檔案開頭由 `---` 包住的資料稱為 frontmatter（文章資訊�
 
 1. 在分支備妥文章檔與封面圖片後，建立指向 `main` 的 PR（建議盡量一次整理完再推送，避免短時間內多次零碎提交而造成 Cloudflare Pages 建置排隊）。GitHub 網頁或本機 Git 都可以使用；本機環境及命令見[專案首頁](../README.md#first-time-setup)。
 2. 在 PR 的檢查結果等待 `Private CMS release gate` 成功（完整網站建置、瀏覽器驗收與共用 CMS 相容性測試，一般約需 **5–8 分鐘**）。
-3. 同時查看 Cloudflare Pages 的預覽部署（單次全站建置通常約 **5–6 分鐘**）。在 PR 頁面有兩個位置可以找到預覽網址：
+3. 同時查看 Cloudflare Pages 的預覽部署（時間受依賴安裝、排隊及部署影響，以該次紀錄為準）。在 PR 頁面有兩個位置可以找到預覽網址：
    - **PR 的 Conversation 留言區**：往下捲動找到 `cloudflare-workers-and-pages[bot]` 的自動留言（標題為 *Deploying website with Cloudflare Pages*）；建置中會顯示 `Build in progress...`，完成後會更新出 **Preview URL** 與 **Branch Preview URL**。
    - **PR 底部的 Checks 清單**：找到 **Cloudflare Pages** 項目，出現綠勾後點右側 **Details**（或 **View deployment**）。
 4. 在預覽站的 Blog 列表打開文章（例如 `<預覽網址>/zh-hant/blog/my-article/`）。以桌機和手機寬度核對標題、作者、日期、分類與標籤的排列，確認封面已載入、替代文字正確、段落有間距、正文及連結可讀可用。確認列表與 RSS 包含這篇文章，並核對文章網址。
@@ -70,7 +70,7 @@ Markdown 檔案開頭由 `---` 包住的資料稱為 frontmatter（文章資訊�
 
 ## 3. 正式發布及確認
 
-1. 合併已核准、檢查通過的 PR 至 `main`。Cloudflare Pages 會自動以 `main` 重新建置正式網站（通常約需數分鐘；若合併前剛連續推送過多次分支提交，正式建置會排在未完成的預覽之後）。在 Cloudflare Pages 部署紀錄確認此次部署成功且對應合併後的 commit 版本。
+1. 合併已核准、檢查通過的 PR 至 `main`。Cloudflare Pages 會自動以 `main` 重新建置正式網站（依賴安裝、排隊和部署都需要時間；以此次 Pages 紀錄為準）。在 Cloudflare Pages 部署紀錄確認此次部署成功且對應合併後的 commit 版本。
 2. 開啟 `https://www.nuwainfo.com/zh-hant/blog/my-article/`，再次檢查正文、封面、資訊欄及桌機／手機版面。若部署已顯示成功但瀏覽器仍看到舊畫面，請用無痕視窗或強制重新整理（`Ctrl+Shift+R`／`Cmd+Shift+R`）排除快取。
 3. 確認[文章列表](https://www.nuwainfo.com/zh-hant/blog/)和 [RSS](https://www.nuwainfo.com/zh-hant/feed.xml) 出現新文章。文章語言不同時，使用對應語言路徑。
 

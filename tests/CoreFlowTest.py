@@ -54,6 +54,11 @@ class CoreFlowTest(BrowserTestBase):
         cls.siteDirectory = cls.root / 'site'
         PublishingFixture.writeCover(cls.root)
 
+        about = cls.root / 'content/zh-hant/pages/about.md'
+        about.write_text('---\ntitle: Updated company profile\n---\n\nA revised company page.\n\n'
+                         '[Theme stylesheet](../../static/css/main.css)\n\n'
+                         '[Legacy checkout](/zh-hant/shop/)\n', encoding='utf-8')
+
         cls._writeTranslations(cls.TITLE, cls.BODY)
         cls._writeArticle('Review pending article', 'Pending editorial review.',
                           slug=cls.REVIEW_SLUG, status='review', featured=True)
@@ -86,6 +91,7 @@ class CoreFlowTest(BrowserTestBase):
                                                     cover), 'The uploaded cover must load for readers')
 
         self._assertTranslations(self.TITLE, self.BODY)
+        self._assertMobileArticle()
 
         page.openList()
         page.openPost(self.TITLE)
@@ -129,7 +135,7 @@ class CoreFlowTest(BrowserTestBase):
         finally:
             broken.unlink()
 
-        # An interrupted snapshot import must not replace the reader's last complete site.
+        # A damaged baseline must not replace the reader's last complete site.
         archive = next(iter(sorted((self.root / '.snapshot').glob('html-*.part'))))
         originalSize = archive.stat().st_size
         with archive.open('ab') as stream:
@@ -170,6 +176,34 @@ class CoreFlowTest(BrowserTestBase):
             with self.assertRaises(HTTPError) as error:
                 urlopen(self.baseURL + route, timeout=10)
             self.assertEqual(error.exception.code, 404, 'The withdrawn draft route must be removed')
+
+    def testReaderSeesEditedLegacyContentInAllLocales(self):
+        for locale in ('zh-hant', 'en', 'zh-hans'):
+            self.browser.get(self.baseURL + f'/{locale}/about_us/')
+            heading = self.wait.until(EC.visibility_of_element_located(
+                (By.CSS_SELECTOR, '.crumina-stunning-header h1.page-title')))
+            self.assertEqual('Updated company profile', heading.text)
+            self.assertIn('A revised company page.', self.browser.find_element(By.TAG_NAME, 'body').text)
+
+            link = self.browser.find_element(By.LINK_TEXT, 'Theme stylesheet')
+            self.assertEqual('/static/css/main.css', link.get_dom_attribute('href'))
+            self.assertFalse(self.browser.find_elements(By.LINK_TEXT, 'Legacy checkout'),
+                             'Edited Markdown must not restore links to retired commerce')
+
+    def _assertMobileArticle(self):
+        self.browser.execute_cdp_cmd('Emulation.setDeviceMetricsOverride', {
+            'width': 390, 'height': 844, 'deviceScaleFactor': 1, 'mobile': True})
+        try:
+            self.browser.get(self.baseURL + self.ROUTE)
+            self.assertIn(self.BODY, BlogPage(self.browser, self.wait, self.baseURL).articleText)
+
+            cover = self.wait.until(EC.visibility_of_element_located(
+                (By.CSS_SELECTOR, 'article.entry .post-details-content img')))
+            self.wait.until(lambda browser: browser.execute_script(
+                'return arguments[0].complete && arguments[0].naturalWidth > 0', cover))
+            self.assertLessEqual(cover.size['width'], 390, 'The uploaded cover must fit on mobile')
+        finally:
+            self.browser.execute_cdp_cmd('Emulation.clearDeviceMetricsOverride', {})
 
     def _assertReadableArticle(self):
         info = self.browser.find_elements(By.CSS_SELECTOR, 'article.entry .article-info > li')

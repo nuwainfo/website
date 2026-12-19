@@ -13,6 +13,9 @@ class LicensedAssets:
         if (self.root / 'static/css/main.css').is_file():
             return
 
+        self.extract(self.root)
+
+    def extract(self, destination):
         parts = sorted((self.root / '.assets').glob('part-*'))
         if not parts:
             raise FileNotFoundError('Missing licensed static assets; see README')
@@ -21,10 +24,10 @@ class LicensedAssets:
 
         with tarfile.open(fileobj=io.BytesIO(compressed), mode='r:gz') as archive:
             for member in archive.getmembers():
-                target = (self.root / member.name).resolve()
-                if (not target.is_relative_to(self.root.resolve())
+                target = (destination / member.name).resolve()
+                if (not target.is_relative_to(destination.resolve())
                         or not member.name.startswith('static/')
                         or not (member.isfile() or member.isdir())):
                     raise ValueError('Unsafe asset archive member: ' + member.name)
 
-            archive.extractall(self.root)
+            archive.extractall(destination, filter='data')
