@@ -7,6 +7,19 @@ from HTMLDocument import HTMLDocument
 from PublicSite import HeaderPresentation, ReaderForms
 
 
+class BusinessHoursPresentation:
+    _WEEKDAYS = {'zh-hant': '週一至週五', 'zh-hans': '周一至周五'}
+
+    @classmethod
+    def localize(cls, document, locale):
+        weekdays = cls._WEEKDAYS.get(locale.key)
+        if weekdays is None:
+            return
+
+        for label in document.select('[data-business-days]'):
+            label.string = weekdays
+
+
 class PageNavigation:
     """Applies locale links, forms, sidebar, social actions and language switcher to a document."""
 
@@ -115,6 +128,7 @@ class PageNavigation:
 
         document.html['data-site-locale'] = locale.key
         HeaderPresentation.localize(document, locale)
+        BusinessHoursPresentation.localize(document, locale)
         ReaderForms.localize(document, locale)
         self._localizeLinks(document, relative, locale)
         self.sidebar.applyDocument(document, locale)

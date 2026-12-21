@@ -10,14 +10,11 @@ class PublicRouter {
         const url = new URL(request.url);
         const path = decodeURIComponent(url.pathname);
 
-        if (path.startsWith('/zh/')) {
-            const target = new URL(url);
-            target.pathname = '/zh-hant/' + path.slice('/zh/'.length);
-            return Response.redirect(target, 301);
-        }
+        const legacyLocale = path.startsWith('/zh/');
+        const localizedPath = legacyLocale ? '/zh-hant/' + path.slice('/zh/'.length) : path;
+        const canonicalPath = localizedPath.endsWith('/') ? localizedPath : localizedPath + '/';
 
-        const canonicalPath = path.endsWith('/') ? path : path + '/';
-        if (routeTable.retired.includes(canonicalPath)) {
+        if (!legacyLocale && routeTable.retired.includes(canonicalPath)) {
             const missing = await this.assets.fetch(new Request(new URL('/404', url), request));
             return new Response(missing.body, {status: 410, headers: missing.headers});
         }
@@ -25,6 +22,12 @@ class PublicRouter {
         if (Object.hasOwn(routeTable.redirects, canonicalPath)) {
             const target = new URL(routeTable.redirects[canonicalPath], url);
             target.search = url.search;
+            return Response.redirect(target, 301);
+        }
+
+        if (legacyLocale) {
+            const target = new URL(url);
+            target.pathname = localizedPath;
             return Response.redirect(target, 301);
         }
 

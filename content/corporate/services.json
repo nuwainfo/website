@@ -1,0 +1,461 @@
+{
+  "overview": {
+    "menu": "服務總覽",
+    "icon": "services",
+    "title": "企業 AI 資訊服務總覽",
+    "banner": "blue",
+    "lightTitle": true,
+    "description": "從資訊基礎建設、系統整合到 AI 助理與持續改善，認識女媧資訊為中小企業提供的外部 AI 資訊團隊。",
+    "lead": {
+      "title": "您的外部 AI 資訊團隊",
+      "text": "從資訊環境的建立、既有系統的整合，到 AI 助理的導入與持續改善，由專業團隊陪伴您的企業一起成長。",
+      "claim": "以遠低於聘請專業人才的成本，擁有自己的外部 AI 資訊團隊。",
+      "stone_origin": "相傳女媧煉五色石以補蒼天。今天，女媧資訊也將五種專業能力融會在一起，補足企業在資訊技術與 AI 應用上的需要。"
+    },
+    "stones": [
+      {
+        "name": "青石 · 根基",
+        "title": "資訊基礎建設",
+        "body": "建立穩定的網域、郵件、網站、雲端與權限環境。",
+        "art": "12-seo-service.svg",
+        "background": "bg-secondary-themes",
+        "color": "blue"
+      },
+      {
+        "name": "白石 · 連結",
+        "title": "系統整合",
+        "body": "讓原本分散的工具、資料和工作流程接得起來。",
+        "art": "13-local-seo-service.svg",
+        "background": "bg-primary-themes",
+        "color": "white"
+      },
+      {
+        "name": "赤石 · 創造",
+        "title": "AI 與自動化",
+        "body": "為特定工作建立 AI 助理，安排人工確認與安全交接。",
+        "art": "14-smm-service.svg",
+        "background": "bg-red-themes",
+        "color": "red"
+      },
+      {
+        "name": "黃石 · 智慧",
+        "title": "知識與專業",
+        "body": "提供資訊顧問、技術選型及員工教育訓練。",
+        "art": "15-email-marketing-service.svg",
+        "background": "bg-yellow-themes",
+        "color": "yellow"
+      },
+      {
+        "name": "玄石 · 長久",
+        "title": "維運與演進",
+        "body": "依實際使用持續維護、改善流程及升級技術。",
+        "art": "16-ppc-service.svg",
+        "background": "bg-dark",
+        "color": "black"
+      }
+    ],
+    "details": [
+      {
+        "title": "AI 與資訊顧問",
+        "body": "帶一件真實工作來談，先確認值得改善的步驟、導入順序及驗收方式。",
+        "page": "overview",
+        "fragment": "#collaboration",
+        "icon": "icon25.svg",
+        "cta": "了解 AI 與資訊顧問"
+      },
+      {
+        "title": "企業資訊基礎建設",
+        "body": "盤點網域、信箱、網站、資料與權限，建立後續導入所需的資訊環境。",
+        "page": "infrastructure",
+        "icon": "icon26.svg",
+        "cta": "了解企業資訊基礎建設"
+      },
+      {
+        "title": "企業 AI 助理",
+        "body": "按任務配置可以使用的知識、工具與權限，讓 AI 在明確範圍內協助團隊。",
+        "page": "assistant",
+        "icon": "icon27.svg",
+        "cta": "了解企業 AI 助理"
+      },
+      {
+        "title": "系統整合與流程改善",
+        "body": "串好工具、資料和交接方式，讓工作不必在多個系統間重抄重做。",
+        "page": "team",
+        "icon": "icon28.svg",
+        "cta": "了解系統整合與流程改善"
+      },
+      {
+        "title": "員工教學與協助",
+        "body": "從每天就在做的情境練習，讓員工知道如何使用、核對與接手。",
+        "page": "applications",
+        "icon": "icon29.svg",
+        "cta": "了解員工教學與協助",
+        "fragment": "#staff-training"
+      },
+      {
+        "title": "持續維運與改善",
+        "body": "依系統和流程的實際使用持續支援，討論下一次改善的重點。",
+        "href": "/zh-hant/#pricing",
+        "icon": "icon30.svg",
+        "cta": "查看合作方式與價格"
+      }
+    ],
+    "products": [
+      {
+        "title": "Rakazo",
+        "body": "可由女媧代管的企業 AI 助理，可依任務及授權配置工作協作。",
+        "page": "assistant",
+        "cta": "了解 Rakazo"
+      },
+      {
+        "title": "FastFileLink",
+        "body": "大型檔案傳輸與工作成果交付。",
+        "href": "https://fastfilelink.com/",
+        "cta": "了解 FastFileLink"
+      },
+      {
+        "title": "MailTrigger",
+        "body": "處理郵件事件、通知與工作自動化。",
+        "href": "https://www.mailtrigger.app/",
+        "cta": "了解 MailTrigger"
+      }
+    ],
+    "footer": "服務總覽"
+  },
+  "applications": {
+    "menu": "AI 可以幫我做什麼？",
+    "icon": "pay-click",
+    "title": "AI 可以幫我的公司做什麼？",
+    "banner": "lime",
+    "lightTitle": false,
+    "description": "從客戶訊息、報價、行政文件到專案管理，看看 AI 能在哪些日常工作提供協助。",
+    "intro": {
+      "title": "從每天的工作，發現 AI 的可能性",
+      "image": "04-slide.svg",
+      "paragraphs": [
+        "從客戶傳來的一則訊息、一封電子郵件、一份報價單，到每天需要整理的工作報表，AI 都有機會成為您的工作夥伴。"
+      ],
+      "points": [
+        "讓 AI 協助處理重複、耗時的日常工作。",
+        "讓員工將更多時間投入客戶服務、專業判斷與業務發展。"
+      ]
+    },
+    "cards": [
+      {
+        "title": "業務與客戶服務",
+        "body": "客戶從 LINE 傳來詢價，AI 自動整理需求、查找商品資料、準備報價草稿，並提醒業務後續追蹤。",
+        "icon": "icon10.svg"
+      },
+      {
+        "title": "行政與文件處理",
+        "body": "每天收到的郵件、表單和文件，由 AI 協助分類、整理，並依照公司慣用的格式產生報表。",
+        "icon": "icon11.svg"
+      },
+      {
+        "title": "行銷與內容發布",
+        "body": "將商品照片和基本資料交給 AI，就能協助撰寫商品介紹、整理網頁內容，準備上架。",
+        "icon": "icon12.svg",
+        "anchor": "marketing-applications"
+      },
+      {
+        "title": "專案與工作管理",
+        "body": "一場會議結束後，AI 協助整理會議紀錄、建立工作項目、追蹤期限，讓每個人知道下一步該做什麼。",
+        "icon": "icon21.svg"
+      }
+    ],
+    "summary": "從客戶服務到內部協作，看看 AI 能接手哪些步驟，以及哪些結果適合由同事確認。",
+    "reassurance": "您只需要告訴我們，平常的工作是怎麼做的。剩下的，讓我們一起找出 AI 可以幫忙的地方。",
+    "footer": "AI 工作應用",
+    "training": {
+      "title": "讓每一位同事都能用得上 AI",
+      "paragraphs": [
+        "我們會從員工每天實際處理的工作開始，透過操作示範與實際演練，協助同事了解 AI 可以做什麼、如何交代工作，以及如何確認結果。",
+        "即使沒有資訊背景，也能逐步掌握適合自己工作的 AI 使用方式。"
+      ]
+    }
+  },
+  "infrastructure": {
+    "menu": "資訊基礎建設與系統整合",
+    "icon": "email",
+    "title": "企業資訊基礎建設與系統整合",
+    "banner": "yellow",
+    "lightTitle": false,
+    "description": "盤點公司網域、郵件、網站、雲端、帳號與既有系統，為 AI 與工作自動化建立合適的資訊環境。",
+    "intro": {
+      "title": "為 AI 時代打好企業資訊基礎",
+      "image": "20-email-marketing-details.svg",
+      "paragraphs": [
+        "已經在使用 Gmail、LINE 或 Google Drive？我們會從您熟悉的工具開始，讓它們與 AI 助理及公司的工作流程串聯起來。",
+        "公司需要建立專屬網域、企業郵件、網站或雲端文件環境時，我們也能協助規劃與建置，讓資訊環境隨著公司的需求逐步成長。"
+      ],
+      "points": [
+        "善用企業已經擁有的工具與資訊資產。",
+        "依照企業規模與成長需求，逐步建置合適的資訊環境。"
+      ]
+    },
+    "consult": {
+      "title": "不知道公司的資訊環境該怎麼規劃？",
+      "body": "讓我們了解您目前使用的工具，提供適合公司規模與預算的建議。"
+    },
+    "cards": [
+      {
+        "title": "企業網域與電子郵件",
+        "body": "公司網域、專屬信箱、既有 Gmail 整合、郵件服務設定。",
+        "icon": "icon14.svg"
+      },
+      {
+        "title": "網站與雲端服務",
+        "body": "企業網站、雲端儲存、檔案共享及網路服務規劃。",
+        "icon": "icon15.svg"
+      },
+      {
+        "title": "帳號、權限與資料管理",
+        "body": "建立共用工作環境，管理不同員工與 AI 助理可以存取的資訊。",
+        "icon": "icon16.svg"
+      },
+      {
+        "title": "系統整合與客製開發",
+        "body": "串接企業既有系統、資料庫及外部工具，依需求開發專屬功能。",
+        "icon": "icon17.svg"
+      }
+    ],
+    "footer": "資訊基礎建設"
+  },
+  "assistant": {
+    "menu": "企業 AI 助理",
+    "icon": "local-seo",
+    "title": "打造專屬於企業的 AI 助理",
+    "banner": "breez",
+    "lightTitle": true,
+    "description": "了解女媧可代管的 Rakazo，以及怎麼按公司任務連接企業知識、工具和權限。",
+    "intro": {
+      "title": "認識 Rakazo，您的企業 AI 助理",
+      "image": "03-slide.svg",
+      "caption": "企業 AI 助理概念插圖，非 Rakazo 操作畫面。",
+      "paragraphs": [
+        "想像公司多了一位熟悉產品資料、了解工作流程，還能使用公司資訊系統的助理。",
+        "Rakazo 是由女媧資訊提供代管與整合服務的 AI 助理，可依企業需求搭配支援的 AI 模型與既有訂閱，並隨著公司的成長持續擴充能力。"
+      ]
+    },
+    "capabilities": [
+      {
+        "title": "熟悉公司的資料",
+        "body": "從公司挑選的產品目錄、文件或工作紀錄找出相關資訊，讓同事也能查回原始來源。"
+      },
+      {
+        "title": "使用公司的工具",
+        "body": "在合適的權限下，協助查資料、建工作單或準備草稿。"
+      },
+      {
+        "title": "協助完成工作",
+        "body": "按照公司的做法整理資料、更新進度，把重要決定留給負責的人。"
+      },
+      {
+        "title": "與同事分工合作",
+        "body": "把草稿、進度和待確認事項交給下一位同事，讓工作接得下去。"
+      }
+    ],
+    "tools": [
+      {
+        "title": "企業知識與資料",
+        "body": "挑選 AI 可以參考的資料，例如產品目錄、內部文件或案件紀錄，再決定誰能查閱或更新。",
+        "icon": "icon20.svg"
+      },
+      {
+        "title": "工作工具與權限",
+        "body": "依工作需要接上支援的郵件、工作看板或資訊系統，保留由同事確認寫入或寄送的步驟。",
+        "icon": "icon21.svg"
+      }
+    ],
+    "footer": "企業 AI 助理",
+    "capabilities_heading": "AI 助理能做什麼？",
+    "capabilities_intro": "每家公司的工作方式都不同。我們會依照您的業務需求，讓 AI 助理熟悉公司的資料、工具和工作流程，逐步成為團隊的得力助手。"
+  },
+  "team": {
+    "menu": "AI 團隊與自動化",
+    "icon": "social-media",
+    "title": "AI 工作團隊與企業流程自動化",
+    "banner": "red",
+    "lightTitle": true,
+    "description": "把 AI 和人員的角色分工、交接、工具權限及核准點放進企業每天會用的工作流程。",
+    "intro": {
+      "title": "讓小公司也能擁有自己的 AI 工作團隊",
+      "image": "18-smm-details.svg",
+      "paragraphs": [
+        "您不必一次把所有工作交給 AI。先挑一件常做的事，讓 AI 和同事各做擅長的部分，重要判斷仍由人掌握。",
+        "從一條流程開始，把分工和交接做順，再把同樣的做法用到其他工作。"
+      ]
+    },
+    "operations": [
+      {
+        "title": "接收工作",
+        "stage": "第 1 步",
+        "body": "收到客戶從 LINE 或電子郵件送來的詢價，先整理需求和需要補問的項目。"
+      },
+      {
+        "title": "查找資料",
+        "stage": "第 2 步",
+        "body": "從公司允許使用的產品資料找規格，讓接手的人知道資料來自哪裡。"
+      },
+      {
+        "title": "執行與交接",
+        "stage": "第 3 步",
+        "body": "建立工作單、備妥報價及回覆草稿，交給業務接手。"
+      },
+      {
+        "title": "人員確認",
+        "stage": "第 4 步",
+        "body": "由業務確認價格及條件後送出；AI 再提醒尚待追蹤的工作。"
+      }
+    ],
+    "links": [
+      {
+        "title": "企業 AI 助理",
+        "body": "看一個助理能理解什麼、使用哪些工具，以及何時應回到人員確認。",
+        "page": "assistant",
+        "icon": "icon12.svg",
+        "cta": "認識企業 AI 助理"
+      },
+      {
+        "title": "詢價流程示意",
+        "body": "以五人貿易公司的示意，了解詢價、報價草稿到追蹤怎麼交接。",
+        "page": "case",
+        "icon": "icon29.svg",
+        "cta": "查看完整詢價流程"
+      }
+    ],
+    "footer": "AI 團隊與自動化",
+    "next_art": "03-slide.svg"
+  },
+  "case": {
+    "menu": "企業導入案例（示意）",
+    "icon": "search-engine",
+    "title": "企業 AI 導入案例",
+    "banner": "grey",
+    "lightTitle": false,
+    "description": "五人貿易公司的導入情境示意。了解詢價、報價與追蹤如何驗收，這不是實際客戶成果。",
+    "label": "情境示意，非正式客戶案例",
+    "challenge": {
+      "title": "一家五人貿易公司如何改善詢價流程",
+      "paragraphs": [
+        "原本：客戶從 LINE 或電子郵件詢價。業務得來回翻找對話和商品規格、手動做報價，再另外記下待追蹤的案件。忙碌時容易漏件，同事也不容易接手。",
+        "導入後的做法：AI 整理詢價、建立工作單，查閱公司開放的產品資料，準備報價與回覆草稿。業務確認價格、條件與內容後才送出，再由工作單記錄進度並提醒未回覆的案件。"
+      ]
+    },
+    "measurements": [
+      {
+        "title": "節省工作時間",
+        "body": "比較處理相同數量詢價所需要的人工時間。",
+        "sprite": "timer"
+      },
+      {
+        "title": "加快報價速度",
+        "body": "觀察從收到詢價到送出報價，需要多少時間。",
+        "sprite": "email"
+      },
+      {
+        "title": "提升處理能力",
+        "body": "了解相同人力可以完成多少詢價工作。",
+        "sprite": "users"
+      },
+      {
+        "title": "減少追蹤疏漏",
+        "body": "追蹤到期仍未處理的案件比例。",
+        "sprite": "check"
+      }
+    ],
+    "method": [
+      {
+        "title": "盤點",
+        "body": "挑一種詢價，畫出現在的流程，決定哪些資料與數據要留。"
+      },
+      {
+        "title": "建置",
+        "body": "建立詢價工作單和草稿格式，安排責任人及核准點。"
+      },
+      {
+        "title": "整合",
+        "body": "依實際授權連接郵件、LINE 或產品資料，測試缺件與例外情況。"
+      },
+      {
+        "title": "教學",
+        "body": "陪同業務演練建單、核對、送出與追蹤，再按相同定義比較導入前後。"
+      }
+    ],
+    "components": [
+      {
+        "title": "AI 助理",
+        "body": "彙整需求、查找產品資料、準備草稿。",
+        "page": "assistant",
+        "icon": "icon22.svg",
+        "cta": "認識企業 AI 助理"
+      },
+      {
+        "title": "工作看板",
+        "body": "保留待辦、負責人、核准點及追蹤狀態。",
+        "page": "team",
+        "icon": "icon23.svg",
+        "cta": "了解 AI 團隊與自動化"
+      },
+      {
+        "title": "系統整合",
+        "body": "把已授權的通訊、資料與既有工作工具串起來。",
+        "page": "infrastructure",
+        "icon": "icon24.svg",
+        "cta": "了解資訊基礎建設與系統整合"
+      }
+    ],
+    "workflow": {
+      "title": "從 LINE 詢價到報價追蹤，AI 如何協助業務？",
+      "intro": "下面是示意流程。由業務確認的步驟，仍由人掌握。",
+      "steps": [
+        {
+          "actor": "客戶",
+          "role": "customer",
+          "label": "客戶透過 LINE 詢價"
+        },
+        {
+          "actor": "AI 助理",
+          "role": "assistant",
+          "label": "整理客戶需求"
+        },
+        {
+          "actor": "AI 助理",
+          "role": "assistant",
+          "label": "自動建立工作看板卡片"
+        },
+        {
+          "actor": "AI 助理",
+          "role": "assistant",
+          "label": "查詢產品資料與規格"
+        },
+        {
+          "actor": "AI 助理",
+          "role": "assistant",
+          "label": "準備報價及回覆草稿"
+        },
+        {
+          "actor": "業務人員",
+          "role": "review",
+          "label": "確認價格、條件與內容",
+          "revision": "需要調整：回到第 5 步修改草稿；確認完成：由業務送出報價。"
+        },
+        {
+          "actor": "業務人員",
+          "role": "human",
+          "label": "送出報價"
+        },
+        {
+          "actor": "AI 助理",
+          "role": "assistant",
+          "label": "自動提醒後續追蹤"
+        }
+      ]
+    },
+    "evidence": {
+      "title": "導入 AI 之後，工作可以有哪些改善？",
+      "intro": "先記錄原本的做法，再用相同方式比較導入前後，看看哪些工作真的變得更順。"
+    },
+    "footer": "導入案例"
+  }
+}

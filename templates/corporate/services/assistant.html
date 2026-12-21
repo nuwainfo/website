@@ -1,0 +1,48 @@
+<section class="large-padding-top">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 col-md-10 col-sm-12 align-center m-auto">
+                {{ heading(service.intro.title) }}
+                <figure class="service-intro-art">
+                    {{ image(service.intro.image) }}
+                    <figcaption>{{ service.intro.caption|e }}</figcaption>
+                </figure>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="large-padding bg-grey-theme">
+    <div class="container">
+        <div class="col-lg-8 col-md-10 col-sm-12 m-auto">
+            {{ paragraphs(service.intro.paragraphs) }}
+            <p>{{ button() }}</p>
+        </div>
+    </div>
+</section>
+
+<section class="large-padding section-image-bg-black service-dark" id="assistant-capabilities">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-5 col-md-6 col-sm-12 mb-4">
+                {{ heading(service.capabilities_heading, service.capabilities_intro) }}
+            </div>
+            <div class="col-lg-7 col-md-6 col-sm-12">
+                <dl class="service-capabilities">
+                    {% for item in service.capabilities %}
+                    <div><dt>{{ item.title|e }}</dt><dd>{{ item.body|e }}</dd></div>
+                    {% endfor %}
+                </dl>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="large-padding section-image-bg-yellow" id="assistant-tools">
+    <div class="container">
+        {{ heading('企業既有工具與專屬系統整合', '', 'align-center mb-5') }}
+        {{ cardRow(service.tools, 6) }}
+        <p class="align-center"><a href="{{ service_links.team|e }}">接著看 AI 助理如何與人員分工</a></p>
+        {{ more() }}
+    </div>
+</section>

@@ -1,0 +1,40 @@
+<section class="large-padding">
+    <div class="container">
+        <div class="row service-card-row">
+            <div class="col-lg-4 col-md-6 col-sm-12 d-flex justify-content-center flex-column mb-4">
+                {{ heading(service.lead.title) }}
+                <p><strong>{{ service.lead.claim|e }}</strong></p>
+                <p>{{ service.lead.text|e }}</p>
+                <p>{{ service.lead.stone_origin|e }}</p>
+                <p class="mb-0">{{ button() }}</p>
+            </div>
+            {% for stone in service.stones %}
+            <div class="col-lg-4 col-md-6 col-sm-12 mb-4">
+                <div class="crumina-module crumina-service-item service-stone {{ stone.background|e }}">
+                    <div class="service-item-thumb">{{ image(stone.art) }}</div>
+                    <p class="service-stone-name"><span class="service-stone-dot service-stone-dot--{{ stone.color|e }}" aria-hidden="true"></span> {{ stone.name|e }}</p>
+                    <h3 class="h5 service-item-title">{{ stone.title|e }}</h3>
+                    <p class="service-item-text">{{ stone.body|e }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="large-padding section-image-bg-grey" id="service-details" aria-label="六項服務內容">
+    <div class="container">
+        {{ heading('具體服務內容', '選一個問題往下了解。不同需求可以從同一套服務逐步整合。', 'align-center mb-4') }}
+        {{ cardRow(service.details, 4, 'info-box--column-centered', extra='service-overview-details') }}
+    </div>
+</section>
+
+<section class="large-padding" id="collaboration">
+    <div class="container">
+        {{ heading('從一件工作開始，逐步合作', '初談先找出一項值得改善的工作；再依需要安排建置、整合、員工教學及後續維運。', 'mb-4') }}
+        <p><a href="{{ service_links.case|e }}">看看一條完整的導入流程（示意）</a>　<a href="/zh-hant/#pricing">查看合作方式與價格</a></p>
+        {{ heading('女媧自主研發的技術與產品', '工具依工作需要選用，不要求每家公司換掉既有系統。', 'mb-4 mt-5') }}
+        {{ cardRow(service.products, 4) }}
+        <p class="align-center mt-4">{{ button() }}</p>
+    </div>
+</section>

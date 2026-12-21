@@ -1,0 +1,17 @@
+{% macro dropdownLink(href, label, icon) %}
+        <li class="navigation-dropdown-item">
+            <a class="navigation-dropdown-link" href="{{ href|e }}">
+                <svg aria-hidden="true" class="crumina-icon" height="30" width="30"><use href="#icon-{{ icon|e }}"></use></svg> {{ label|e }}
+            </a>
+        </li>
+{% endmacro %}
+<li class="navigation-item" data-services-menu>
+    <a class="navigation-link" href="{{ service_links.overview|e }}">{{ site_brand.navigation.services|e }}</a>
+    <ul class="navigation-dropdown">
+        {% for key, item in services.items() %}
+        {{ dropdownLink(service_links[key], item.menu, item.icon) }}
+        {% endfor %}
+        {{ dropdownLink('/zh-hant/#pricing', '合作方式與價格', 'users') }}
+        {{ dropdownLink('/zh-hant/#contact', '免費諮詢', 'comments') }}
+    </ul>
+</li>

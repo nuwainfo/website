@@ -1,0 +1,108 @@
+{% macro heading(title, body='', extra='') %}
+<header class="crumina-module crumina-heading {{ extra|e }}">
+    <h2 class="heading-title">{{ title|e }}</h2>
+    <div class="heading-decoration"></div>
+    {% if body %}<p class="heading-text">{{ body|e }}</p>{% endif %}
+</header>
+{% endmacro %}
+
+{% macro paragraphs(items) %}
+{% for item in items %}<p>{{ item|e }}</p>{% endfor %}
+{% endmacro %}
+
+{% macro image(name, classes='') %}
+<img alt="" class="{{ classes|e }}" src="/static/img/demo-content/icons/{{ name|e }}" />
+{% endmacro %}
+
+{% macro sprite(name, size=34) %}
+<svg class="crumina-icon" aria-hidden="true" width="{{ size }}" height="{{ size }}" focusable="false">
+    <use href="#icon-{{ name|e }}" width="{{ size }}" height="{{ size }}"></use>
+</svg>
+{% endmacro %}
+
+{% macro bullet(items) %}
+<ul class="crumina-list list--standard fill-red-themes">
+    {% for item in items %}
+    <li><svg class="crumina-icon" aria-hidden="true" width="10" height="10"><use href="#icon-check"></use></svg>{{ item|e }}</li>
+    {% endfor %}
+</ul>
+{% endmacro %}
+
+{% macro button(label='預約 30 分鐘免費諮詢', href='/zh-hant/#contact', theme='dark', size='l') %}
+<a class="crumina-button button--{{ theme|e }} button--{{ size|e }}" href="{{ href|e }}">{{ label|e }}</a>
+{% endmacro %}
+
+{% macro destination(item) -%}
+{%- if item.page is defined -%}
+{{ service_links[item.page] }}{{ item.fragment|default('') }}
+{%- else -%}
+{{ item.href }}
+{%- endif -%}
+{%- endmacro %}
+
+{% macro card(item, mode='') %}
+<div class="crumina-module crumina-info-box {{ mode|e }} service-info-card"{% if item.anchor is defined %} id="{{ item.anchor|e }}"{% endif %}>
+    {% if item.icon is defined %}
+    <div class="info-box-thumb">{{ image(item.icon) }}</div>
+    {% elif item.sprite is defined %}
+    <div class="info-box-thumb">{{ sprite(item.sprite) }}</div>
+    {% endif %}
+    <div class="info-box-content">
+        <h3 class="h5 info-box-title">{{ item.title|e }}</h3>
+        <p class="info-box-text">{{ item.body|e }}</p>
+        {% if item.cta is defined %}
+        <p class="service-card-action">{{ button(item.cta, destination(item), 'dark', 's') }}</p>
+        {% endif %}
+    </div>
+</div>
+{% endmacro %}
+
+{% macro cardRow(items, columns, mode='', medium=6, extra='') %}
+<div class="row service-card-row {{ extra|e }}">
+    {% for item in items %}
+    <div class="col-lg-{{ columns|e }} col-md-{{ medium|e }} col-sm-12 mb-4">
+        {{ card(item, mode) }}
+    </div>
+    {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro sideIntro(intro, style='large-padding bg-grey-theme', consult=false) %}
+<section class="{{ style|e }}">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 col-md-6 col-sm-12 mb-4 mb-md-0">
+                {{ heading(intro.title) }}
+                {{ paragraphs(intro.paragraphs) }}
+                {% if intro.points is defined %}{{ bullet(intro.points) }}{% endif %}
+                {% if consult %}<p class="mt-4">{{ button() }}</p>{% endif %}
+            </div>
+            <div class="col-lg-6 col-md-6 col-sm-12 service-intro-art">
+                {{ image(intro.image) }}
+            </div>
+        </div>
+    </div>
+</section>
+{% endmacro %}
+
+{% macro consultRow(title, body, theme='purple', sectionId='') %}
+<section class="medium-padding section-image-bg-{{ theme|e }} service-consult"{% if sectionId %} id="{{ sectionId|e }}"{% endif %}>
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8 col-md-7 col-sm-12 mb-4 mb-md-0">
+                {{ heading(title, body) }}
+            </div>
+            <div class="col-lg-4 col-md-5 col-sm-12 align-center">
+                {{ button() }}
+            </div>
+        </div>
+    </div>
+</section>
+{% endmacro %}
+
+{% macro more(contact=true) %}
+<div class="service-more align-center mt-4">
+    {% if contact %}{{ button() }}{% endif %}
+    <a href="{{ service_links.overview|e }}">查看服務總覽</a>
+</div>
+{% endmacro %}

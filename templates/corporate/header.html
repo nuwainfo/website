@@ -13,7 +13,7 @@
 </div>
 <div class="top-bar-item"><p><a href="mailto:service@nuwainfo.com">service@nuwainfo.com</a></p></div>
 <div class="top-bar-item">
-<span>Mon. - Fri.</span>
+<span data-business-days>Mon. - Fri.</span>
 <p>9:00 - 18:00</p>
 </div>
 
@@ -81,34 +81,13 @@
 <!-- /MAIN HEADER BODY HEADER -->
 <!-- MAIN HEADER MENU -->
 <ul class="navigation-menu">
-{% if variant in (2,) %}<li class="navigation-item"><a class="navigation-link" href="/about_us">About</a></li>
-{% else %}<li class="navigation-item"><a class="navigation-link" href="/zh-hant/about_us/">About</a></li>
-{% endif %}<li class="navigation-item"><a class="navigation-link" href="#">Services</a>
-<ul class="navigation-dropdown">
-<li class="navigation-dropdown-item menu-item-info">
-<h5 class="menu-item-info-title">List of Services</h5>
-<p class="menu-item-info-text">Choose a Service</p>
-</li>
-{% if variant in (2,) %}<li class="navigation-dropdown-item"><a class="navigation-dropdown-link" href="/service/local-seo"><svg class="crumina-icon" height="30" width="30"> <use href="#icon-local-seo"></use> </svg> Local SEO </a></li>
-<li class="navigation-dropdown-item"><a class="navigation-dropdown-link" href="/service/email-marketing"><svg class="crumina-icon" height="30" width="30"> <use href="#icon-email"></use> </svg> Email Marketing </a></li>
-<li class="navigation-dropdown-item"><a class="navigation-dropdown-link" href="/service/social-media-marketing"><svg class="crumina-icon" height="30" width="30"> <use href="#icon-social-media"></use> </svg> Social Media Marketing </a></li>
-<li class="navigation-dropdown-item"><a class="navigation-dropdown-link" href="/service/seo"><svg class="crumina-icon" height="30" width="30"> <use href="#icon-search-engine"></use> </svg> Search Engine Optimization </a></li>
-<li class="navigation-dropdown-item"><a class="navigation-dropdown-link" href="/service/ppc-management"><svg class="crumina-icon" height="30" width="30"> <use href="#icon-pay-click"></use> </svg> Pay Per Click Management </a></li>
-{% else %}<li class="navigation-dropdown-item"><a class="navigation-dropdown-link" href="/zh-hant/service/local-seo/"><svg class="crumina-icon" height="30" width="30"> <use href="#icon-local-seo"></use> </svg> Local SEO </a></li>
-<li class="navigation-dropdown-item"><a class="navigation-dropdown-link" href="/zh-hant/service/email-marketing/"><svg class="crumina-icon" height="30" width="30"> <use href="#icon-email"></use> </svg> Email Marketing </a></li>
-<li class="navigation-dropdown-item"><a class="navigation-dropdown-link" href="/zh-hant/service/social-media-marketing/"><svg class="crumina-icon" height="30" width="30"> <use href="#icon-social-media"></use> </svg> Social Media Marketing </a></li>
-<li class="navigation-dropdown-item"><a class="navigation-dropdown-link" href="/zh-hant/service/seo/"><svg class="crumina-icon" height="30" width="30"> <use href="#icon-search-engine"></use> </svg> Search Engine Optimization </a></li>
-<li class="navigation-dropdown-item"><a class="navigation-dropdown-link" href="/zh-hant/service/ppc-management/"><svg class="crumina-icon" height="30" width="30"> <use href="#icon-pay-click"></use> </svg> Pay Per Click Management </a></li>
-{% endif %}<li class="navigation-dropdown-item"><a class="navigation-dropdown-link" href="/service/"><svg class="crumina-icon" height="30" width="30"> <use href="#icon-services"></use> </svg> Services Promo List</a>
-<ul class="navigation-dropdown">
-</ul>
-</li>
-</ul>
-</li>
+{% if home is defined %}{% include 'homepage-navigation.html' %}{% else %}{% if variant in (2,) %}<li class="navigation-item"><a class="navigation-link" data-nav-label="about" href="/about_us">About</a></li>
+{% else %}<li class="navigation-item"><a class="navigation-link" data-nav-label="about" href="/zh-hant/about_us/">About</a></li>
+{% endif %}{% include 'services/navigation.html' %}
 
-{% if variant in (2,) %}<li class="navigation-item"><a class="navigation-link" href="/blog">Blog</a></li>
-{% else %}<li class="navigation-item"><a class="navigation-link" href="/zh-hant/blog/">Blog</a></li>
-{% endif %}</ul>
+{% if variant in (2,) %}<li class="navigation-item"><a class="navigation-link" data-nav-label="blog" href="/blog">Blog</a></li>
+{% else %}<li class="navigation-item"><a class="navigation-link" data-nav-label="blog" href="/zh-hant/blog/">Blog</a></li>
+{% endif %}{% endif %}</ul>
 <!-- /MAIN HEADER MENU -->
 <!-- MAIN HEADER ADDITIONAL MENU -->
 <div class="navigation-body-section navigation-additional-menu">
@@ -158,7 +137,7 @@
 <span></span>
 </div>
 </div>
-<div class="widget w-info">
+{% if home is defined or page.service is defined or page.company_contact_drawer|default(false) %}{% include 'company-right-menu.html' %}{% else %}<div class="widget w-info">
 {% if variant in (1, 2,) %}{% else %}<a class="site-logo" href="/">
 <img alt="logo" src="/static/img/demo-content/logo/logo-dark.svg" width="70"/>
 <div class="logo-text">
@@ -190,7 +169,7 @@
 {% if variant in (1, 2,) %}{% else %}<a class="title" href="#">8 800 567.890.11</a>
 {% endif %}<!--FixCMS:cmsboilerplatetagstart=14_blog-p-8-->
 {% if variant in (1, 2,) %}<p class="sub-title"></p>
-{% else %}<p class="sub-title">Mon-Fri 9am-6pm</p>
+{% else %}<p class="sub-title"><span data-business-days>Mon-Fri</span> 9am-6pm</p>
 {% endif %}<!--FixCMS:cmsboilerplatetagend=14_blog-p-8-->
 </div>
 </div>
@@ -219,7 +198,7 @@
 </div>
 </div>
 </div>
-</div>
+{% endif %}</div>
 </div>
 </div>
 </div>

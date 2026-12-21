@@ -1,0 +1,131 @@
+{% extends "page.html" %}
+
+{% block main %}
+<main class="ai-homepage" id="ai-homepage">
+    <h1 class="sr-only">{{ home.page_title|e }}</h1>
+    {% include 'homepage-slides.html' %}
+
+    <section class="medium-padding section-anime-js" id="ai-intro">
+        <div class="container">
+            <header class="crumina-module crumina-heading mb-4">
+                <h2 class="heading-title element-anime-fadeInUp-js">{{ home.intro.title|e }}</h2>
+                <div class="heading-decoration element-anime-fadeInUp-js"></div>
+                <p class="heading-text element-anime-fadeInUp-js">{{ home.intro.lead|e }}</p>
+            </header>
+            <ul class="crumina-list list--standard fill-red-themes mb-4 element-anime-fadeInUp-js">
+                {% for item in home.intro["items"] %}
+                <li><svg aria-hidden="true" class="crumina-icon" height="9" width="12"><use href="#icon-check"></use></svg> {{ item|e }}</li>
+                {% endfor %}
+            </ul>
+            <p class="element-anime-fadeInUp-js">
+                {% for line in home.intro.close %}{{ line|e }}{% if not loop.last %}<br/>{% endif %}{% endfor %}
+            </p>
+        </div>
+    </section>
+
+    <section class="large-padding pt-0 section-anime-js" id="ai-services">
+        <div class="container">
+            <header class="crumina-module crumina-heading mb-5">
+                <h2 class="heading-title element-anime-fadeInUp-js">{{ home.cards_title|e }}</h2>
+                <div class="heading-decoration element-anime-fadeInUp-js"></div>
+            </header>
+            <div class="row">
+                {% for card in home.cards %}
+                <div class="col-lg-4 col-md-6 col-sm-12 col-xs-12 mb-5 element-anime-fadeInUp-js">
+                    <div class="crumina-module crumina-info-box">
+                        <div class="info-box-thumb">
+                            <img alt="" src="/static/img/demo-content/icons/icon{{ loop.index0 + 25 }}.svg" loading="lazy"/>
+                        </div>
+                        <div class="info-box-content">
+                            <h3 class="h5 info-box-title font-weight-normal">{{ card.title|e }}</h3>
+                            <p class="info-box-text">{{ card.body|e }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section class="large-padding section-anime-js" id="workflow">
+        <div class="container">
+            <div class="row align-items-end">
+                <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
+                    <header class="crumina-module crumina-heading mb-4">
+                        <h2 class="heading-title element-anime-fadeInUp-js">{{ home.workflow.title|e }}</h2>
+                        <div class="heading-decoration element-anime-fadeInUp-js"></div>
+                        <p class="heading-text element-anime-fadeInUp-js">{{ home.workflow.body|e }}</p>
+                    </header>
+                    <ol class="crumina-list list--standard fill-red-themes mb-4 element-anime-fadeInUp-js">
+                        {% for step in home.workflow.steps %}
+                        <li><svg aria-hidden="true" class="crumina-icon" height="9" width="12"><use href="#icon-check"></use></svg> {{ step|e }}</li>
+                        {% endfor %}
+                    </ol>
+                </div>
+                <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mt-4 mt-md-0">
+                    <img alt="" class="element-anime-opacity-js" loading="lazy" src="/static/img/demo-content/icons/07-we-offer.svg"/>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="medium-padding section-anime-js" id="company-notes">
+        <div class="container">
+            <header class="crumina-module crumina-heading mb-4">
+                <h2 class="heading-title element-anime-fadeInUp-js">{{ home.proof.title|e }}</h2>
+                <div class="heading-decoration element-anime-fadeInUp-js"></div>
+            </header>
+            <div class="row">
+                {% for reason in home.proof.cards %}
+                <div class="col-md-4 col-sm-12 mb-3 element-anime-fadeInUp-js">
+                    <h3 class="h5">{{ reason.title|e }}</h3>
+                    <p>{{ reason.body|e }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="universal-btn-wrapper element-anime-opacity-js">
+                <a class="crumina-button button--dark button--bordered button--l" href="{{ site_brand.company_notes_url|e }}">{{ home.proof.cta|e }}</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="large-padding bg-grey-theme section-anime-js" id="pricing">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6 col-md-8 col-sm-12 col-xs-12 m-auto">
+                    <header class="crumina-module crumina-heading mb-5 align-center">
+                        <h2 class="heading-title element-anime-fadeInUp-js">{{ home.engagement.title|e }}</h2>
+                        <div class="heading-decoration element-anime-fadeInUp-js"></div>
+                    </header>
+                </div>
+            </div>
+            <div class="row justify-content-center">
+                {% for offer in home.engagement.cards %}
+                <div class="col-lg-4 col-md-6 col-sm-12 mb-4 mb-lg-0 element-anime-fadeInUp-js">
+                    <div class="crumina-module crumina-pricing-tables-item pricing-tables-item-standard">
+                        <div class="main-pricing-content">
+                            <div class="pricing-thumb">
+                                <img alt="" class="crumina-icon" loading="lazy" src="/static/img/demo-content/icons/pricing{{ loop.index }}.svg"/>
+                            </div>
+                            <h3 class="h5 pricing-title">{{ offer.title|e }}</h3>
+                            <p class="rate">{{ offer.price|e }}</p>
+                            <p>
+                                {{ offer.detail|e }}
+                                {% for outcome in offer.outcomes %}<br/>✓ {{ outcome|e }}{% endfor %}
+                            </p>
+                            <a class="crumina-button button--dark button--l" href="#contact">{{ offer.cta|e }}</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <p class="heading-text text-center mt-4">{{ home.engagement.terms|e }}</p>
+        </div>
+    </section>
+    <div class="back-to-top">
+        <svg class="crumina-icon"><use href="#icon-back-to-top"></use></svg>
+    </div>
+</main>
+</div>
+
+{% endblock %}

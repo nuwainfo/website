@@ -1,0 +1,312 @@
+/* Scope the service content styles to their shared TopTen page layout. */
+.service-page :is(.page-title, .heading-title) {
+    text-wrap: balance;
+}
+
+.service-page .service-card-row > div {
+    display: flex;
+}
+
+.service-page :is(.service-info-card, .service-stone) {
+    width: 100%;
+}
+
+.service-page .service-card-row .info-box-thumb img {
+    width: 72px;
+    max-width: 100%;
+}
+
+.service-page .service-stone {
+    height: 100%;
+}
+
+.service-page .service-stone:not(.bg-dark) :is(.service-item-title, .service-item-text, .service-stone-name) {
+    color: #182638;
+}
+
+.service-page .service-stone.bg-dark :is(.service-item-title, .service-item-text, .service-stone-name) {
+    color: #fff;
+}
+
+.service-page .service-stone-name {
+    margin-bottom: .25rem;
+    font-weight: 700;
+}
+
+.service-page .service-stone-dot {
+    display: inline-block;
+    width: .85em;
+    height: .85em;
+    border: 1px solid #30415a;
+    border-radius: 50%;
+    vertical-align: -.02em;
+}
+
+.service-page .service-stone-dot--blue { background: #245cc7; }
+.service-page .service-stone-dot--white { background: #fff; }
+.service-page .service-stone-dot--red { background: #8f1232; }
+.service-page .service-stone-dot--yellow { background: #fbd738; }
+.service-page .service-stone-dot--black {
+    border-color: #fff;
+    background: #101927;
+}
+
+.service-page .service-stone img {
+    max-height: 120px;
+}
+
+.service-page .service-intro-art img {
+    max-width: 100%;
+    max-height: 380px;
+}
+
+.service-page .service-intro-art figcaption {
+    margin-top: .5rem;
+    font-size: .9rem;
+}
+
+.service-page .service-more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .75rem 1.25rem;
+}
+
+.service-page .crumina-button {
+    max-width: 100%;
+    white-space: normal;
+}
+
+.service-page .service-example-label {
+    display: inline-block;
+    margin: .5rem 0 0;
+    padding: .25rem .75rem;
+    border: 1px solid #726241;
+    border-radius: .35rem;
+    background: #fff;
+    color: #3e3323;
+    font-weight: 700;
+}
+
+.service-page .service-dark :is(.heading-title, .heading-text, dt, dd),
+.service-page .service-consult :is(.heading-title, .heading-text),
+.service-page .service-evidence :is(.heading-title, .heading-text) {
+    color: #fff;
+}
+
+.service-page .service-capabilities > div {
+    padding: .75rem 0;
+    border-bottom: 1px solid #8f9ba7;
+}
+
+.service-page .service-capabilities dt,
+.service-page .service-stage {
+    font-weight: 700;
+}
+
+.service-page .service-operations {
+    padding-left: 0;
+    list-style: none;
+}
+
+.service-page :is(.service-operation, .service-evidence .service-info-card, .service-workflow-step) {
+    height: 100%;
+    padding: 1rem 1.25rem;
+    border: 1px solid #d8dfea;
+    border-radius: .5rem;
+    background: #fff;
+    color: #263451;
+}
+
+.service-page .service-operation > :last-child {
+    margin-bottom: 0;
+}
+
+.service-page .service-stage {
+    margin-bottom: .5rem;
+    color: #24456d;
+}
+
+.service-page .service-overview-details .service-info-card,
+.service-page .service-overview-details .info-box-content {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.service-page .service-overview-details .info-box-thumb {
+    display: grid;
+    min-height: 5rem;
+    place-items: center;
+}
+
+.service-page .service-overview-details .info-box-content {
+    flex: 1;
+}
+
+.service-page .service-overview-details .service-card-action {
+    margin-top: auto;
+    margin-bottom: 0;
+    padding-top: .5rem;
+}
+
+.service-page :is(#marketing-applications, #staff-training) {
+    scroll-margin-top: 5.5rem;
+}
+
+.service-page .service-evidence .service-info-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.service-page .service-evidence .info-box-thumb {
+    display: grid;
+    width: 6rem;
+    max-width: 100%;
+    height: 6rem;
+    margin: 0 auto .5rem;
+    place-items: center;
+    color: #2d466b;
+}
+
+.service-page .service-evidence .crumina-icon {
+    width: 34px;
+    height: 34px;
+    fill: currentColor;
+}
+
+.service-page .service-evidence .info-box-title {
+    min-height: 2em;
+    align-content: center;
+    margin-bottom: .25rem;
+    color: inherit;
+    text-align: center;
+}
+
+.service-page .service-evidence .info-box-content {
+    flex: 1;
+    width: 100%;
+    margin: 0;
+}
+
+.service-page .service-evidence .info-box-text {
+    margin-bottom: 0;
+    text-align: left;
+}
+
+.service-page .service-workflow {
+    margin: 0;
+}
+
+.service-page .service-workflow-steps {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.service-page .service-workflow-steps .service-workflow-step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .375rem;
+    border-top: 4px solid var(--workflow-accent);
+    background: var(--workflow-tint);
+}
+
+.service-page .service-workflow-role {
+    color: var(--workflow-label);
+    font-size: .875rem;
+    font-weight: 700;
+}
+
+.service-page .service-workflow-step--customer {
+    --workflow-accent: #128256;
+    --workflow-tint: #e7f6ee;
+    --workflow-label: #16583b;
+}
+
+.service-page .service-workflow-step--assistant {
+    --workflow-accent: #6256bb;
+    --workflow-tint: #eeebfb;
+    --workflow-label: #373080;
+}
+
+.service-page :is(.service-workflow-step--review, .service-workflow-step--human) {
+    --workflow-accent: #ad7100;
+    --workflow-tint: #fff3cb;
+    --workflow-label: #674809;
+}
+
+.service-page .service-workflow-revision {
+    margin: 0;
+    color: #604710;
+    font-size: .9rem;
+}
+
+.service-page .service-workflow-arrow {
+    position: absolute;
+    width: 1.5rem;
+    color: #4a5273;
+    font-size: 1.25rem;
+    line-height: 1;
+    text-align: center;
+}
+
+@media (min-width: 992px) {
+    .service-page .service-workflow-steps {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .service-page .service-workflow-step:nth-child(5) { grid-area: 2 / 4; }
+    .service-page .service-workflow-step:nth-child(6) { grid-area: 2 / 3; }
+    .service-page .service-workflow-step:nth-child(7) { grid-area: 2 / 2; }
+    .service-page .service-workflow-step:nth-child(8) { grid-area: 2 / 1; }
+
+    .service-page .service-workflow-step:nth-child(-n+3) .service-workflow-arrow {
+        top: 50%;
+        right: -1.75rem;
+        transform: translateY(-50%);
+    }
+
+    .service-page .service-workflow-step:nth-child(-n+3) .service-workflow-arrow::before {
+        content: '→';
+    }
+
+    .service-page .service-workflow-step:nth-child(4) .service-workflow-arrow {
+        bottom: -1.75rem;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .service-page .service-workflow-step:nth-child(4) .service-workflow-arrow::before {
+        content: '↓';
+    }
+
+    .service-page .service-workflow-step:nth-child(n+5) .service-workflow-arrow {
+        top: 50%;
+        left: -1.75rem;
+        transform: translateY(-50%);
+    }
+
+    .service-page .service-workflow-step:nth-child(n+5) .service-workflow-arrow::before {
+        content: '←';
+    }
+}
+
+@media (max-width: 991.98px) {
+    .service-page .service-workflow-arrow {
+        bottom: -1.75rem;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .service-page .service-workflow-arrow::before {
+        content: '↓';
+    }
+}

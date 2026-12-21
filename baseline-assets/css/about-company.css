@@ -1,0 +1,70 @@
+/* About page milestones and the five capability stones. */
+.company-timeline .gallery-top .company-timeline-year {
+    margin: 0 0 .8rem;
+    color: #263451;
+    font-size: clamp(2.5rem, 6vw, 4.25rem);
+    font-weight: 700;
+    line-height: 1;
+}
+
+@media (max-width: 767px) {
+    .company-timeline .gallery-top h3 {
+        text-wrap: balance;
+    }
+}
+
+.company-brand .company-brand-statement {
+    margin: .75rem 0 2rem;
+    color: #263451;
+    font-size: 1.125rem;
+}
+
+.company-stones {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.company-stone {
+    --stone-color: #344054;
+    padding: 1rem;
+    border: 1px solid #d8dfea;
+    border-radius: .5rem;
+    background: #fff;
+    color: #28334a;
+}
+
+.company-stone--qing { --stone-color: #267a78; }
+.company-stone--bai { --stone-color: #fff; }
+.company-stone--chi { --stone-color: #bf4749; }
+.company-stone--huang { --stone-color: #e2ae29; }
+.company-stone--xuan { --stone-color: #263451; }
+
+.company-stone .company-stone-name {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .5rem;
+    font-weight: 700;
+}
+
+.company-stone-mark {
+    flex: 0 0 1rem;
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid #727e90;
+    border-radius: 50%;
+    background: var(--stone-color);
+}
+
+.company-stone h4 {
+    margin-bottom: .5rem;
+    font-size: 1rem;
+}
+
+.company-stone p:last-child {
+    margin-bottom: 0;
+}

@@ -34,6 +34,17 @@ class CorporatePages:
             keep_trailing_newline=True,
         )
 
+        self.companyPages = tuple(self.records.read(CorporatePageKind.COMPANY.directory))
+        self.services = self.records.settings('services.json')
+        serviceLinks = {page['service']: '/' + page['path'].removesuffix('index.html')
+                        for page in self.companyPages if 'service' in page}
+
+        if self.services.keys() != serviceLinks.keys():
+            raise ValueError('Service content and public routes must match')
+
+        self.templates.globals.update(site_brand=self.records.settings('site-brand.json'),
+                                      services=self.services, service_links=serviceLinks)
+
         self.fragments = {kind: {record['id']: record['html'] for record in self.records.read(kind)}
                           for kind in ('entry', 'sidebar')}
         self.revisions = ContentRevisions(root, self.records, self.templates)
@@ -53,7 +64,8 @@ class CorporatePages:
         for kind in CorporatePageKind:
             template = self.templates.get_template(kind.template)
 
-            for page in self.records.read(kind.directory):
+            pages = self.companyPages if kind is CorporatePageKind.COMPANY else self.records.read(kind.directory)
+            for page in pages:
                 relative = page['path']
                 destination = (site / relative).resolve()
 
@@ -70,6 +82,15 @@ class CorporatePages:
                         editedLayout = {**page, 'omit_footer': omitFooter}
                         html = self.render('page-edited.html', page=editedLayout, revision=revision,
                                            parts=parts, page_title=revision.browserTitle)
+                        self.editedPages.append(destination)
+                    elif 'service' in page:
+                        service = self.services[page['service']]
+                        html = self.render('service-page.html', page=page, service=service,
+                                           page_title=f'{service["title"]} | Nuwa Information')
+                        self.editedPages.append(destination)
+                    elif kind is CorporatePageKind.COMPANY and page.get('homepage'):
+                        home = self.records.settings('homepage.json')
+                        html = self.render('homepage.html', page=page, home=home, page_title=home['page_title'])
                         self.editedPages.append(destination)
                     else:
                         html = template.render(page=page, fragments=self.fragments)

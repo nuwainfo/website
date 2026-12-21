@@ -1,0 +1,60 @@
+{% set colors = ('bg-grey-theme', 'bg-primary-themes', 'bg-red-themes', 'bg-yellow-themes', 'bg-green-themes') %}
+{% set halfWidth = 'col-lg-6 col-md-6 col-sm-12 col-xs-12' %}
+
+{% macro illustration(number) %}
+<div class="slider-thumb" data-swiper-parallax="-400" data-swiper-parallax-duration="600">
+    <img alt="" src="/static/img/demo-content/icons/{{ '%02d'|format(number) }}-slide.svg"/>
+</div>
+{% endmacro %}
+
+<section class="crumina-module crumina-module-slider crumina-main-slider ai-home-slider" aria-label="企業 AI 服務介紹">
+    <button class="swiper-btn-next" type="button" aria-label="下一張">
+        <svg aria-hidden="true" class="crumina-icon" height="30" width="40"><use xlink:href="#icon-nav-next"></use></svg>
+    </button>
+    <button class="swiper-btn-prev" type="button" aria-label="上一張">
+        <svg aria-hidden="true" class="crumina-icon" height="30" width="40"><use xlink:href="#icon-nav-prev"></use></svg>
+    </button>
+    <div class="swiper-container" data-autoplay="9000" data-change-handler="thumbsParent" data-effect="fade" data-prev-next="1" data-show-items="1">
+        <div class="swiper-wrapper">
+            {% for slide in home.slides %}
+            {% set centered = loop.index in (1, 4) %}
+            {% set imageFirst = loop.index == 3 %}
+            <div class="swiper-slide {{ colors[loop.index0] }}">
+                <div class="container">
+                    <div class="row align-items-center">
+                        {% if imageFirst %}<div class="{{ halfWidth }} mb-4 mb-md-0">{{ illustration(loop.index) }}</div>{% endif %}
+                        <div class="{{ 'col-12 align-center' if centered else halfWidth }}">
+                            <div class="slider-content">
+                                <h2 class="h1 slider-content-title" data-swiper-parallax="-100">{{ slide.title|e }}</h2>
+                                {% if slide.subtitle is defined %}
+                                <p class="slider-content-text ai-hero-subtitle" data-swiper-parallax="-200"><strong>{{ slide.subtitle|e }}</strong></p>
+                                {% endif %}
+                                <p class="{{ 'ai-hero-copy' if slide.subtitle is defined else 'slider-content-text' }}" data-swiper-parallax="-200">{{ slide.body|e }}</p>
+                                <div class="universal-btn-wrapper{% if slide.secondary is defined %} ai-hero-actions{% endif %}">
+                                    <a class="crumina-button button--dark button--l" href="{{ (service_links[slide.service] if slide.service is defined else slide.target)|e }}">{{ slide.cta|e }}</a>
+                                    {% if slide.secondary is defined %}
+                                    <a class="ai-hero-secondary" href="{{ (service_links[slide.secondary.service] if slide.secondary.service is defined else slide.secondary.target)|e }}">{{ slide.secondary.cta|e }}</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% if centered %}{{ illustration(loop.index) }}{% endif %}
+                        </div>
+                        {% if not centered and not imageFirst %}<div class="{{ halfWidth }}">{{ illustration(loop.index) }}</div>{% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="slider-slides main-slider-slides">
+            <div class="main-slider-slides-wrap">
+                {% for slide in home.slides %}
+                <button class="slides-item {{ colors[loop.index0] }}{% if loop.first %} swiper-slide-active{% endif %}" type="button">
+                    <span class="h5 slides-item-title">{{ slide.tab|e }}</span>
+                    <span class="slides-item-text">{{ slide.tagline|e }}</span>
+                    <img alt="" class="slides-item-icon" src="/static/img/demo-content/icons/icon{{ loop.index0 + 34 }}.png"/>
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>

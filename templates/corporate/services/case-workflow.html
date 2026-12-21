@@ -1,0 +1,22 @@
+<section class="medium-padding bg-grey-theme" id="case-workflow" aria-labelledby="case-workflow-heading">
+    <div class="container">
+        <figure class="service-workflow">
+            <figcaption class="mb-4">
+                <h2 class="heading-title" id="case-workflow-heading">{{ service.workflow.title|e }}</h2>
+                <p>{{ service.workflow.intro|e }}</p>
+            </figcaption>
+            <ol class="service-workflow-steps" role="list">
+                {% for step in service.workflow.steps %}
+                <li class="service-workflow-step service-workflow-step--{{ step.role|e }}">
+                    <span class="service-workflow-role">{{ loop.index }} · {{ step.actor|e }}</span>
+                    <strong>{{ step.label|e }}</strong>
+                    {% if step.revision is defined %}
+                    <p class="service-workflow-revision">{{ step.revision|e }}</p>
+                    {% endif %}
+                    {% if not loop.last %}<span class="service-workflow-arrow" aria-hidden="true"></span>{% endif %}
+                </li>
+                {% endfor %}
+            </ol>
+        </figure>
+    </div>
+</section>

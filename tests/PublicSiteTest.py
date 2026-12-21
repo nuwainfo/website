@@ -3,6 +3,7 @@
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from nuwa_cms.testing import BrowserTestBase
@@ -22,30 +23,184 @@ class PublicSiteTest(BrowserTestBase):
             self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR,
                              'script[src*="umami-loader.js"], script[src*="traffic.nuwainfo.com"]'))
 
-    def testReaderCanSeePlansWithoutLegacyCommerce(self):
-        self.browser.get(self.baseURL + '/zh-hant/')
-        self.wait.until(lambda browser: browser.execute_script(
-            'return document.readyState') == 'complete')
+    def testHomepageReaderCanReviewEngagementOptionsWithoutLegacyCommerce(self):
+        self.browser.get(self.baseURL + '/zh-hant/#pricing')
+        pricing = self.wait.until(EC.visibility_of_element_located((By.ID, 'pricing')))
+        cards = pricing.find_elements(By.CSS_SELECTOR, '.crumina-pricing-tables-item')
+        offers = (
+            ('免費', ('了解日常工作與困難', '發掘 AI 應用機會', '提供初步改善建議')),
+            ('NT$29,800 起', ('盤點需求與規劃方案', '建置必要的資訊環境', '完成第一項 AI 應用與教學')),
+            ('NT$12,800／月', ('AI 與資訊專業諮詢', '系統維運與使用支援', '持續改善與導入新應用')),
+        )
+        self.assertEqual(len(offers), len(cards))
 
-        pricing = self.wait.until(EC.presence_of_element_located((By.ID, 'pricing')))
-        self.browser.execute_script('arguments[0].scrollIntoView({block: "start"})', pricing)
-        self.wait.until(EC.visibility_of(pricing))
+        for card, (price, features) in zip(cards, offers, strict=True):
+            self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', card)
+            action = card.find_element(By.CSS_SELECTOR, 'a[href="#contact"]')
+            self.wait.until(EC.visibility_of(action))
+            self.assertTrue(action.text.strip())
+            self.assertEqual(price, card.find_element(By.CSS_SELECTOR, '.rate').text)
+            details = card.find_element(By.CSS_SELECTOR, '.rate + p').text.splitlines()
+            self.assertEqual(features, tuple(line.removeprefix('✓ ') for line in details[1:]))
 
-        plans = self.browser.find_elements(By.CSS_SELECTOR, '[data-purchase-plan]')
-        for plan in plans:
-            self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', plan)
-            self.wait.until(EC.visibility_of(plan), f'Plan {plan.get_attribute("data-purchase-plan")} must be visible')
-            self.wait.until(lambda browser: bool(plan.text.strip()))
-            self.assertIsNone(plan.get_dom_attribute('href'),
-                              'A plan without a configured shop must be inactive')
-            self.assertEqual('true', plan.get_attribute('aria-disabled'))
-
+        self.assertFalse(pricing.find_elements(By.CSS_SELECTOR, '.pricing-price, [data-purchase-plan]'))
         for selector in ('.login-block', '.navigation-shop-cart-wrapper', '.w-login'):
             self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, selector), selector)
 
         for link in self.browser.find_elements(By.CSS_SELECTOR, 'a[href]'):
             path = urlsplit(link.get_attribute('href')).path
             self.assertNotIn('/shop/', path, 'The old shop must have no live links')
+
+    def testHomepageReaderCanChooseAllFiveIllustratedServices(self):
+        self.browser.get(self.baseURL + '/zh-hant/')
+        self.wait.until(lambda browser: browser.execute_script(
+            'return Boolean(document.querySelector(".ai-home-slider .swiper-container").swiper)'))
+        tabs = self.browser.find_elements(By.CSS_SELECTOR, '.main-slider-slides-wrap .slides-item')
+        self.assertEqual(5, len(tabs))
+        headline = '.swiper-slide-active .slider-content-title'
+        subtitle = '.swiper-slide-active .ai-hero-subtitle strong'
+        self.assertEqual('小公司也能用更少的人力，成就更多的事。',
+                         self.browser.find_element(By.CSS_SELECTOR, headline).text)
+        self.assertEqual('以遠低於聘請專業人才的成本，擁有自己的外部 AI 資訊團隊。',
+                         self.browser.find_element(By.CSS_SELECTOR, subtitle).text)
+        self.assertEqual('從資訊規劃、系統建置到 AI 導入與持續改善，一步步打造一家善用 AI 的公司。',
+                         self.browser.find_element(By.CSS_SELECTOR, '.swiper-slide-active .ai-hero-copy').text)
+
+        for index, tab in enumerate(tabs, start=1):
+            self.assertTrue(tab.text.strip())
+            tab.click()
+            asset = f'/static/img/demo-content/icons/{index:02d}-slide.svg'
+            selector = f'.swiper-slide-active img[src="{asset}"]'
+            image = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, selector)))
+            self.wait.until(lambda browser: image.get_property('naturalWidth') > 0)
+
+    def testHomepageMobileReaderCanReachInquiryAndCompanyNotes(self):
+        self.browser.execute_cdp_cmd('Emulation.setDeviceMetricsOverride', {
+            'width': 390, 'height': 844, 'deviceScaleFactor': 1, 'mobile': True})
+        try:
+            self.browser.get(self.baseURL + '/zh-hant/')
+            contact = self.wait.until(EC.element_to_be_clickable(
+                (By.CSS_SELECTOR, '.ai-home-slider .swiper-slide-active a[href="#contact"]')))
+            contact.click()
+            self.wait.until(EC.url_contains('#contact'))
+            self.assertTrue(self.browser.find_element(
+                By.CSS_SELECTOR, '#contact a[href="mailto:service@nuwainfo.com"]').is_displayed())
+            line = self.wait.until(EC.element_to_be_clickable(
+                (By.LINK_TEXT, 'LINE 聯絡小媧')))
+            self.assertEqual('https://line.me/ti/p/dQdCsw9Tz5', line.get_dom_attribute('href'))
+            self.assertTrue(self.browser.find_element(
+                By.CSS_SELECTOR, '#contact a[href="tel:+886229031069"]').is_displayed())
+            notesLink = self.wait.until(EC.element_to_be_clickable(
+                (By.LINK_TEXT, 'Company Notes ↗')))
+            self.assertEqual('https://company-notes.com/', notesLink.get_dom_attribute('href'))
+            self.assertTrue(self.browser.find_elements(
+                By.CSS_SELECTOR, 'main #company-notes + #pricing'),
+                'Readers should see the practical evidence before the engagement prices')
+        finally:
+            self.browser.execute_cdp_cmd('Emulation.clearDeviceMetricsOverride', {})
+
+    def testReaderCanFollowHomepageFooterToCompanyStory(self):
+        self.browser.get(self.baseURL + '/zh-hant/')
+        about = self.wait.until(EC.element_to_be_clickable(
+            (By.LINK_TEXT, '品牌故事')))
+        about.click()
+        self.wait.until(EC.url_contains('/zh-hant/about_us/#company-name'))
+        self.wait.until(EC.visibility_of_element_located((By.ID, 'company-name')))
+        title = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, 'h1.page-title')))
+        self.assertEqual('關於女媧資訊', title.text)
+        self.wait.until(EC.presence_of_element_located((By.ID, 'site-footer')))
+        self.wait.until(lambda browser: browser.execute_script(
+            "return Boolean(document.querySelector('.gallery-top').swiper)"))
+        milestones = self.browser.find_elements(By.CSS_SELECTOR, '.swiper-time-line .swiper-slide')
+        self.assertEqual(['2009', '2013', '2015', '2019', '2024', '2027'],
+                         [milestone.get_property('textContent').strip() for milestone in milestones])
+
+        currentYear = (By.CSS_SELECTOR, '.gallery-top .swiper-slide-active .time')
+        for year, topic in (('2019', '從臺灣走向海外專案'), ('2027', '成為中小企業的外部 AI 資訊團隊')):
+            self.wait.until(lambda browser: browser.execute_script(
+                "return !document.querySelector('.gallery-top').swiper.animating"))
+            self.wait.until(EC.element_to_be_clickable((By.LINK_TEXT, year))).click()
+            self.wait.until(EC.text_to_be_present_in_element(currentYear, year))
+            yearLabel = self.browser.find_element(*currentYear)
+            self.assertGreaterEqual(float(yearLabel.value_of_css_property('font-size').removesuffix('px')), 40)
+            heading = self.browser.find_element(By.CSS_SELECTOR, '.gallery-top .swiper-slide-active h3')
+            self.assertEqual(topic, heading.text)
+
+        headings = self.browser.find_elements(By.CSS_SELECTOR, '.main-content-wrapper h2')
+        self.assertEqual(['始於 2009 年的技術探索', '為什麼叫女媧？', '從技術研發到企業應用',
+                          'AI 讓小公司擁有更多可能', '我們自己也用 AI 經營公司'],
+                         [heading.get_property('textContent').strip() for heading in headings])
+        stones = self.browser.find_elements(By.CSS_SELECTOR, '.company-stones li h4')
+        self.assertEqual(['資訊基礎建設', '系統整合', 'AI 與自動化', '知識與專業', '維運與演進'],
+                         [stone.get_property('textContent').strip() for stone in stones])
+
+        for label, expected in (
+            ('FastFileLink', 'https://fastfilelink.com/'),
+            ('MailTrigger', 'https://www.mailtrigger.app/'),
+            ('Company Notes', 'https://company-notes.com/'),
+        ):
+            link = self.browser.find_element(By.LINK_TEXT, label)
+            self.assertEqual(expected, link.get_dom_attribute('href'))
+
+    def testAboutReaderSeesOnlyNuwaContactInformation(self):
+        for locale in ('zh-hant', 'en', 'zh-hans'):
+            self.browser.get(self.baseURL + f'/{locale}/about_us/')
+            self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, 'h1.page-title')))
+            self.assertEqual(1, len(self.browser.find_elements(By.ID, 'right-menu')))
+
+            for placeholder in ('8 800 567.890.11', 'info@topten.com', '795 South Park Avenue'):
+                self.assertNotIn(placeholder, self.browser.page_source)
+
+            copyright = self.browser.find_element(By.CSS_SELECTOR, '#site-footer .sub-footer p')
+            self.assertRegex(' '.join(copyright.get_property('textContent').split()), r'^© \d{4} Nuwa Information$')
+
+        self.browser.get(self.baseURL + '/zh-hant/about_us/')
+        trigger = (By.CSS_SELECTOR, '#site-header [data-target="#right-menu"]')
+        self.wait.until(EC.element_to_be_clickable(trigger)).click()
+        drawer = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, '#right-menu.show')))
+
+        phone = drawer.find_element(By.CSS_SELECTOR, 'a[href="tel:+886229031069"]')
+        email = drawer.find_element(By.CSS_SELECTOR, 'a[href="mailto:service@nuwainfo.com"]')
+        self.assertTrue(phone.is_displayed())
+        self.assertTrue(email.is_displayed())
+        self.assertIn('新北市新莊區福營路163號2樓', drawer.text)
+
+    def testReaderCanFollowTheSharedFooterFromDifferentPages(self):
+        for locale, route in (
+            ('zh-hant', ''), ('zh-hant', 'about_us/'), ('en', 'service/implementation-case/'),
+            ('zh-hans', 'blog/'), ('en', 'blog/search/'),
+        ):
+            self.browser.get(self.baseURL + f'/{locale}/{route}')
+            footer = self.wait.until(EC.presence_of_element_located((By.ID, 'site-footer')))
+            self.assertEqual(1, len(self.browser.find_elements(By.ID, 'site-footer')))
+            self.assertEqual('預約免費諮詢', footer.find_element(By.CSS_SELECTOR, '#contact h2').text)
+
+            links = {
+                '公司介紹': f'/{locale}/about_us/',
+                '品牌故事': f'/{locale}/about_us/#company-name',
+                '部落格': f'/{locale}/blog/',
+                'Company Notes ↗': 'https://company-notes.com/',
+                '服務總覽': f'/{locale}/service/',
+                'AI 工作應用': f'/{locale}/service/ai-work-applications/',
+                '資訊基礎建設': f'/{locale}/service/it-infrastructure/',
+                '企業 AI 助理': f'/{locale}/service/enterprise-ai-assistant/',
+                'AI 團隊與自動化': f'/{locale}/service/ai-team-automation/',
+                '導入案例': f'/{locale}/service/implementation-case/',
+                '合作方式與價格': f'/{locale}/#pricing',
+                '聯絡方式': '#footer-contact-details',
+                '寫信預約免費諮詢': 'mailto:service@nuwainfo.com',
+                '02-2903-1069': 'tel:+886229031069',
+                'LINE 聯絡小媧': 'https://line.me/ti/p/dQdCsw9Tz5',
+            }
+            for name, href in links.items():
+                link = footer.find_element(By.LINK_TEXT, name)
+                self.assertEqual(href, link.get_dom_attribute('href'))
+
+        service = self.browser.find_element(By.CSS_SELECTOR, '#site-footer a[href="/en/service/ai-work-applications/"]')
+        self.browser.execute_script('window.scrollTo(0, document.documentElement.scrollHeight)')
+        service.click()
+        self.wait.until(EC.url_to_be(self.baseURL + '/en/service/ai-work-applications/'))
+        self.wait.until(EC.visibility_of_element_located((By.ID, 'marketing-applications')))
 
     def _switchLocale(self, locale):
         toggle = self.wait.until(EC.element_to_be_clickable(
@@ -62,10 +217,10 @@ class PublicSiteTest(BrowserTestBase):
         self._switchLocale('en')
         self.assertEqual('/en/', urlsplit(self.browser.current_url).path)
 
-        self.browser.get(self.baseURL + '/en/service/seo/?ref=locale#details')
+        self.browser.get(self.baseURL + '/en/service/implementation-case/?ref=locale#details')
         self._switchLocale('zh-hans')
         location = urlsplit(self.browser.current_url)
-        self.assertEqual('/zh-hans/service/seo/', location.path)
+        self.assertEqual('/zh-hans/service/implementation-case/', location.path)
         self.assertEqual('ref=locale', location.query)
         self.assertEqual('details', location.fragment)
 
@@ -87,7 +242,7 @@ class PublicSiteTest(BrowserTestBase):
             self._switchLocale('en')
             self.assertEqual('/en/', urlsplit(self.browser.current_url).path)
 
-            self.browser.get(self.baseURL + '/en/service/seo/')
+            self.browser.get(self.baseURL + '/en/service/implementation-case/')
             logo = self.wait.until(EC.element_to_be_clickable(
                 (By.CSS_SELECTOR, '.navigation-header a.site-logo')))
             self.assertEqual('/en/', urlsplit(logo.get_attribute('href')).path)
@@ -115,25 +270,116 @@ class PublicSiteTest(BrowserTestBase):
         self.assertEqual('line.me', urlsplit(follow.get_attribute('href')).hostname)
         self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, '.socials iframe'))
 
-    def testReaderCanViewSEOServiceWithoutBrokenImages(self):
-        for locale in ('zh-hant', 'en', 'zh-hans'):
-            self.browser.get(self.baseURL + f'/{locale}/service/seo/')
-            self.wait.until(lambda browser: browser.execute_script(
-                'return document.readyState') == 'complete')
-            self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, 'img[src="#"], img[src=""]'),
-                             'A service page must not display an image without a source')
+    def testPrimaryNavigationUsesTheLanguageOfThePage(self):
+        for locale, labels in (
+            ('zh-hant', ['關於我們', '部落格']),
+            ('zh-hans', ['关于我们', '博客']),
+            ('en', ['About', 'Blog']),
+        ):
+            for route in ('', 'about_us/', 'service/enterprise-ai-assistant/', 'blog/'):
+                with self.subTest(locale=locale, route=route):
+                    self.browser.get(self.baseURL + f'/{locale}/{route}')
+                    links = self.wait.until(EC.presence_of_all_elements_located(
+                        (By.CSS_SELECTOR, '#site-header .navigation-menu a[data-nav-label]')))
+                    self.assertEqual(labels, [link.get_property('textContent').strip() for link in links])
+                    if route == 'service/enterprise-ai-assistant/':
+                        days = self.browser.find_element(By.CSS_SELECTOR, '.top-bar-item [data-business-days]')
+                        self.assertEqual({'zh-hant': '週一至週五', 'zh-hans': '周一至周五',
+                                          'en': 'Mon. - Fri.'}[locale], days.get_property('textContent').strip())
 
-            images = self.browser.find_elements(By.CSS_SELECTOR, 'section img[src]')
-            self.assertTrue(images, 'The original service artwork must remain')
+    def testReaderCanChooseServicePagesFromTheMenuAndOverview(self):
+        self.browser.get(self.baseURL + '/zh-hant/')
+        menu = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, '[data-services-menu]')))
+        ActionChains(self.browser).move_to_element(menu).perform()
+        icons = menu.find_elements(By.CSS_SELECTOR, '.navigation-dropdown a > svg > use')
+        self.assertEqual(8, len(icons))
+        self.assertEqual(['#icon-users', '#icon-comments'],
+                         [icon.get_dom_attribute('href') for icon in icons[-2:]])
+
+        overview = self.wait.until(EC.element_to_be_clickable(
+            (By.CSS_SELECTOR, '[data-services-menu] .navigation-dropdown a[href="/zh-hant/service/"]')))
+        overview.click()
+        self.wait.until(EC.url_to_be(self.baseURL + '/zh-hant/service/'))
+
+        details = self.wait.until(EC.presence_of_all_elements_located(
+            (By.CSS_SELECTOR, '#service-details .info-box-content a')))
+        self.assertEqual(6, len(details))
+        destinations = (
+            ('ai-work-applications/#staff-training', 'AI 可以幫我的公司做什麼？'),
+            ('it-infrastructure/', '企業資訊基礎建設與系統整合'),
+            ('enterprise-ai-assistant/', '打造專屬於企業的 AI 助理'),
+            ('ai-team-automation/', 'AI 工作團隊與企業流程自動化'),
+            ('implementation-case/', '企業 AI 導入案例'),
+        )
+        for route, expected in destinations:
+            path = f'/zh-hant/service/{route}'
+            self.browser.get(self.baseURL + '/zh-hant/service/')
+            link = self.wait.until(EC.element_to_be_clickable(
+                (By.CSS_SELECTOR, f'main a[href="{path}"]')))
+            link.click()
+            self.wait.until(EC.url_to_be(self.baseURL + path))
+            title = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, 'h1.page-title')))
+            self.assertEqual(expected, title.text)
+            self.assertEqual(1, len(self.browser.find_elements(By.ID, 'site-footer')))
+
+            if route.endswith('#staff-training'):
+                section = self.wait.until(EC.visibility_of_element_located((By.ID, 'staff-training')))
+                self.assertEqual('讓每一位同事都能用得上 AI', section.find_element(By.CSS_SELECTOR, 'h2').text)
+                self.assertIn('透過操作示範與實際演練', section.text)
+                self.assertIn('即使沒有資訊背景', section.text)
+
+        caseLabel = self.browser.find_element(By.CSS_SELECTOR, '.service-example-label')
+        self.assertEqual('情境示意，非正式客戶案例', caseLabel.text)
+        outcomes = self.browser.find_elements(By.CSS_SELECTOR, '#evidence .info-box-title')
+        self.assertEqual(['節省工作時間', '加快報價速度', '提升處理能力', '減少追蹤疏漏'],
+                         [outcome.text for outcome in outcomes])
+        flowHeading = self.browser.find_element(By.ID, 'case-workflow-heading')
+        self.assertEqual('從 LINE 詢價到報價追蹤，AI 如何協助業務？', flowHeading.text)
+        steps = self.browser.find_elements(By.CSS_SELECTOR, '#case-workflow ol li')
+        self.assertEqual(8, len(steps))
+        self.assertIn('回到第 5 步修改草稿', steps[5].text)
+        self.assertIn('業務人員', steps[6].text)
+        self.assertIn('自動提醒後續追蹤', steps[-1].text)
+
+        roles = [step.find_element(By.CSS_SELECTOR, '.service-workflow-role').text for step in steps]
+        self.assertEqual(['客戶', 'AI 助理', 'AI 助理', 'AI 助理', 'AI 助理', '業務人員', '業務人員', 'AI 助理'],
+                         [role.split(' · ', 1)[1] for role in roles])
+        self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, 'main .counter-value, main [data-percent]'))
+
+    def testTeamReaderCanOpenTheFullInquiryWorkflow(self):
+        self.browser.get(self.baseURL + '/zh-hant/service/ai-team-automation/')
+        stages = self.wait.until(EC.presence_of_all_elements_located(
+            (By.CSS_SELECTOR, '#team-operations h3')))
+        self.assertEqual(['接收工作', '查找資料', '執行與交接', '人員確認'],
+                         [stage.text for stage in stages])
+
+        assist = self.browser.find_element(By.LINK_TEXT, '認識企業 AI 助理')
+        self.assertEqual('/zh-hant/service/enterprise-ai-assistant/', assist.get_dom_attribute('href'))
+        self.wait.until(EC.element_to_be_clickable((By.LINK_TEXT, '查看完整詢價流程'))).click()
+        self.wait.until(EC.url_to_be(self.baseURL + '/zh-hant/service/implementation-case/'))
+        self.wait.until(EC.visibility_of_element_located((By.ID, 'case-workflow-heading')))
+
+    def testHomepageReadMoreOpensTheWorkApplicationsPage(self):
+        self.browser.get(self.baseURL + '/zh-hant/')
+        action = self.wait.until(EC.element_to_be_clickable(
+            (By.CSS_SELECTOR, '.ai-home-slider .swiper-slide-active .ai-hero-secondary')))
+        action.click()
+        self.wait.until(EC.url_to_be(self.baseURL + '/zh-hant/service/ai-work-applications/'))
+        self.assertEqual(4, len(self.browser.find_elements(By.CSS_SELECTOR, '#applications .info-box-title')))
+
+    def testReaderCanOpenLocalizedServicesWithoutBrokenImages(self):
+        for locale in ('zh-hant', 'en', 'zh-hans'):
+            self.browser.get(self.baseURL + f'/{locale}/service/enterprise-ai-assistant/')
+            title = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, 'h1.page-title')))
+            self.assertEqual('打造專屬於企業的 AI 助理', title.text)
+            self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, 'main img[src="#"], main img[src=""]'))
+            images = self.browser.find_elements(By.CSS_SELECTOR, 'main img[src]')
+            self.assertTrue(images, 'The original TopTen illustrations must remain')
 
             for image in images:
-                if not image.is_displayed():
-                    continue
-
                 self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', image)
-                self.wait.until(lambda browser: browser.execute_script(
-                    'return arguments[0].complete && arguments[0].naturalWidth > 0', image),
-                    image.get_attribute('src'))
+                self.wait.until(lambda browser: image.get_property('complete') and
+                                image.get_property('naturalWidth') > 0, image.get_attribute('src'))
 
     def testReaderCanReadTheOriginalThemeFont(self):
         self.browser.get(self.baseURL + '/zh-hant/')
