@@ -209,7 +209,7 @@
     list-style: none;
 }
 
-.service-page .service-workflow-step {
+.service-page .service-workflow-steps .service-workflow-step {
     position: relative;
     display: flex;
     flex-direction: column;
