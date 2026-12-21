@@ -110,7 +110,7 @@ class PublicSiteTest(BrowserTestBase):
         headings = self.browser.find_elements(By.CSS_SELECTOR, '.main-content-wrapper h2')
         self.assertEqual(['始於 2009 年的技術探索', '從技術研發到企業應用',
                           'AI 讓小公司擁有更多可能', '我們自己也用 AI 經營公司'],
-                         [heading.get_dom_property('textContent').strip() for heading in headings])
+                         [heading.get_property('textContent').strip() for heading in headings])
         for label, expected in (
             ('FastFileLink', 'https://fastfilelink.com/'),
             ('MailTrigger', 'https://www.mailtrigger.app/'),
