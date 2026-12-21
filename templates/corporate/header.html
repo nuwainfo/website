@@ -137,7 +137,7 @@
 <span></span>
 </div>
 </div>
-{% if home is defined or page.service is defined %}{% include 'company-right-menu.html' %}{% else %}<div class="widget w-info">
+{% if home is defined or page.service is defined or page.company_contact_drawer|default(false) %}{% include 'company-right-menu.html' %}{% else %}<div class="widget w-info">
 {% if variant in (1, 2,) %}{% else %}<a class="site-logo" href="/">
 <img alt="logo" src="/static/img/demo-content/logo/logo-dark.svg" width="70"/>
 <div class="logo-text">

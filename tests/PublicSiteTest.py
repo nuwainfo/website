@@ -141,6 +141,29 @@ class PublicSiteTest(BrowserTestBase):
             link = self.browser.find_element(By.LINK_TEXT, label)
             self.assertEqual(expected, link.get_dom_attribute('href'))
 
+    def testAboutReaderSeesOnlyNuwaContactInformation(self):
+        for locale in ('zh-hant', 'en', 'zh-hans'):
+            self.browser.get(self.baseURL + f'/{locale}/about_us/')
+            self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, 'h1.page-title')))
+            self.assertEqual(1, len(self.browser.find_elements(By.ID, 'right-menu')))
+
+            for placeholder in ('8 800 567.890.11', 'info@topten.com', '795 South Park Avenue'):
+                self.assertNotIn(placeholder, self.browser.page_source)
+
+            copyright = self.browser.find_element(By.CSS_SELECTOR, '#site-footer .sub-footer p')
+            self.assertRegex(' '.join(copyright.get_property('textContent').split()), r'^© \d{4} Nuwa Information$')
+
+        self.browser.get(self.baseURL + '/zh-hant/about_us/')
+        trigger = (By.CSS_SELECTOR, '#site-header [data-target="#right-menu"]')
+        self.wait.until(EC.element_to_be_clickable(trigger)).click()
+        drawer = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, '#right-menu.show')))
+
+        phone = drawer.find_element(By.CSS_SELECTOR, 'a[href="tel:+886229031069"]')
+        email = drawer.find_element(By.CSS_SELECTOR, 'a[href="mailto:service@nuwainfo.com"]')
+        self.assertTrue(phone.is_displayed())
+        self.assertTrue(email.is_displayed())
+        self.assertIn('新北市新莊區福營路163號2樓', drawer.text)
+
     def testReaderCanFollowTheSharedFooterFromDifferentPages(self):
         expectedText = None
         for locale, route in (
