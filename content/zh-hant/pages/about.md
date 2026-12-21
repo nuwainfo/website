@@ -1,5 +1,5 @@
 ---
-title: "About our agency"
+title: "關於女媧資訊"
 legacy_route: /zh-hant/about_us/
 layout: topten-snapshot
 status: httrack-source
@@ -13,22 +13,23 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 <header class="crumina-module crumina-heading mb-3">
 <!-- CRUMINA HEADING TITLE -->
 <div class="title-text-wrap">
-<h2 class="heading-title">Short Story About Our Company</h2>
+<h2 class="heading-title">始於 2009 年的技術探索</h2>
 </div>
 <!-- /CRUMINA HEADING TITLE -->
 <!-- CRUMINA HEADING DECORATION -->
 <div class="heading-decoration"></div>
 <!-- /CRUMINA HEADING DECORATION  -->
 <!-- CRUMINA HEADING TEXT -->
-<div class="heading-text"><p>Thus SEO is the process of making changes to the design of your website and content to ensure your website becomes more attractive on all search engines.</p></div>
+<div class="heading-text"><p>女媧資訊成立於 2009 年 9 月，從創立之初，我們就相信，科技的價值在於幫助人們更有效地運用資訊，解決問題、提升效率，進而創造更大的價值。</p></div>
 <!-- /CRUMINA HEADING TEXT -->
 </header>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
-<p>Web-design of your dream will be embodied right now. At time of user-friendly websites, we create responsive templates with outstanding look and intuitive interface.</p>
+<p>我們以機器學習與資料探勘技術起家，自主研發具有專利技術的網頁追蹤系統。</p>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
-<p>We create themes for you. Realize your vision of website customizing each element. Our themes have a lot of built-in options that bring uniqueness to your website.</p>
+<p>成立初期即通過資策會 Web 2.0 創新服務大募集決選，獲經濟部及資策會培育，並於同年取得微軟 BizSpark 創新企業計畫資格，在學術與產業專家的支持下，持續投入資訊技術的研究與開發。</p>
+<p>多年來，女媧資訊累積了豐富的軟體開發、企業資訊系統整合、雲端服務及數位行銷經驗，協助企業建立網站、電子商務平台、資訊基礎架構及各式客製化系統。</p>
 </div>
 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
 <div class="crumina-module crumina-module-slider time-line-slider time-line-slider--slide-rounde">
@@ -50,23 +51,23 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 </div>
 <div class="swiper-slide slides-item">
 <span class="time-line-decoration"></span>
-<p><a href="#">2012</a></p>
+<p><a href="#">早期</a></p>
 </div>
 <div class="swiper-slide slides-item">
 <span class="time-line-decoration"></span>
-<p><a href="#">2015</a></p>
+<p><a href="#">2013</a></p>
 </div>
 <div class="swiper-slide slides-item">
 <span class="time-line-decoration"></span>
-<a class="btn--hover-decoration" href="#">2018</a>
+<a class="btn--hover-decoration" href="#">願景</a>
 </div>
 <div class="swiper-slide slides-item">
 <span class="time-line-decoration"></span>
-<p><a href="#">2021</a></p>
+<p><a href="#">產品</a></p>
 </div>
 <div class="swiper-slide slides-item">
 <span class="time-line-decoration"></span>
-<p><a href="#">2025</a></p>
+<p><a href="#">現在</a></p>
 </div>
 </div>
 </div>
@@ -81,17 +82,17 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
 <div class="time mb-4"><p>2009</p></div>
-<h3><p>Foundation of the Company</p></h3>
-<p>While SEO is likely easier than you think, don't underestimate the amount of time and effort it will take. You'll get out what you put into it, so if you only spend a few minutes a day, don't expect to climb the ranks on a national scale at any noticeable pace.</p>
+<h3><p>女媧資訊成立</p></h3>
+<p>2009 年 9 月成立，以機器學習與資料探勘技術投入網路資訊應用。</p>
 </div>
 </div>
 </div>
 <div class="swiper-slide">
 <div class="row align-items-center">
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mb-4 mb-md-0">
-<div class="time mb-4">2012</div>
-<h3><p>To be continue</p></h3>
-<p>To be continue</p>
+<div class="time mb-4">早期</div>
+<h3><p>自主研發與產品探索</p></h3>
+<p>早期開發追蛙與網路資料擷取產品 Web 2 Data（W2D），探索網路資訊應用。</p>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
 <a href="../../static/img/demo-content/icons/09-story-company.svg">
@@ -108,18 +109,18 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 </a>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
-<div class="time mb-4">2015</div>
-<h3>To be continue</h3>
-<p>To be continue</p>
+<div class="time mb-4">2013</div>
+<h3>投入企業軟體開發</h3>
+<p>在持續自主產品開發的同時，也投入企業委託的軟體及資訊系統開發。</p>
 </div>
 </div>
 </div>
 <div class="swiper-slide">
 <div class="row align-items-center">
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mb-4 mb-md-0">
-<div class="time mb-4">2018</div>
-<h3>To be continue</h3>
-<p>To be continue</p>
+<div class="time mb-4">願景</div>
+<h3>用科技創造更大的價值</h3>
+<p>運用資訊技術幫助人們更有效地運用資訊，也為台灣的產業升級貢獻一份力量。</p>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
 <a href="../../static/img/demo-content/icons/09-story-company.svg">
@@ -136,18 +137,18 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 </a>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
-<div class="time mb-4">2021</div>
-<h3>To be continue</h3>
-<p>To be continue</p>
+<div class="time mb-4">產品</div>
+<h3>讓檔案和資訊更好流轉</h3>
+<p>持續開發 FastFileLink 與 MailTrigger，讓大型檔案傳輸和郵件自動化更容易。</p>
 </div>
 </div>
 </div>
 <div class="swiper-slide">
 <div class="row align-items-center">
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mb-4 mb-md-0">
-<div class="time mb-4">2025</div>
-<h3>To be continue</h3>
-<p>To be continue</p>
+<div class="time mb-4">現在</div>
+<h3>提供中小企業 AI 導入服務</h3>
+<p>從企業資訊基礎建設到 AI 導入，協助小公司取得外部資訊專業能力。</p>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
 <a href="../../static/img/demo-content/icons/09-story-company.svg">
@@ -174,11 +175,13 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 <div class="swiper-slide">
 <div class="row align-items-center">
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mb-4 mb-lg-0">
-<h2>We Work for Your Profit</h2>
+<h2>從技術研發到企業應用</h2>
 <!--FixCMS:cmsboilerplatetagstart=02_about_us-p-19-->
-<p class="c-white mb-4"><p>The co-working company's losses increased sharply as it expanded ahead of a failed initial public offering. The rapid expansion of WeWork's office-space empire caused the company's losses to more than double in the third quarter, according to a company presentation.</p></p>
+<p class="c-white mb-4"><p><strong>我們自主研發的產品</strong></p></p>
 <!--FixCMS:cmsboilerplatetagend=02_about_us-p-19-->
-<p><a class="crumina-button button--dark button--l" href="mailto:service@nuwainfo.com">READ MORE</a></p>
+<p><a href="https://fastfilelink.com/"><strong>FastFileLink</strong></a>：大型檔案傳輸工具，協助使用者更便利地分享與交付大型檔案。</p>
+<p><a href="https://www.mailtrigger.app/"><strong>MailTrigger</strong></a>：以電子郵件為入口的多通道通知與自動化平台，讓郵件能夠觸發通知及後續工作流程。</p>
+<p><a class="crumina-button button--dark button--l" href="mailto:service@nuwainfo.com">聯絡女媧資訊</a></p>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
 <a href="../../static/img/demo-content/icons/10-we-work.svg">
@@ -204,9 +207,9 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 </a>
 </div>
 <div class="info-box-content">
-<h5 class="info-box-title">Excellent Support</h5>
+<h5 class="info-box-title">公司使命 Mission</h5>
 <!--FixCMS:cmsboilerplatetagstart=02_about_us-p-23-->
-<p class="info-box-text"><p>As a customer support agent, you spend all day troubleshooting for customers, and that means you need to be a product expert.</p></p>
+<p class="info-box-text"><p>讓更多企業與個人，透過科技的力量，創造更大的價值。</p></p>
 <!--FixCMS:cmsboilerplatetagend=02_about_us-p-23-->
 </div>
 </div>
@@ -219,9 +222,9 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 </a>
 </div>
 <div class="info-box-content">
-<h5 class="info-box-title">Awesome Team</h5>
+<h5 class="info-box-title">企業願景 Vision</h5>
 <!--FixCMS:cmsboilerplatetagstart=02_about_us-p-24-->
-<p class="info-box-text"><p>We use organic traffic to measure our SEO team's performance, and this extends to multiple properties belonging to our website.</p></p>
+<p class="info-box-text"><p>讓先進的資訊科技成為每一家企業都能擁有的能力。</p></p>
 <!--FixCMS:cmsboilerplatetagend=02_about_us-p-24-->
 </div>
 </div>
@@ -234,9 +237,9 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 </a>
 </div>
 <div class="info-box-content">
-<h5 class="info-box-title">Faster Performance</h5>
+<h5 class="info-box-title">服務主張 Value Proposition</h5>
 <!--FixCMS:cmsboilerplatetagstart=02_about_us-p-25-->
-<p class="info-box-text"><p>Performance plays a major role in the success of any online venture. High-performing sites engage users better than low-performing ones.</p></p>
+<p class="info-box-text"><p>小公司也能用更少的人力，成就更多的事。</p></p>
 <!--FixCMS:cmsboilerplatetagend=02_about_us-p-25-->
 </div>
 </div>
@@ -252,14 +255,14 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 <header class="crumina-module crumina-heading mb-5">
 <!-- CRUMINA HEADING TITLE -->
 <div class="title-text-wrap">
-<h2 class="heading-title">Our Vision</h2>
+<h2 class="heading-title">AI 讓小公司擁有更多可能</h2>
 </div>
 <!-- /CRUMINA HEADING TITLE -->
 <!-- CRUMINA HEADING TEXT -->
-<div class="heading-text"><p data-end="982" data-start="59">Our vision is to lead in internet information services by leveraging the internet as a medium for communication, information access, and rapid interaction.</p>
-<p data-end="1992" data-start="1521">As a new form of media, the internet generates massive volumes of emerging information daily. Unlike traditional media, the internet’s programmability enables the creation of countless application services, which in turn produce even more diverse and valuable information. Whether it's online news, blogs, wikis, search engines, collaborative documents, or instant messaging — internet applications cater to and strengthen these three basic needs.</p>
-<p data-end="2807" data-start="2361">Our mission is to help users quickly access the information they seek, enhance communication between users, and spread meaningful information via the web. This core philosophy guides our product development. Just as the mythical goddess Nuwa mended the sky, we view the internet as a digital "sky" in the cloud — and our mission is to mend it, offering better experiences and more possibilities to users, and enabling richer information exchange.</p>
-<p data-end="2844" data-start="2809"><strong data-end="2844" data-start="2809">We make a better network place.</strong></p></div>
+<div class="heading-text"><p data-end="982" data-start="59">隨著 AI 技術的快速發展，我們看見了一個前所未有的機會。即使是一家規模很小的公司，也有機會透過先進的資訊技術，擁有過去只有大型企業才能負擔的專業能力與生產力。</p>
+<p data-end="1992" data-start="1521">女媧資訊致力於成為中小企業的外部 AI 資訊團隊，以遠低於聘請專業人才的成本，提供持續性的資訊顧問、基礎建設、系統整合、AI 助理導入、工作流程改善及技術維運服務。</p>
+<p data-end="2807" data-start="2361">我們期望透過科技的力量，讓更多中小企業擁有持續成長的能力，提升競爭力，並為台灣的產業升級貢獻一份力量。</p>
+<p data-end="2844" data-start="2809"><strong data-end="2844" data-start="2809">小公司也能用更少的人力，成就更多的事。</strong></p></div>
 <!-- /CRUMINA HEADING TEXT -->
 </header>
 </div>
@@ -279,14 +282,14 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 <header class="crumina-module crumina-heading mb-4">
 <!-- CRUMINA HEADING TITLE -->
 <div class="title-text-wrap">
-<h2 class="heading-title">PPC Marketing</h2>
+<h2 class="heading-title">我們自己也用 AI 經營公司</h2>
 </div>
 <!-- /CRUMINA HEADING TITLE -->
 <!-- CRUMINA HEADING DECORATION -->
 <div class="heading-decoration"></div>
 <!-- /CRUMINA HEADING DECORATION  -->
 <!-- CRUMINA HEADING TEXT -->
-<div class="heading-text"><p>PPC stands for pay-per-click, a model of internet marketing in which advertisers pay a fee each time one of their ads is clicked. Essentially, it's a way of buying visits to your site.</p></div>
+<div class="heading-text"><p>我們自己也在運用 AI 經營公司，從日常營運、軟體開發到工作管理，持續探索人與 AI 協作的可能性，並透過 <a href="https://company-notes.com/">Company Notes</a> 分享實際經驗與研究成果，將親身實踐所累積的能力帶給每一位客戶。</p></div>
 <!-- /CRUMINA HEADING TEXT -->
 </header>
 </div>

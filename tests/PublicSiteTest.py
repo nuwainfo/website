@@ -89,17 +89,35 @@ class PublicSiteTest(BrowserTestBase):
             self.assertEqual('https://line.me/ti/p/dQdCsw9Tz5', line.get_dom_attribute('href'))
             self.assertTrue(self.browser.find_element(
                 By.CSS_SELECTOR, '#contact a[href="tel:+886229031069"]').is_displayed())
-            notesShortcut = self.wait.until(EC.element_to_be_clickable(
-                (By.CSS_SELECTOR, '#site-footer a[href="#company-notes"]')))
-            notesShortcut.click()
-            self.wait.until(EC.url_contains('#company-notes'))
-            self.wait.until(EC.visibility_of_element_located(
-                (By.CSS_SELECTOR, '#company-notes a[href="https://company-notes.com/"]')))
+            notesLink = self.wait.until(EC.element_to_be_clickable(
+                (By.LINK_TEXT, '我們的 AI 實戰經驗 ↗')))
+            self.assertEqual('https://company-notes.com/', notesLink.get_dom_attribute('href'))
             self.assertTrue(self.browser.find_elements(
                 By.CSS_SELECTOR, 'main #company-notes + #pricing'),
                 'Readers should see the practical evidence before the engagement prices')
         finally:
             self.browser.execute_cdp_cmd('Emulation.clearDeviceMetricsOverride', {})
+
+    def testReaderCanFollowHomepageFooterToCompanyStory(self):
+        self.browser.get(self.baseURL + '/zh-hant/')
+        about = self.wait.until(EC.element_to_be_clickable(
+            (By.LINK_TEXT, '認識女媧資訊')))
+        about.click()
+        self.wait.until(EC.url_contains('/zh-hant/about_us/'))
+        title = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, 'h1.page-title')))
+        self.assertEqual('關於女媧資訊', title.text)
+
+        headings = self.browser.find_elements(By.CSS_SELECTOR, '.main-content-wrapper h2')
+        self.assertEqual(['始於 2009 年的技術探索', '從技術研發到企業應用',
+                          'AI 讓小公司擁有更多可能', '我們自己也用 AI 經營公司'],
+                         [heading.get_dom_property('textContent').strip() for heading in headings])
+        for label, expected in (
+            ('FastFileLink', 'https://fastfilelink.com/'),
+            ('MailTrigger', 'https://www.mailtrigger.app/'),
+            ('Company Notes', 'https://company-notes.com/'),
+        ):
+            link = self.browser.find_element(By.LINK_TEXT, label)
+            self.assertEqual(expected, link.get_dom_attribute('href'))
 
     def _switchLocale(self, locale):
         toggle = self.wait.until(EC.element_to_be_clickable(
