@@ -1,4 +1,8 @@
 /* Scope the service content styles to their shared TopTen page layout. */
+.service-page :is(.page-title, .heading-title) {
+    text-wrap: balance;
+}
+
 .service-page .service-card-row > div {
     display: flex;
 }

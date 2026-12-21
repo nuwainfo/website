@@ -109,11 +109,11 @@
     "icon": "pay-click",
     "title": "AI 可以幫我的公司做什麼？",
     "banner": "lime",
-    "lightTitle": true,
+    "lightTitle": false,
     "description": "從客戶訊息、報價、行政文件到專案管理，看看 AI 能在哪些日常工作提供協助。",
     "intro": {
       "title": "從每天的工作，發現 AI 的可能性",
-      "image": "21-ppc-details.svg",
+      "image": "04-slide.svg",
       "paragraphs": [
         "從客戶傳來的一則訊息、一封電子郵件、一份報價單，到每天需要整理的工作報表，AI 都有機會成為您的工作夥伴。"
       ],
@@ -141,7 +141,7 @@
       {
         "title": "專案與工作管理",
         "body": "整理會議紀錄、建立待辦與分派建議，追蹤進度、提醒期限。",
-        "icon": "icon13.svg"
+        "icon": "icon21.svg"
       }
     ],
     "summary": "這些是可評估的應用情境。先挑一件常做的工作，再依工具、資料和權限確認哪些步驟適合交給 AI。"
