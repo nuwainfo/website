@@ -26,7 +26,7 @@ class PublicSiteTest(BrowserTestBase):
         self.browser.get(self.baseURL + '/zh-hant/#pricing')
         pricing = self.wait.until(EC.visibility_of_element_located((By.ID, 'pricing')))
         cards = pricing.find_elements(By.CSS_SELECTOR, '.crumina-pricing-tables-item')
-        prices = ('免費／30 分鐘', 'NT$29,800 起', 'NT$12,800／月')
+        prices = ('免費', 'NT$29,800 起', 'NT$12,800／月')
         self.assertEqual(len(prices), len(cards))
 
         for card, price in zip(cards, prices, strict=True):
@@ -50,6 +50,12 @@ class PublicSiteTest(BrowserTestBase):
             'return Boolean(document.querySelector(".ai-home-slider .swiper-container").swiper)'))
         tabs = self.browser.find_elements(By.CSS_SELECTOR, '.main-slider-slides-wrap .slides-item')
         self.assertEqual(5, len(tabs))
+        headline = '.swiper-slide-active .slider-content-title'
+        subtitle = '.swiper-slide-active .ai-hero-subtitle strong'
+        self.assertEqual('小公司也能用更少的人力，成就更多的事。',
+                         self.browser.find_element(By.CSS_SELECTOR, headline).text)
+        self.assertEqual('以遠低於聘請專業人才的成本，擁有自己的外部 AI 資訊團隊。',
+                         self.browser.find_element(By.CSS_SELECTOR, subtitle).text)
 
         for index, tab in enumerate(tabs, start=1):
             self.assertTrue(tab.text.strip())

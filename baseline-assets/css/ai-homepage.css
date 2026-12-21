@@ -36,9 +36,42 @@
     outline-offset: -3px;
 }
 
-.ai-homepage :is(#ai-services, #workflow, #company-notes, #pricing),
+.ai-home-slider .ai-hero-subtitle {
+    margin-bottom: .75rem;
+}
+
+.ai-home-slider .ai-hero-subtitle strong {
+    font-weight: 700;
+}
+
+.ai-hero-copy {
+    color: #19252d;
+    font-size: 1.125rem;
+    margin-bottom: 1.5rem;
+    text-wrap: pretty;
+}
+
+.ai-hero-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem 1.25rem;
+    justify-content: center;
+}
+
+.ai-hero-secondary {
+    color: #19252d;
+    text-decoration: underline;
+}
+
+.ai-homepage :is(#ai-intro, #ai-services, #workflow, #company-notes, #pricing),
 #site-footer #contact {
     scroll-margin-top: 7rem;
+}
+
+.ai-homepage #company-notes .crumina-button {
+    text-align: center;
+    white-space: normal;
 }
 
 .ai-homepage .pricing-tables-item-standard .rate {

@@ -26,9 +26,15 @@
                         <div class="{{ 'col-12 align-center' if centered else halfWidth }}">
                             <div class="slider-content">
                                 <h2 class="h1 slider-content-title" data-swiper-parallax="-100">{{ slide.title|e }}</h2>
-                                <p class="slider-content-text" data-swiper-parallax="-200">{{ slide.body|e }}</p>
-                                <div class="universal-btn-wrapper">
+                                {% if slide.subtitle is defined %}
+                                <p class="slider-content-text ai-hero-subtitle" data-swiper-parallax="-200"><strong>{{ slide.subtitle|e }}</strong></p>
+                                {% endif %}
+                                <p class="{{ 'ai-hero-copy' if slide.subtitle is defined else 'slider-content-text' }}" data-swiper-parallax="-200">{{ slide.body|e }}</p>
+                                <div class="universal-btn-wrapper{% if slide.secondary is defined %} ai-hero-actions{% endif %}">
                                     <a class="crumina-button button--dark button--l" href="{{ slide.target|e }}">{{ slide.cta|e }}</a>
+                                    {% if slide.secondary is defined %}
+                                    <a class="ai-hero-secondary" href="{{ slide.secondary.target|e }}">{{ slide.secondary.cta|e }}</a>
+                                    {% endif %}
                                 </div>
                             </div>
                             {% if centered %}{{ illustration(loop.index) }}{% endif %}
