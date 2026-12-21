@@ -110,8 +110,17 @@ class PublicSiteTest(BrowserTestBase):
         self.wait.until(lambda browser: browser.execute_script(
             "return Boolean(document.querySelector('.gallery-top').swiper)"))
         milestones = self.browser.find_elements(By.CSS_SELECTOR, '.swiper-time-line .swiper-slide')
-        self.assertEqual(['2009', '早期', '2013', '願景', '產品', '現在'],
+        self.assertEqual(['2009', '2013', '2015', '2019', '2024', '2027'],
                          [milestone.get_property('textContent').strip() for milestone in milestones])
+
+        currentYear = (By.CSS_SELECTOR, '.gallery-top .swiper-slide-active .time')
+        for year, topic in (('2019', '業務拓展至海外市場'), ('2027', '成為中小企業的外部 AI 資訊團隊')):
+            self.wait.until(lambda browser: browser.execute_script(
+                "return !document.querySelector('.gallery-top').swiper.animating"))
+            self.wait.until(EC.element_to_be_clickable((By.LINK_TEXT, year))).click()
+            self.wait.until(EC.text_to_be_present_in_element(currentYear, year))
+            heading = self.browser.find_element(By.CSS_SELECTOR, '.gallery-top .swiper-slide-active h3')
+            self.assertEqual(topic, heading.text)
 
         headings = self.browser.find_elements(By.CSS_SELECTOR, '.main-content-wrapper h2')
         self.assertEqual(['始於 2009 年的技術探索', '從技術研發到企業應用',

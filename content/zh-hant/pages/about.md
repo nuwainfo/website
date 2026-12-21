@@ -51,23 +51,23 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 </div>
 <div class="swiper-slide slides-item">
 <span class="time-line-decoration"></span>
-<p><a href="#">早期</a></p>
-</div>
-<div class="swiper-slide slides-item">
-<span class="time-line-decoration"></span>
 <p><a href="#">2013</a></p>
 </div>
 <div class="swiper-slide slides-item">
 <span class="time-line-decoration"></span>
-<a class="btn--hover-decoration" href="#">願景</a>
+<p><a href="#">2015</a></p>
 </div>
 <div class="swiper-slide slides-item">
 <span class="time-line-decoration"></span>
-<p><a href="#">產品</a></p>
+<a class="btn--hover-decoration" href="#">2019</a>
 </div>
 <div class="swiper-slide slides-item">
 <span class="time-line-decoration"></span>
-<p><a href="#">現在</a></p>
+<p><a href="#">2024</a></p>
+</div>
+<div class="swiper-slide slides-item">
+<span class="time-line-decoration"></span>
+<p><a href="#">2027</a></p>
 </div>
 </div>
 </div>
@@ -83,44 +83,16 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
 <div class="time mb-4"><p>2009</p></div>
 <h3><p>女媧資訊成立</p></h3>
-<p>2009 年 9 月成立，以機器學習與資料探勘技術投入網路資訊應用。</p>
+<p>2009 年 9 月成立，以機器學習與資料探勘技術起家。創立初期開發追蛙與網路資料擷取產品 Web 2 Data（W2D）。</p>
 </div>
 </div>
 </div>
 <div class="swiper-slide">
 <div class="row align-items-center">
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mb-4 mb-md-0">
-<div class="time mb-4">早期</div>
-<h3><p>自主研發與產品探索</p></h3>
-<p>早期開發追蛙與網路資料擷取產品 Web 2 Data（W2D），探索網路資訊應用。</p>
-</div>
-<div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
-<a href="../../static/img/demo-content/icons/09-story-company.svg">
-<img alt="Case" loading="lazy" src="../../static/img/demo-content/icons/09-story-company.svg"/>
-</a>
-</div>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="row align-items-center">
-<div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mb-4 mb-md-0">
-<a href="../../static/img/demo-content/icons/09-story-company.svg">
-<img alt="Case" loading="lazy" src="../../static/img/demo-content/icons/09-story-company.svg"/>
-</a>
-</div>
-<div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
 <div class="time mb-4">2013</div>
-<h3>投入企業軟體開發</h3>
-<p>在持續自主產品開發的同時，也投入企業委託的軟體及資訊系統開發。</p>
-</div>
-</div>
-</div>
-<div class="swiper-slide">
-<div class="row align-items-center">
-<div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mb-4 mb-md-0">
-<div class="time mb-4">願景</div>
-<h3>用科技創造更大的價值</h3>
-<p>運用資訊技術幫助人們更有效地運用資訊，也為台灣的產業升級貢獻一份力量。</p>
+<h3><p>團隊重整，投入企業專案</p></h3>
+<p>團隊重整後，一方面持續自主產品開發，一方面承接企業軟體及資訊系統開發專案。</p>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
 <a href="../../static/img/demo-content/icons/09-story-company.svg">
@@ -137,18 +109,46 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 </a>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
-<div class="time mb-4">產品</div>
-<h3>讓檔案和資訊更好流轉</h3>
-<p>持續開發 FastFileLink 與 MailTrigger，讓大型檔案傳輸和郵件自動化更容易。</p>
+<div class="time mb-4">2015</div>
+<h3>轉型為數位行銷公司</h3>
+<p>投入數位行銷，協助企業建置資訊系統、官方網站，以及符合各自業務需求的客製化網站。</p>
 </div>
 </div>
 </div>
 <div class="swiper-slide">
 <div class="row align-items-center">
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mb-4 mb-md-0">
-<div class="time mb-4">現在</div>
-<h3>提供中小企業 AI 導入服務</h3>
-<p>從企業資訊基礎建設到 AI 導入，協助小公司取得外部資訊專業能力。</p>
+<div class="time mb-4">2019</div>
+<h3>業務拓展至海外市場</h3>
+<p>承接中國大陸、新加坡及美國矽谷等地的專案，為海外客戶提供軟體與資訊系統的委外及客製開發服務。</p>
+</div>
+<div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
+<a href="../../static/img/demo-content/icons/09-story-company.svg">
+<img alt="Case" loading="lazy" src="../../static/img/demo-content/icons/09-story-company.svg"/>
+</a>
+</div>
+</div>
+</div>
+<div class="swiper-slide">
+<div class="row align-items-center">
+<div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mb-4 mb-md-0">
+<a href="../../static/img/demo-content/icons/09-story-company.svg">
+<img alt="Case" loading="lazy" src="../../static/img/demo-content/icons/09-story-company.svg"/>
+</a>
+</div>
+<div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
+<div class="time mb-4">2024</div>
+<h3>啟動自主產品研發</h3>
+<p>開始開發大型檔案傳輸工具 FastFileLink，以及以電子郵件為入口的通知與自動化平台 MailTrigger。</p>
+</div>
+</div>
+</div>
+<div class="swiper-slide">
+<div class="row align-items-center">
+<div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mb-4 mb-md-0">
+<div class="time mb-4">2027</div>
+<h3>成為中小企業的外部 AI 資訊團隊</h3>
+<p>以外部 AI 資訊團隊為方向，協助中小企業從資訊基礎建設到 AI 導入，持續改善工作流程。</p>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
 <a href="../../static/img/demo-content/icons/09-story-company.svg">
