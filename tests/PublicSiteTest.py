@@ -70,8 +70,12 @@ class PublicSiteTest(BrowserTestBase):
             self.wait.until(EC.url_contains('#contact'))
             self.assertTrue(self.browser.find_element(
                 By.CSS_SELECTOR, '#contact a[href="mailto:service@nuwainfo.com"]').is_displayed())
-            self.assertTrue(self.browser.find_element(
-                By.CSS_SELECTOR, '#company-notes a[href="https://company-notes.com/"]').is_displayed())
+            notesShortcut = self.wait.until(EC.element_to_be_clickable(
+                (By.CSS_SELECTOR, '#site-footer a[href="#company-notes"]')))
+            notesShortcut.click()
+            self.wait.until(EC.url_contains('#company-notes'))
+            self.wait.until(EC.visibility_of_element_located(
+                (By.CSS_SELECTOR, '#company-notes a[href="https://company-notes.com/"]')))
             self.assertTrue(self.browser.find_elements(
                 By.CSS_SELECTOR, 'main #company-notes + #pricing'),
                 'Readers should see the practical evidence before the engagement prices')
