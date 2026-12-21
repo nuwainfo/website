@@ -7,6 +7,12 @@
     line-height: 1;
 }
 
+@media (max-width: 767px) {
+    .company-timeline .gallery-top h3 {
+        text-wrap: balance;
+    }
+}
+
 .company-brand .company-brand-statement {
     margin: .75rem 0 2rem;
     color: #263451;

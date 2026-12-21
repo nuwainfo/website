@@ -25,10 +25,9 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 </header>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
-<p>我們以機器學習與資料探勘技術起家，自主研發具有專利技術的網頁追蹤系統。</p>
+<p>我們從網路資料的研究與應用出發，逐步把自主研發的技術帶進企業日常工作。</p>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
-<p>成立初期即通過資策會 Web 2.0 創新服務大募集決選，獲經濟部及資策會培育，並於同年取得微軟 BizSpark 創新企業計畫資格，在學術與產業專家的支持下，持續投入資訊技術的研究與開發。</p>
 <p>多年來，女媧資訊累積了豐富的軟體開發、企業資訊系統整合、雲端服務及數位行銷經驗，協助企業建立網站、電子商務平台、資訊基礎架構及各式客製化系統。</p>
 </div>
 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
