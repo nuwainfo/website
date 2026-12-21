@@ -82,12 +82,24 @@ class CommercePresentation:
 
 
 class HeaderPresentation:
-    @staticmethod
-    def localize(document, locale):
+    _NAVIGATION_LABELS = {
+        'zh-hant': {'about': '關於我們', 'blog': '部落格'},
+        'zh-hans': {'about': '关于我们', 'blog': '博客'},
+        'en': {'about': 'About', 'blog': 'Blog'},
+    }
+
+    @classmethod
+    def localize(cls, document, locale):
         for selector in ('.navigation-header a.site-logo', '.navigation-body-header a.site-logo'):
             logo = document.select_one(selector)
             if logo is not None:
                 logo['href'] = locale.path
+
+        labels = cls._NAVIGATION_LABELS.get(locale.key, {})
+        for link in document.select('#site-header .navigation-menu a[data-nav-label]'):
+            label = labels.get(link['data-nav-label'])
+            if label is not None:
+                link.string = label
 
     @classmethod
     def apply(cls, document, locale):

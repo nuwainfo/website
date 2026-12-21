@@ -268,10 +268,28 @@ class PublicSiteTest(BrowserTestBase):
         self.assertEqual('line.me', urlsplit(follow.get_attribute('href')).hostname)
         self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, '.socials iframe'))
 
+    def testPrimaryNavigationUsesTheLanguageOfThePage(self):
+        for locale, labels in (
+            ('zh-hant', ['關於我們', '部落格']),
+            ('zh-hans', ['关于我们', '博客']),
+            ('en', ['About', 'Blog']),
+        ):
+            for route in ('', 'about_us/', 'service/enterprise-ai-assistant/', 'blog/'):
+                with self.subTest(locale=locale, route=route):
+                    self.browser.get(self.baseURL + f'/{locale}/{route}')
+                    links = self.wait.until(EC.presence_of_all_elements_located(
+                        (By.CSS_SELECTOR, '#site-header .navigation-menu a[data-nav-label]')))
+                    self.assertEqual(labels, [link.get_property('textContent').strip() for link in links])
+
     def testReaderCanChooseServicePagesFromTheMenuAndOverview(self):
         self.browser.get(self.baseURL + '/zh-hant/')
         menu = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, '[data-services-menu]')))
         ActionChains(self.browser).move_to_element(menu).perform()
+        icons = menu.find_elements(By.CSS_SELECTOR, '.navigation-dropdown a > svg > use')
+        self.assertEqual(8, len(icons))
+        self.assertEqual(['#icon-signature', '#icon-comments'],
+                         [icon.get_dom_attribute('href') for icon in icons[-2:]])
+
         overview = self.wait.until(EC.element_to_be_clickable(
             (By.CSS_SELECTOR, '[data-services-menu] .navigation-dropdown a[href="/zh-hant/service/"]')))
         overview.click()

@@ -81,12 +81,12 @@
 <!-- /MAIN HEADER BODY HEADER -->
 <!-- MAIN HEADER MENU -->
 <ul class="navigation-menu">
-{% if home is defined %}{% include 'homepage-navigation.html' %}{% else %}{% if variant in (2,) %}<li class="navigation-item"><a class="navigation-link" href="/about_us">About</a></li>
-{% else %}<li class="navigation-item"><a class="navigation-link" href="/zh-hant/about_us/">About</a></li>
+{% if home is defined %}{% include 'homepage-navigation.html' %}{% else %}{% if variant in (2,) %}<li class="navigation-item"><a class="navigation-link" data-nav-label="about" href="/about_us">About</a></li>
+{% else %}<li class="navigation-item"><a class="navigation-link" data-nav-label="about" href="/zh-hant/about_us/">About</a></li>
 {% endif %}{% include 'services/navigation.html' %}
 
-{% if variant in (2,) %}<li class="navigation-item"><a class="navigation-link" href="/blog">Blog</a></li>
-{% else %}<li class="navigation-item"><a class="navigation-link" href="/zh-hant/blog/">Blog</a></li>
+{% if variant in (2,) %}<li class="navigation-item"><a class="navigation-link" data-nav-label="blog" href="/blog">Blog</a></li>
+{% else %}<li class="navigation-item"><a class="navigation-link" data-nav-label="blog" href="/zh-hant/blog/">Blog</a></li>
 {% endif %}{% endif %}</ul>
 <!-- /MAIN HEADER MENU -->
 <!-- MAIN HEADER ADDITIONAL MENU -->
