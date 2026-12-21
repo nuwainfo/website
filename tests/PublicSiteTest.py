@@ -22,30 +22,56 @@ class PublicSiteTest(BrowserTestBase):
             self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR,
                              'script[src*="umami-loader.js"], script[src*="traffic.nuwainfo.com"]'))
 
-    def testReaderCanSeePlansWithoutLegacyCommerce(self):
-        self.browser.get(self.baseURL + '/zh-hant/')
-        self.wait.until(lambda browser: browser.execute_script(
-            'return document.readyState') == 'complete')
+    def testHomepageReaderCanReviewEngagementOptionsWithoutLegacyCommerce(self):
+        self.browser.get(self.baseURL + '/zh-hant/#pricing')
+        pricing = self.wait.until(EC.visibility_of_element_located((By.ID, 'pricing')))
+        cards = pricing.find_elements(By.CSS_SELECTOR, '.crumina-pricing-tables-item')
+        self.assertEqual(3, len(cards))
 
-        pricing = self.wait.until(EC.presence_of_element_located((By.ID, 'pricing')))
-        self.browser.execute_script('arguments[0].scrollIntoView({block: "start"})', pricing)
-        self.wait.until(EC.visibility_of(pricing))
+        for card in cards:
+            self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', card)
+            action = card.find_element(By.CSS_SELECTOR, 'a[href="#contact"]')
+            self.wait.until(EC.visibility_of(action))
+            self.assertTrue(action.text.strip())
 
-        plans = self.browser.find_elements(By.CSS_SELECTOR, '[data-purchase-plan]')
-        for plan in plans:
-            self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', plan)
-            self.wait.until(EC.visibility_of(plan), f'Plan {plan.get_attribute("data-purchase-plan")} must be visible')
-            self.wait.until(lambda browser: bool(plan.text.strip()))
-            self.assertIsNone(plan.get_dom_attribute('href'),
-                              'A plan without a configured shop must be inactive')
-            self.assertEqual('true', plan.get_attribute('aria-disabled'))
-
+        self.assertFalse(pricing.find_elements(By.CSS_SELECTOR, '.pricing-price, [data-purchase-plan]'))
         for selector in ('.login-block', '.navigation-shop-cart-wrapper', '.w-login'):
             self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, selector), selector)
 
         for link in self.browser.find_elements(By.CSS_SELECTOR, 'a[href]'):
             path = urlsplit(link.get_attribute('href')).path
             self.assertNotIn('/shop/', path, 'The old shop must have no live links')
+
+    def testHomepageReaderCanChooseAllFiveIllustratedServices(self):
+        self.browser.get(self.baseURL + '/zh-hant/')
+        self.wait.until(lambda browser: browser.execute_script(
+            'return Boolean(document.querySelector(".ai-home-slider .swiper-container").swiper)'))
+        tabs = self.browser.find_elements(By.CSS_SELECTOR, '.main-slider-slides-wrap .slides-item')
+        self.assertEqual(5, len(tabs))
+
+        for index, tab in enumerate(tabs, start=1):
+            self.assertTrue(tab.text.strip())
+            tab.click()
+            asset = f'/static/img/demo-content/icons/{index:02d}-slide.svg'
+            selector = f'.swiper-slide-active img[src="{asset}"]'
+            image = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, selector)))
+            self.wait.until(lambda browser: image.get_property('naturalWidth') > 0)
+
+    def testHomepageMobileReaderCanReachInquiryAndCompanyNotes(self):
+        self.browser.execute_cdp_cmd('Emulation.setDeviceMetricsOverride', {
+            'width': 390, 'height': 844, 'deviceScaleFactor': 1, 'mobile': True})
+        try:
+            self.browser.get(self.baseURL + '/zh-hant/')
+            contact = self.wait.until(EC.element_to_be_clickable(
+                (By.CSS_SELECTOR, '.ai-home-slider .swiper-slide-active a[href="#contact"]')))
+            contact.click()
+            self.wait.until(EC.url_contains('#contact'))
+            self.assertTrue(self.browser.find_element(
+                By.CSS_SELECTOR, '#contact a[href="mailto:service@nuwainfo.com"]').is_displayed())
+            self.assertTrue(self.browser.find_element(
+                By.CSS_SELECTOR, '#company-notes a[href="https://company-notes.com/"]').is_displayed())
+        finally:
+            self.browser.execute_cdp_cmd('Emulation.clearDeviceMetricsOverride', {})
 
     def _switchLocale(self, locale):
         toggle = self.wait.until(EC.element_to_be_clickable(

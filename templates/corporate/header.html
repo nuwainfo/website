@@ -81,7 +81,7 @@
 <!-- /MAIN HEADER BODY HEADER -->
 <!-- MAIN HEADER MENU -->
 <ul class="navigation-menu">
-{% if variant in (2,) %}<li class="navigation-item"><a class="navigation-link" href="/about_us">About</a></li>
+{% if home is defined %}{% include 'homepage-navigation.html' %}{% else %}{% if variant in (2,) %}<li class="navigation-item"><a class="navigation-link" href="/about_us">About</a></li>
 {% else %}<li class="navigation-item"><a class="navigation-link" href="/zh-hant/about_us/">About</a></li>
 {% endif %}<li class="navigation-item"><a class="navigation-link" href="#">Services</a>
 <ul class="navigation-dropdown">
@@ -108,7 +108,7 @@
 
 {% if variant in (2,) %}<li class="navigation-item"><a class="navigation-link" href="/blog">Blog</a></li>
 {% else %}<li class="navigation-item"><a class="navigation-link" href="/zh-hant/blog/">Blog</a></li>
-{% endif %}</ul>
+{% endif %}{% endif %}</ul>
 <!-- /MAIN HEADER MENU -->
 <!-- MAIN HEADER ADDITIONAL MENU -->
 <div class="navigation-body-section navigation-additional-menu">
@@ -158,7 +158,7 @@
 <span></span>
 </div>
 </div>
-<div class="widget w-info">
+{% if home is defined %}{% include 'homepage-right-menu.html' %}{% else %}<div class="widget w-info">
 {% if variant in (1, 2,) %}{% else %}<a class="site-logo" href="/">
 <img alt="logo" src="/static/img/demo-content/logo/logo-dark.svg" width="70"/>
 <div class="logo-text">
@@ -219,7 +219,7 @@
 </div>
 </div>
 </div>
-</div>
+{% endif %}</div>
 </div>
 </div>
 </div>

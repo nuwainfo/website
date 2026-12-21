@@ -1,0 +1,51 @@
+/* Keep the TopTen slider layout while giving its controls keyboard semantics. */
+.ai-home-slider button {
+    border: 0;
+}
+
+.ai-home-slider .swiper-btn-next,
+.ai-home-slider .swiper-btn-prev {
+    padding: 0;
+    background: transparent;
+}
+
+.ai-home-slider .slides-item {
+    font: inherit;
+    text-align: left;
+}
+
+.ai-home-slider .slides-item-title,
+.ai-home-slider .slides-item-text {
+    display: block;
+}
+
+.ai-home-slider .slider-content-text,
+.ai-home-slider .slider-content-title,
+.ai-home-slider .slides-item .slides-item-title,
+.ai-home-slider .slides-item .slides-item-text {
+    color: #19252d;
+}
+
+.ai-home-slider .slider-content-title,
+.ai-home-slider .slider-content-text {
+    text-wrap: pretty;
+}
+
+.ai-home-slider button:focus-visible {
+    outline: 3px solid #19252d;
+    outline-offset: -3px;
+}
+
+.ai-homepage :is(#ai-services, #workflow, #pricing),
+#site-footer :is(#contact, #company-notes) {
+    scroll-margin-top: 7rem;
+}
+
+.ai-homepage .pricing-tables-item-standard .rate {
+    font-size: 1.35rem;
+}
+
+.ai-homepage .crumina-info-box img {
+    width: 70px;
+    max-width: 100%;
+}

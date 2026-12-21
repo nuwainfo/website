@@ -1,0 +1,30 @@
+<div class="col-lg-7 col-md-6 col-sm-12 mb-md-0">
+    <div class="widget w-info widget--footer mb-4" id="company-notes">
+        <h2 class="h4 widget-title">{{ home.team_label|e }}</h2>
+        <p class="widget-text">{{ home.company_intro|e }}</p>
+        <h3 class="h5 widget-title">Company Notes</h3>
+        <p class="widget-text">{{ home.company_notes_intro|e }}</p>
+        <p><a href="{{ home.company_notes_url|e }}">閱讀 Company Notes</a></p>
+    </div>
+</div>
+<div class="col-lg-2 col-md-3 col-sm-6 col-xs-12 mb-4 mb-md-0">
+    <div class="widget widget_links widget--footer">
+        <h2 class="h4 widget-title">{{ home.services_label|e }}</h2>
+        <ul>
+            <li><a href="#ai-services">服務與應用</a></li>
+            <li><a href="#workflow">流程示意</a></li>
+            <li><a href="#pricing">合作方式</a></li>
+            <li><a href="/zh-hant/blog/">{{ home.blog_label|e }}</a></li>
+        </ul>
+    </div>
+</div>
+<div class="col-lg-2 col-md-3 col-sm-6 col-xs-12 mb-4 mb-md-0" id="contact">
+    <div class="widget widget_links widget--footer">
+        <h2 class="h4 widget-title">{{ home.contact_label|e }}</h2>
+        <p>{{ home.contact_intro|e }}</p>
+        <ul>
+            <li><a href="mailto:{{ home.service_email|e }}">寫信預約初談</a></li>
+            <li><a href="{{ home.service_phone_url|e }}">{{ home.service_phone|e }}</a></li>
+        </ul>
+    </div>
+</div>

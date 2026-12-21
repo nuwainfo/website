@@ -71,6 +71,10 @@ class CorporatePages:
                         html = self.render('page-edited.html', page=editedLayout, revision=revision,
                                            parts=parts, page_title=revision.browserTitle)
                         self.editedPages.append(destination)
+                    elif kind is CorporatePageKind.COMPANY and page.get('homepage'):
+                        home = self.records.settings('homepage.json')
+                        html = self.render('homepage.html', page=page, home=home, page_title=home['page_title'])
+                        self.editedPages.append(destination)
                     else:
                         html = template.render(page=page, fragments=self.fragments)
 

@@ -40,7 +40,7 @@
 {% endif %}<!--Workaround for fixing Django CMS issues-->
 <script src="/static/js/FixTemplate.js"></script>
 <meta content="The template was modified by Nuwainfo.com" name="comment"/>
-<meta content="" name="description"/>
+<meta content="{% if home is defined %}{{ home.page_description|e }}{% endif %}" name="description"/>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport"/>
 <!-- bootstrap 4.3.1 -->
@@ -58,7 +58,8 @@
 <link crossorigin="" href="https://fonts.gstatic.com/" rel="preconnect"/>
 {% endif %}<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC&amp;display=swap" rel="stylesheet"/>
 <link href="/static/css/MyStyle.css?v=__NUWA_STYLESHEET_VERSION__" rel="stylesheet"/>
-<!-- IE11 Support -->
+{% if home is defined %}<link href="/static/css/ai-homepage.css" rel="stylesheet"/>
+{% endif %}<!-- IE11 Support -->
 <script>window.MSInputMethodContext && document.documentMode && document.write('<script src="/static/js/ie11CustomProperties.js"><\x2fscript>');</script>
 <!-- styles for RTL -->
 <!--<link rel="stylesheet" type="text/css" href="css/rtl.min.css">-->
