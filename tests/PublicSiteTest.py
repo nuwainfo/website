@@ -106,6 +106,12 @@ class PublicSiteTest(BrowserTestBase):
         self.wait.until(EC.url_contains('/zh-hant/about_us/'))
         title = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, 'h1.page-title')))
         self.assertEqual('關於女媧資訊', title.text)
+        self.wait.until(EC.presence_of_element_located((By.ID, 'site-footer')))
+        self.wait.until(lambda browser: browser.execute_script(
+            "return Boolean(document.querySelector('.gallery-top').swiper)"))
+        milestones = self.browser.find_elements(By.CSS_SELECTOR, '.swiper-time-line .swiper-slide')
+        self.assertEqual(['2009', '早期', '2013', '願景', '產品', '現在'],
+                         [milestone.get_property('textContent').strip() for milestone in milestones])
 
         headings = self.browser.find_elements(By.CSS_SELECTOR, '.main-content-wrapper h2')
         self.assertEqual(['始於 2009 年的技術探索', '從技術研發到企業應用',
