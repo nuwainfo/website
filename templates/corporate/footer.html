@@ -3,50 +3,36 @@
 <!-- FOOTER CONTENT -->
 <div class="footer-content">
 <div class="row justify-content-between">
-{% if home is defined %}{% include 'homepage-footer-content.html' %}{% else %}<div class="col-lg-7 col-md-6 col-sm-12 mb-md-0">
-<!-- WIDGET INFO -->
-<div class="widget w-info widget--footer mb-4">
-<h4 class="widget-title"></h4><p>Our Company!</p>
-<!--FixCMS:cmsboilerplatetagstart=index-p-28-->
-<p class="widget-text"></p><p><strong data-end="91" data-start="66">Nuwa Information Inc.</strong>founded in 2009, specializes in advanced web tracking technology with patented algorithms. Backed by academic experts and recognized by Microsoft BizSpark, we now focus on delivering digital marketing solutions to help clients grow online.</p>
-<!--FixCMS:cmsboilerplatetagend=index-p-28-->
-</div>
-<!-- /WIDGET INFO -->
+<div class="col-lg-7 col-md-6 col-sm-12 mb-md-0">
+    <div class="widget w-info widget--footer mb-4">
+        <h2 class="h4 widget-title">{{ site_brand.company.title|e }}</h2>
+        <p class="widget-text">{{ site_brand.company.body|e }}</p>
+        <p><a href="/zh-hant/about_us/">認識女媧資訊</a>　<a href="{{ site_brand.company_notes_url|e }}">我們的 AI 實戰經驗 ↗</a></p>
+    </div>
 </div>
 <div class="col-lg-2 col-md-3 col-sm-6 col-xs-12 mb-4 mb-md-0">
-<!-- WIDGET LINKS -->
-<div class="widget widget_links widget--footer">
-<h4 class="widget-title">Services</h4>
-<ul>
-{% if variant in (1,) %}<li><a href="/service/seo/">SEO Services</a></li>
-<li><a href="/service/ppc-management/">Pay-per-click</a></li>
-<li><a href="/service/social-media-marketing/">Social Media</a></li>
-{% else %}<li><a href="/zh-hant/service/seo/">SEO Services</a></li>
-<li><a href="/zh-hant/service/ppc-management/">Pay-per-click</a></li>
-<li><a href="/zh-hant/service/social-media-marketing/">Social Media</a></li>
-{% endif %}<li><a href="#">Web Analytics</a></li>
-<li><a href="#">Web Development</a></li>
-</ul>
+    <div class="widget widget_links widget--footer">
+        <h2 class="h4 widget-title">{{ site_brand.navigation.services|e }}</h2>
+        <ul>
+            <li><a href="/zh-hant/#ai-services">服務與應用</a></li>
+            <li><a href="/zh-hant/#workflow">流程示意</a></li>
+            <li><a href="/zh-hant/#pricing">合作方式</a></li>
+            <li><a href="/zh-hant/blog/">{{ site_brand.navigation.blog|e }}</a></li>
+        </ul>
+    </div>
 </div>
-<!-- /WIDGET LINKS -->
+<div class="col-lg-2 col-md-3 col-sm-6 col-xs-12 mb-4 mb-md-0" id="contact">
+    <div class="widget widget_links widget--footer">
+        <h2 class="h4 widget-title">{{ site_brand.contact.title|e }}</h2>
+        <p>{{ site_brand.contact.introduction|e }}</p>
+        <ul>
+            <li><a href="mailto:{{ site_brand.contact.email|e }}">寫信預約免費諮詢</a></li>
+            <li><a href="{{ site_brand.contact.phone_url|e }}">{{ site_brand.contact.phone|e }}</a></li>
+            <li><a href="{{ site_brand.contact.line_url|e }}">LINE 聯絡小媧</a></li>
+        </ul>
+    </div>
 </div>
-<div class="col-lg-2 col-md-3 col-sm-6 col-xs-12 mb-4 mb-md-0">
-<!-- WIDGET LINKS -->
-<div class="widget widget_links widget--footer">
-<h4 class="widget-title"></h4><p>Provided</p>
-<ul>
-<li><a href="#"><svg class="crumina-icon" height="6" width="4"> <use href="#icon-arrow-triangle-left"></use> </svg> Content Management </a></li>
-{% if variant in (1,) %}<li><a href="/blog/"><svg class="crumina-icon" height="6" width="4"> <use href="#icon-arrow-triangle-left"></use> </svg> Blog Management </a></li>
-{% else %}<li><a href="/zh-hant/blog/"><svg class="crumina-icon" height="6" width="4"> <use href="#icon-arrow-triangle-left"></use> </svg> Blog Management </a></li>
-{% endif %}<li><a href="#"><svg class="crumina-icon" height="6" width="4"> <use href="#icon-arrow-triangle-left"></use> </svg> Virtual Marketing </a></li>
-{% if variant in (1,) %}<li><a href="/service/email-marketing/"><svg class="crumina-icon" height="6" width="4"> <use href="#icon-arrow-triangle-left"></use> </svg> Email Marketing </a></li>
-{% else %}<li><a href="/zh-hant/service/email-marketing/"><svg class="crumina-icon" height="6" width="4"> <use href="#icon-arrow-triangle-left"></use> </svg> Email Marketing </a></li>
-{% endif %}<li><a href="#"><svg class="crumina-icon" height="6" width="4"> <use href="#icon-arrow-triangle-left"></use> </svg> Keyword Analytics </a></li>
-</ul>
 </div>
-<!-- /WIDGET LINKS -->
-</div>
-{% endif %}</div>
 </div>
 <!-- /FOOTER CONTENT -->
 <!-- FOOTER CONTACTS -->
@@ -63,9 +49,9 @@
 </svg>
 </div>
 <div class="content">
-<div class="title c-white"><p>{% if home is defined %}{{ home.service_phone|e }}{% else %}02-29031069{% endif %}</p></div>
+<div class="title c-white"><p>{{ site_brand.contact.phone|e }}</p></div>
 <!--FixCMS:cmsboilerplatetagstart=index-p-29-->
-<p class="sub-title">{% if home is defined %}{{ home.office_hours|e }}{% else %}Mon-Fri 9am-6pm{% endif %}</p>
+<p class="sub-title">{{ site_brand.contact.hours|e }}</p>
 <!--FixCMS:cmsboilerplatetagend=index-p-29-->
 </div>
 </div>
@@ -86,9 +72,9 @@
 </svg>
 </div>
 <div class="content">
-<p><a href="mailto:service@nuwainfo.com">service@nuwainfo.com</a></p>
+<p><a href="mailto:{{ site_brand.contact.email|e }}">{{ site_brand.contact.email|e }}</a></p>
 <!--FixCMS:cmsboilerplatetagstart=index-p-30-->
-<p class="sub-title">{% if home is defined %}電子郵件{% else %}online support{% endif %}</p>
+<p class="sub-title">電子郵件</p>
 <!--FixCMS:cmsboilerplatetagend=index-p-30-->
 </div>
 </div>
@@ -106,9 +92,9 @@
 </svg>
 </div>
 <div class="content">
-<div class="title c-white"><p>新北市</p></div>
+<div class="title c-white"><p>{{ site_brand.contact.city|e }}</p></div>
 <!--FixCMS:cmsboilerplatetagstart=index-p-31-->
-<p class="sub-title"></p><p>(24258) 新北市新莊區福營路163號2樓</p>
+<p class="sub-title"></p><p>({{ site_brand.contact.postal_code|e }}) {{ site_brand.contact.address|e }}</p>
 <!--FixCMS:cmsboilerplatetagend=index-p-31-->
 </div>
 </div>
@@ -118,7 +104,7 @@
 </div>
 <!-- SUB FOOTER -->
 <div class="sub-footer">
-<p>© {% if home is defined %}{{ home.footer_year|e }}{% else %}2025{% endif %} Nuwa Information,</p>
+<p>© {{ site_brand.copyright_year|e }} Nuwa Information,</p>
 </div>
 <!-- /SUB FOOTER -->
 </footer>

@@ -34,6 +34,8 @@ class CorporatePages:
             keep_trailing_newline=True,
         )
 
+        self.templates.globals['site_brand'] = self.records.settings('site-brand.json')
+
         self.fragments = {kind: {record['id']: record['html'] for record in self.records.read(kind)}
                           for kind in ('entry', 'sidebar')}
         self.revisions = ContentRevisions(root, self.records, self.templates)

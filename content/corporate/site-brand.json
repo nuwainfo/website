@@ -1,0 +1,24 @@
+{
+  "company": {
+    "title": "關於女媧資訊",
+    "body": "女媧資訊成立於 2009 年，以機器學習與資料探勘技術起家，擁有自主研發的專利技術及多項軟體產品。憑藉多年軟體開發與資訊系統整合經驗，我們致力於成為中小企業的外部 AI 資訊團隊，從資訊基礎建設到 AI 導入，讓小公司也能用更少的人力，成就更多的事。"
+  },
+  "company_notes_url": "https://company-notes.com/",
+  "contact": {
+    "title": "帶一件最花時間的工作來聊聊",
+    "introduction": "可用 LINE、Email 或電話聯絡，我們會和您安排 30 分鐘免費諮詢。",
+    "email": "service@nuwainfo.com",
+    "phone": "02-2903-1069",
+    "phone_url": "tel:+886229031069",
+    "line_url": "https://line.me/ti/p/dQdCsw9Tz5",
+    "hours": "週一至週五 9:00–18:00",
+    "city": "新北市",
+    "address": "新北市新莊區福營路163號2樓",
+    "postal_code": "24258"
+  },
+  "navigation": {
+    "services": "企業 AI 服務",
+    "blog": "部落格"
+  },
+  "copyright_year": 2026
+}

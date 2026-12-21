@@ -32,7 +32,7 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 <p>多年來，女媧資訊累積了豐富的軟體開發、企業資訊系統整合、雲端服務及數位行銷經驗，協助企業建立網站、電子商務平台、資訊基礎架構及各式客製化系統。</p>
 </div>
 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-<div class="crumina-module crumina-module-slider time-line-slider time-line-slider--slide-rounde">
+<div class="crumina-module crumina-module-slider time-line-slider time-line-slider--slide-rounde company-timeline">
 <div class="swiper-container gallery-thumbs swiper-time-line" data-loop="0" data-show-items="6">
 <div class="swiper-btn-next">
 <svg class="crumina-icon" height="30" width="40">
@@ -81,18 +81,18 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 </a>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
-<div class="time mb-4"><p>2009</p></div>
-<h3><p>女媧資訊成立</p></h3>
-<p>2009 年 9 月成立，以機器學習與資料探勘技術起家。創立初期開發追蛙與網路資料擷取產品 Web 2 Data（W2D）。</p>
+<div class="time company-timeline-year">2009</div>
+<h3>女媧資訊成立</h3>
+<p>以機器學習與資料探勘起家，研發具專利技術的網頁追蹤系統。創立之初通過資策會 Web 2.0 創新服務大募集決選，獲經濟部與資策會培育，同年取得微軟 BizSpark 計畫資格。早期產品包括追蛙與網路資料擷取工具 Web 2 Data（W2D）。</p>
 </div>
 </div>
 </div>
 <div class="swiper-slide">
 <div class="row align-items-center">
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mb-4 mb-md-0">
-<div class="time mb-4">2013</div>
-<h3><p>團隊重整，投入企業專案</p></h3>
-<p>團隊重整後，一方面持續自主產品開發，一方面承接企業軟體及資訊系統開發專案。</p>
+<div class="time company-timeline-year">2013</div>
+<h3>團隊重整，投入企業專案</h3>
+<p>持續開發自主產品，也開始承接企業軟體與系統開發。代表專案包括 SFS 銷售預測系統的統計模型核心，以及支援藏文編輯的工具。</p>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
 <a href="../../static/img/demo-content/icons/09-story-company.svg">
@@ -109,18 +109,18 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 </a>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
-<div class="time mb-4">2015</div>
-<h3>轉型為數位行銷公司</h3>
-<p>投入數位行銷，協助企業建置資訊系統、官方網站，以及符合各自業務需求的客製化網站。</p>
+<div class="time company-timeline-year">2015</div>
+<h3>整合數位行銷與資訊服務</h3>
+<p>為企業建置網域、公司郵件、官網、客製網站與購物平台，也提供集客式行銷、SEO 與專業軟體開發。當時經營 Django CMS 主題商店，將網站技術與行銷整合成能隨企業成長的系統。</p>
 </div>
 </div>
 </div>
 <div class="swiper-slide">
 <div class="row align-items-center">
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mb-4 mb-md-0">
-<div class="time mb-4">2019</div>
-<h3>業務拓展至海外市場</h3>
-<p>承接中國大陸、新加坡及美國矽谷等地的專案，為海外客戶提供軟體與資訊系統的委外及客製開發服務。</p>
+<div class="time company-timeline-year">2019</div>
+<h3>從臺灣走向海外專案</h3>
+<p>為新加坡 EVCO 建置電動車營運與維護自動化系統；在美國矽谷參與整合 Instagram 與機器學習的 B2B 交易平台；在中國大陸參與房地產區塊鏈應用。</p>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
 <a href="../../static/img/demo-content/icons/09-story-company.svg">
@@ -137,18 +137,18 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 </a>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
-<div class="time mb-4">2024</div>
+<div class="time company-timeline-year">2024</div>
 <h3>開發 FastFileLink 與 MailTrigger</h3>
-<p>開始開發大型檔案傳輸工具 FastFileLink，以及以電子郵件為入口的通知與自動化平台 MailTrigger。</p>
+<p>把多年系統開發與整合的經驗帶進自主產品，開始開發大型檔案交付工具 FastFileLink，以及以郵件觸發通知與工作流程的 MailTrigger。</p>
 </div>
 </div>
 </div>
 <div class="swiper-slide">
 <div class="row align-items-center">
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mb-4 mb-md-0">
-<div class="time mb-4">2027</div>
+<div class="time company-timeline-year">2027</div>
 <h3>成為中小企業的外部 AI 資訊團隊</h3>
-<p>以外部 AI 資訊團隊為方向，協助中小企業從資訊基礎建設到 AI 導入，持續改善工作流程。</p>
+<p>以 FastFileLink 交付檔案、以 MailTrigger 串起通知和流程，再用女媧 Agent Relay 在 AI 助理間交接任務。這是我們在自家公司實踐 AI 協作所累積的能力，下一步是帶到更多中小企業。</p>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
 <a href="../../static/img/demo-content/icons/09-story-company.svg">
@@ -163,6 +163,56 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 </div>
 </div>
 </div>
+</section>
+
+<section class="medium-padding bg-grey-theme company-brand" aria-labelledby="company-name">
+    <div class="container">
+        <header class="crumina-module crumina-heading mb-4">
+            <div class="title-text-wrap"><h2 class="heading-title" id="company-name">為什麼叫女媧？</h2></div>
+            <div class="heading-decoration"></div>
+        </header>
+        <div class="row">
+            <div class="col-lg-6">
+                <p>公司成立以前，我們習慣用神話人物為軟體專案命名。2009 年準備成立一家網際網路公司時，我們從神話中挑了「女媧」。</p>
+                <p>相傳女媧煉五色石補天，讓人們得以恢復日常。當時我們相信，網路會深刻改變生活，卻還有許多地方做得不夠好。我們希望用自己的技術，為這個新世界補上一塊有價值的石頭。</p>
+            </div>
+            <div class="col-lg-6">
+                <h3>從補天到造人</h3>
+                <p>十多年後，AI 能做的事愈來愈多，但工具變強，不代表人就能用好。資料分散、系統沒有串起來，再好的工具也走不進日常。先把這些基礎補上，是我們今天所理解的「補天」。</p>
+                <p>「造人」則給了我們另一個想像：替團隊建立有專門知識、工具和職責的 AI 助理。比方說，讓它找出產品資料、擬好報價與回覆，再交由負責的人確認。AI 幫人多做一些，判斷和責任仍由人掌握。</p>
+            </div>
+        </div>
+        <p class="company-brand-statement"><strong>補足科技與人之間的落差，創造更多的可能。</strong></p>
+        <h3 id="company-stones">女媧五色石</h3>
+        <p>就像補天需要把不同的材料煉在一起，我們把五種專業帶進同一件工作。五色石代表的是長期累積的能力，不是五種固定的產品。</p>
+        <ul class="company-stones" aria-labelledby="company-stones">
+            <li class="company-stone company-stone--qing">
+                <p class="company-stone-name"><span class="company-stone-mark" aria-hidden="true"></span>青石 · 根基</p>
+                <h4>資訊基礎建設</h4>
+                <p>從公司網域、郵件與網站，到雲端和帳號權限。</p>
+            </li>
+            <li class="company-stone company-stone--bai">
+                <p class="company-stone-name"><span class="company-stone-mark" aria-hidden="true"></span>白石 · 連結</p>
+                <h4>系統整合</h4>
+                <p>讓資料在既有工具間流動，把人工交接串成工作流程。</p>
+            </li>
+            <li class="company-stone company-stone--chi">
+                <p class="company-stone-name"><span class="company-stone-mark" aria-hidden="true"></span>赤石 · 創造</p>
+                <h4>AI 與自動化</h4>
+                <p>讓 AI 助理整理詢價、起草回覆，再交由同事確認。</p>
+            </li>
+            <li class="company-stone company-stone--huang">
+                <p class="company-stone-name"><span class="company-stone-mark" aria-hidden="true"></span>黃石 · 智慧</p>
+                <h4>知識與專業</h4>
+                <p>一起選工具、訂做法，也教同事如何判斷 AI 的結果。</p>
+            </li>
+            <li class="company-stone company-stone--xuan">
+                <p class="company-stone-name"><span class="company-stone-mark" aria-hidden="true"></span>玄石 · 長久</p>
+                <h4>維運與演進</h4>
+                <p>維護既有系統，從實際使用發現值得改善的下一步。</p>
+            </li>
+        </ul>
+    </div>
 </section>
 
 <section class="large-padding section-image-bg-lime">
@@ -209,7 +259,7 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 <div class="info-box-content">
 <h5 class="info-box-title">公司使命 Mission</h5>
 <!--FixCMS:cmsboilerplatetagstart=02_about_us-p-23-->
-<p class="info-box-text"><p>讓更多企業與個人，透過科技的力量，創造更大的價值。</p></p>
+<p class="info-box-text"><p>補足科技與人之間的落差，讓人們能夠運用科技創造更大的價值。</p></p>
 <!--FixCMS:cmsboilerplatetagend=02_about_us-p-23-->
 </div>
 </div>

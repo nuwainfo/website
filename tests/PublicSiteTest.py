@@ -114,18 +114,24 @@ class PublicSiteTest(BrowserTestBase):
                          [milestone.get_property('textContent').strip() for milestone in milestones])
 
         currentYear = (By.CSS_SELECTOR, '.gallery-top .swiper-slide-active .time')
-        for year, topic in (('2019', '業務拓展至海外市場'), ('2027', '成為中小企業的外部 AI 資訊團隊')):
+        for year, topic in (('2019', '從臺灣走向海外專案'), ('2027', '成為中小企業的外部 AI 資訊團隊')):
             self.wait.until(lambda browser: browser.execute_script(
                 "return !document.querySelector('.gallery-top').swiper.animating"))
             self.wait.until(EC.element_to_be_clickable((By.LINK_TEXT, year))).click()
             self.wait.until(EC.text_to_be_present_in_element(currentYear, year))
+            yearLabel = self.browser.find_element(*currentYear)
+            self.assertGreaterEqual(float(yearLabel.value_of_css_property('font-size').removesuffix('px')), 40)
             heading = self.browser.find_element(By.CSS_SELECTOR, '.gallery-top .swiper-slide-active h3')
             self.assertEqual(topic, heading.text)
 
         headings = self.browser.find_elements(By.CSS_SELECTOR, '.main-content-wrapper h2')
-        self.assertEqual(['始於 2009 年的技術探索', '從技術研發到企業應用',
+        self.assertEqual(['始於 2009 年的技術探索', '為什麼叫女媧？', '從技術研發到企業應用',
                           'AI 讓小公司擁有更多可能', '我們自己也用 AI 經營公司'],
                          [heading.get_property('textContent').strip() for heading in headings])
+        stones = self.browser.find_elements(By.CSS_SELECTOR, '.company-stones li h4')
+        self.assertEqual(['資訊基礎建設', '系統整合', 'AI 與自動化', '知識與專業', '維運與演進'],
+                         [stone.get_property('textContent').strip() for stone in stones])
+
         for label, expected in (
             ('FastFileLink', 'https://fastfilelink.com/'),
             ('MailTrigger', 'https://www.mailtrigger.app/'),
@@ -133,6 +139,42 @@ class PublicSiteTest(BrowserTestBase):
         ):
             link = self.browser.find_element(By.LINK_TEXT, label)
             self.assertEqual(expected, link.get_dom_attribute('href'))
+
+    def testReaderCanFollowTheSharedFooterFromDifferentPages(self):
+        expectedText = None
+        for locale, route in (
+            ('zh-hant', ''), ('zh-hant', 'about_us/'), ('en', 'service/seo/'),
+            ('zh-hans', 'blog/'), ('en', 'blog/search/'),
+        ):
+            self.browser.get(self.baseURL + f'/{locale}/{route}')
+            footer = self.wait.until(EC.presence_of_element_located((By.ID, 'site-footer')))
+            self.assertEqual(1, len(self.browser.find_elements(By.ID, 'site-footer')))
+
+            text = ' '.join(footer.get_property('textContent').split())
+            if expectedText is None:
+                expectedText = text
+            self.assertEqual(expectedText, text)
+
+            links = {
+                '認識女媧資訊': f'/{locale}/about_us/',
+                '服務與應用': f'/{locale}/#ai-services',
+                '流程示意': f'/{locale}/#workflow',
+                '合作方式': f'/{locale}/#pricing',
+                '部落格': f'/{locale}/blog/',
+                '我們的 AI 實戰經驗 ↗': 'https://company-notes.com/',
+                '寫信預約免費諮詢': 'mailto:service@nuwainfo.com',
+                '02-2903-1069': 'tel:+886229031069',
+                'LINE 聯絡小媧': 'https://line.me/ti/p/dQdCsw9Tz5',
+            }
+            for name, href in links.items():
+                link = footer.find_element(By.LINK_TEXT, name)
+                self.assertEqual(href, link.get_dom_attribute('href'))
+
+        service = self.browser.find_element(By.CSS_SELECTOR, '#site-footer a[href="/en/#ai-services"]')
+        self.browser.execute_script('window.scrollTo(0, document.documentElement.scrollHeight)')
+        service.click()
+        self.wait.until(EC.url_to_be(self.baseURL + '/en/#ai-services'))
+        self.assertTrue(self.browser.find_element(By.ID, 'ai-services').is_displayed())
 
     def _switchLocale(self, locale):
         toggle = self.wait.until(EC.element_to_be_clickable(

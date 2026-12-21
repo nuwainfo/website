@@ -3,19 +3,9 @@
   "page_description": "以遠低於聘請專業人才的成本，擁有自己的外部 AI 資訊團隊。從專業諮詢、AI 導入到系統整合與持續改善。",
   "team_label": "您的外部 AI 資訊團隊",
   "about_label": "關於女媧",
-  "services_label": "企業 AI 服務",
-  "blog_label": "部落格",
   "contact_label": "聯絡女媧",
-  "company_notes_url": "https://company-notes.com/",
-  "service_email": "service@nuwainfo.com",
-  "service_phone": "02-2903-1069",
-  "service_phone_url": "tel:+886229031069",
-  "service_line_url": "https://line.me/ti/p/dQdCsw9Tz5",
-  "address": "新北市新莊區福營路163號2樓",
-  "office_hours": "週一至週五 9:00–18:00",
   "cards_title": "您的公司，也可以擁有自己的 AI 資訊團隊",
   "company_intro": "具備軟體開發、系統整合與資訊基礎架構的專業能力。從現成工具到客製開發，都能依企業的實際需求提供協助。",
-  "contact_intro": "可用 LINE、Email 或電話聯絡，我們會和您安排 30 分鐘免費諮詢。",
   "workflow": {
     "title": "LINE 詢價流程示意",
     "body": "應用情境示意，實際能力依客戶系統及導入範圍確認。",
@@ -170,11 +160,5 @@
       }
     ],
     "cta": "看看我們如何用 AI 經營自己的公司 → Company Notes"
-  },
-  "contact_title": "帶一件最花時間的工作來聊聊",
-  "footer_year": 2026,
-  "footer_company": {
-    "title": "關於女媧資訊",
-    "body": "女媧資訊成立於 2009 年，以機器學習與資料探勘技術起家，擁有自主研發的專利技術及多項軟體產品。憑藉多年軟體開發與資訊系統整合經驗，我們致力於成為中小企業的外部 AI 資訊團隊，從資訊基礎建設到 AI 導入，讓小公司也能用更少的人力，成就更多的事。"
   }
 }

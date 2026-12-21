@@ -12,14 +12,14 @@
     <h4 class="widget-title">{{ home.contact_label|e }}</h4>
     <div class="contact-item">
         <img alt="" class="crumina-icon" loading="lazy" src="/static/img/demo-content/icons/icon1.png"/>
-        <div class="content"><a class="title" href="{{ home.service_phone_url|e }}">{{ home.service_phone|e }}</a><p class="sub-title">{{ home.office_hours|e }}</p></div>
+        <div class="content"><a class="title" href="{{ site_brand.contact.phone_url|e }}">{{ site_brand.contact.phone|e }}</a><p class="sub-title">{{ site_brand.contact.hours|e }}</p></div>
     </div>
     <div class="contact-item">
         <img alt="" class="crumina-icon" loading="lazy" src="/static/img/demo-content/icons/icon2.png"/>
-        <div class="content"><a class="title" href="mailto:{{ home.service_email|e }}">{{ home.service_email|e }}</a></div>
+        <div class="content"><a class="title" href="mailto:{{ site_brand.contact.email|e }}">{{ site_brand.contact.email|e }}</a></div>
     </div>
     <div class="contact-item">
         <img alt="" class="crumina-icon" loading="lazy" src="/static/img/demo-content/icons/icon3.png"/>
-        <div class="content"><p class="sub-title">{{ home.address|e }}</p></div>
+        <div class="content"><p class="sub-title">{{ site_brand.contact.address|e }}</p></div>
     </div>
 </div>
