@@ -287,7 +287,7 @@ class PublicSiteTest(BrowserTestBase):
         ActionChains(self.browser).move_to_element(menu).perform()
         icons = menu.find_elements(By.CSS_SELECTOR, '.navigation-dropdown a > svg > use')
         self.assertEqual(8, len(icons))
-        self.assertEqual(['#icon-signature', '#icon-comments'],
+        self.assertEqual(['#icon-users', '#icon-comments'],
                          [icon.get_dom_attribute('href') for icon in icons[-2:]])
 
         overview = self.wait.until(EC.element_to_be_clickable(
