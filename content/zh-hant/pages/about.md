@@ -138,7 +138,7 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
 <div class="time mb-4">2024</div>
-<h3>啟動自主產品研發</h3>
+<h3>開發 FastFileLink 與 MailTrigger</h3>
 <p>開始開發大型檔案傳輸工具 FastFileLink，以及以電子郵件為入口的通知與自動化平台 MailTrigger。</p>
 </div>
 </div>
