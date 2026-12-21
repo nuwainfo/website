@@ -91,7 +91,7 @@ class PublicSiteTest(BrowserTestBase):
             self.assertTrue(self.browser.find_element(
                 By.CSS_SELECTOR, '#contact a[href="tel:+886229031069"]').is_displayed())
             notesLink = self.wait.until(EC.element_to_be_clickable(
-                (By.LINK_TEXT, '我們的 AI 實戰經驗 ↗')))
+                (By.LINK_TEXT, 'Company Notes ↗')))
             self.assertEqual('https://company-notes.com/', notesLink.get_dom_attribute('href'))
             self.assertTrue(self.browser.find_elements(
                 By.CSS_SELECTOR, 'main #company-notes + #pricing'),
@@ -102,9 +102,10 @@ class PublicSiteTest(BrowserTestBase):
     def testReaderCanFollowHomepageFooterToCompanyStory(self):
         self.browser.get(self.baseURL + '/zh-hant/')
         about = self.wait.until(EC.element_to_be_clickable(
-            (By.LINK_TEXT, '認識女媧資訊')))
+            (By.LINK_TEXT, '品牌故事')))
         about.click()
-        self.wait.until(EC.url_contains('/zh-hant/about_us/'))
+        self.wait.until(EC.url_contains('/zh-hant/about_us/#company-name'))
+        self.wait.until(EC.visibility_of_element_located((By.ID, 'company-name')))
         title = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, 'h1.page-title')))
         self.assertEqual('關於女媧資訊', title.text)
         self.wait.until(EC.presence_of_element_located((By.ID, 'site-footer')))
@@ -165,7 +166,6 @@ class PublicSiteTest(BrowserTestBase):
         self.assertIn('新北市新莊區福營路163號2樓', drawer.text)
 
     def testReaderCanFollowTheSharedFooterFromDifferentPages(self):
-        expectedText = None
         for locale, route in (
             ('zh-hant', ''), ('zh-hant', 'about_us/'), ('en', 'service/implementation-case/'),
             ('zh-hans', 'blog/'), ('en', 'blog/search/'),
@@ -173,19 +173,21 @@ class PublicSiteTest(BrowserTestBase):
             self.browser.get(self.baseURL + f'/{locale}/{route}')
             footer = self.wait.until(EC.presence_of_element_located((By.ID, 'site-footer')))
             self.assertEqual(1, len(self.browser.find_elements(By.ID, 'site-footer')))
-
-            text = ' '.join(footer.get_property('textContent').split())
-            if expectedText is None:
-                expectedText = text
-            self.assertEqual(expectedText, text)
+            self.assertEqual('預約免費諮詢', footer.find_element(By.CSS_SELECTOR, '#contact h2').text)
 
             links = {
-                '認識女媧資訊': f'/{locale}/about_us/',
-                '服務與應用': f'/{locale}/#ai-services',
-                '流程示意': f'/{locale}/#workflow',
-                '合作方式': f'/{locale}/#pricing',
+                '公司介紹': f'/{locale}/about_us/',
+                '品牌故事': f'/{locale}/about_us/#company-name',
                 '部落格': f'/{locale}/blog/',
-                '我們的 AI 實戰經驗 ↗': 'https://company-notes.com/',
+                'Company Notes ↗': 'https://company-notes.com/',
+                '服務總覽': f'/{locale}/service/',
+                'AI 工作應用': f'/{locale}/service/ai-work-applications/',
+                '資訊基礎建設': f'/{locale}/service/it-infrastructure/',
+                '企業 AI 助理': f'/{locale}/service/enterprise-ai-assistant/',
+                'AI 團隊與自動化': f'/{locale}/service/ai-team-automation/',
+                '導入案例': f'/{locale}/service/implementation-case/',
+                '合作方式與價格': f'/{locale}/#pricing',
+                '聯絡方式': '#footer-contact-details',
                 '寫信預約免費諮詢': 'mailto:service@nuwainfo.com',
                 '02-2903-1069': 'tel:+886229031069',
                 'LINE 聯絡小媧': 'https://line.me/ti/p/dQdCsw9Tz5',
@@ -194,11 +196,11 @@ class PublicSiteTest(BrowserTestBase):
                 link = footer.find_element(By.LINK_TEXT, name)
                 self.assertEqual(href, link.get_dom_attribute('href'))
 
-        service = self.browser.find_element(By.CSS_SELECTOR, '#site-footer a[href="/en/#ai-services"]')
+        service = self.browser.find_element(By.CSS_SELECTOR, '#site-footer a[href="/en/service/ai-work-applications/"]')
         self.browser.execute_script('window.scrollTo(0, document.documentElement.scrollHeight)')
         service.click()
-        self.wait.until(EC.url_to_be(self.baseURL + '/en/#ai-services'))
-        self.wait.until(EC.visibility_of_element_located((By.ID, 'ai-services')))
+        self.wait.until(EC.url_to_be(self.baseURL + '/en/service/ai-work-applications/'))
+        self.wait.until(EC.visibility_of_element_located((By.ID, 'marketing-applications')))
 
     def _switchLocale(self, locale):
         toggle = self.wait.until(EC.element_to_be_clickable(
@@ -280,6 +282,10 @@ class PublicSiteTest(BrowserTestBase):
                     links = self.wait.until(EC.presence_of_all_elements_located(
                         (By.CSS_SELECTOR, '#site-header .navigation-menu a[data-nav-label]')))
                     self.assertEqual(labels, [link.get_property('textContent').strip() for link in links])
+                    if route == 'service/enterprise-ai-assistant/':
+                        days = self.browser.find_element(By.CSS_SELECTOR, '.top-bar-item [data-business-days]')
+                        self.assertEqual({'zh-hant': '週一至週五', 'zh-hans': '周一至周五',
+                                          'en': 'Mon. - Fri.'}[locale], days.get_property('textContent').strip())
 
     def testReaderCanChooseServicePagesFromTheMenuAndOverview(self):
         self.browser.get(self.baseURL + '/zh-hant/')
@@ -318,8 +324,28 @@ class PublicSiteTest(BrowserTestBase):
 
         caseLabel = self.browser.find_element(By.CSS_SELECTOR, '.service-example-label')
         self.assertEqual('情境示意，非正式客戶案例', caseLabel.text)
-        self.assertEqual(4, len(self.browser.find_elements(By.CSS_SELECTOR, '#evidence .info-box-title')))
+        outcomes = self.browser.find_elements(By.CSS_SELECTOR, '#evidence .info-box-title')
+        self.assertEqual(['節省工作時間', '加快報價速度', '提升處理能力', '減少追蹤疏漏'],
+                         [outcome.text for outcome in outcomes])
+        steps = self.browser.find_elements(By.CSS_SELECTOR, '#case-workflow ol li')
+        self.assertEqual(8, len(steps))
+        self.assertIn('回到第 5 步修改草稿', steps[5].text)
+        self.assertIn('業務人員', steps[6].text)
+        self.assertIn('自動提醒後續追蹤', steps[-1].text)
         self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, 'main .counter-value, main [data-percent]'))
+
+    def testTeamReaderCanOpenTheFullInquiryWorkflow(self):
+        self.browser.get(self.baseURL + '/zh-hant/service/ai-team-automation/')
+        stages = self.wait.until(EC.presence_of_all_elements_located(
+            (By.CSS_SELECTOR, '#team-operations h3')))
+        self.assertEqual(['接收工作', '查找資料', '執行與交接', '人員確認'],
+                         [stage.text for stage in stages])
+
+        assist = self.browser.find_element(By.LINK_TEXT, '認識企業 AI 助理')
+        self.assertEqual('/zh-hant/service/enterprise-ai-assistant/', assist.get_dom_attribute('href'))
+        self.wait.until(EC.element_to_be_clickable((By.LINK_TEXT, '查看完整詢價流程'))).click()
+        self.wait.until(EC.url_to_be(self.baseURL + '/zh-hant/service/implementation-case/'))
+        self.wait.until(EC.visibility_of_element_located((By.ID, 'case-workflow-heading')))
 
     def testHomepageReadMoreOpensTheWorkApplicationsPage(self):
         self.browser.get(self.baseURL + '/zh-hant/')

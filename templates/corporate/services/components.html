@@ -14,6 +14,12 @@
 <img alt="" class="{{ classes|e }}" src="/static/img/demo-content/icons/{{ name|e }}" />
 {% endmacro %}
 
+{% macro sprite(name, size=34) %}
+<svg class="crumina-icon" aria-hidden="true" width="{{ size }}" height="{{ size }}" focusable="false">
+    <use href="#icon-{{ name|e }}" width="{{ size }}" height="{{ size }}"></use>
+</svg>
+{% endmacro %}
+
 {% macro bullet(items) %}
 <ul class="crumina-list list--standard fill-red-themes">
     {% for item in items %}
@@ -35,24 +41,26 @@
 {%- endmacro %}
 
 {% macro card(item, mode='') %}
-<div class="crumina-module crumina-info-box {{ mode|e }} service-info-card">
+<div class="crumina-module crumina-info-box {{ mode|e }} service-info-card"{% if item.anchor is defined %} id="{{ item.anchor|e }}"{% endif %}>
     {% if item.icon is defined %}
     <div class="info-box-thumb">{{ image(item.icon) }}</div>
+    {% elif item.sprite is defined %}
+    <div class="info-box-thumb">{{ sprite(item.sprite) }}</div>
     {% endif %}
     <div class="info-box-content">
         <h3 class="h5 info-box-title">{{ item.title|e }}</h3>
         <p class="info-box-text">{{ item.body|e }}</p>
-        {% if item.page is defined or item.href is defined %}
-        <p>{{ button('了解' ~ item.title, destination(item), 'dark', 's') }}</p>
+        {% if item.cta is defined %}
+        <p class="service-card-action">{{ button(item.cta, destination(item), 'dark', 's') }}</p>
         {% endif %}
     </div>
 </div>
 {% endmacro %}
 
-{% macro cardRow(items, columns, mode='') %}
-<div class="row service-card-row">
+{% macro cardRow(items, columns, mode='', medium=6, extra='') %}
+<div class="row service-card-row {{ extra|e }}">
     {% for item in items %}
-    <div class="col-lg-{{ columns|e }} col-md-6 col-sm-12 mb-4">
+    <div class="col-lg-{{ columns|e }} col-md-{{ medium|e }} col-sm-12 mb-4">
         {{ card(item, mode) }}
     </div>
     {% endfor %}

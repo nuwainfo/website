@@ -2,16 +2,19 @@
     <div class="container">
         <div class="row service-card-row">
             <div class="col-lg-4 col-md-6 col-sm-12 d-flex justify-content-center flex-column mb-4">
-                {{ heading(service.lead.title, service.lead.text) }}
-                <p>{{ button() }}</p>
+                {{ heading(service.lead.title) }}
+                <p><strong>{{ service.lead.claim|e }}</strong></p>
+                <p>{{ service.lead.text|e }}</p>
+                <p>{{ service.lead.stone_origin|e }}</p>
+                <p class="mb-0">{{ button() }}</p>
             </div>
-            {% for name, title, body, art, color in service.stones %}
+            {% for stone in service.stones %}
             <div class="col-lg-4 col-md-6 col-sm-12 mb-4">
-                <div class="crumina-module crumina-service-item service-stone {{ color|e }}">
-                    <div class="service-item-thumb">{{ image(art) }}</div>
-                    <p class="service-stone-name">{{ name|e }}</p>
-                    <h3 class="h5 service-item-title">{{ title|e }}</h3>
-                    <p class="service-item-text">{{ body|e }}</p>
+                <div class="crumina-module crumina-service-item service-stone {{ stone.background|e }}">
+                    <div class="service-item-thumb">{{ image(stone.art) }}</div>
+                    <p class="service-stone-name"><span class="service-stone-dot service-stone-dot--{{ stone.color|e }}" aria-hidden="true"></span> {{ stone.name|e }}</p>
+                    <h3 class="h5 service-item-title">{{ stone.title|e }}</h3>
+                    <p class="service-item-text">{{ stone.body|e }}</p>
                 </div>
             </div>
             {% endfor %}
@@ -22,7 +25,7 @@
 <section class="large-padding section-image-bg-grey" id="service-details" aria-label="六項服務內容">
     <div class="container">
         {{ heading('具體服務內容', '選一個問題往下了解。不同需求可以從同一套服務逐步整合。', 'align-center mb-4') }}
-        {{ cardRow(service.details, 4, 'info-box--column-centered') }}
+        {{ cardRow(service.details, 4, 'info-box--column-centered', extra='service-overview-details') }}
     </div>
 </section>
 

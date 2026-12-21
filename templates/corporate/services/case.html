@@ -7,10 +7,12 @@
     </div>
 </section>
 
+{% include 'services/case-workflow.html' %}
+
 <section class="medium-padding section-image-bg-purple service-evidence" id="evidence">
     <div class="container">
-        {{ heading('會怎麼驗收？四項待量測指標', '這裡說明蒐集方法，不代表已取得數字或承諾成效。導入前先記錄基準，導入後用同樣的定義比較。', 'mb-4') }}
-        {{ cardRow(service.measurements, 3) }}
+        {{ heading(service.evidence.title, service.evidence.intro, 'mb-4') }}
+        {{ cardRow(service.measurements, 3, 'info-box--style-icon-top') }}
     </div>
 </section>
 

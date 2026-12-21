@@ -5,16 +5,17 @@
   },
   "company_notes_url": "https://company-notes.com/",
   "contact": {
-    "title": "帶一件最花時間的工作來聊聊",
-    "introduction": "可用 LINE、Email 或電話聯絡，我們會和您安排 30 分鐘免費諮詢。",
+    "title": "預約免費諮詢",
+    "introduction": "帶一件最花時間的工作來聊聊，一起看看 AI 可以如何幫忙。",
     "email": "service@nuwainfo.com",
     "phone": "02-2903-1069",
     "phone_url": "tel:+886229031069",
     "line_url": "https://line.me/ti/p/dQdCsw9Tz5",
-    "hours": "週一至週五 9:00–18:00",
+    "hours": "9:00–18:00",
     "city": "新北市",
     "address": "新北市新莊區福營路163號2樓",
-    "postal_code": "24258"
+    "postal_code": "24258",
+    "weekdays": "週一至週五"
   },
   "navigation": {
     "services": "企業 AI 服務",

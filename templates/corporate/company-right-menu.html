@@ -12,7 +12,7 @@
     <h4 class="widget-title">{{ site_brand.contact_label|e }}</h4>
     <div class="contact-item">
         <img alt="" class="crumina-icon" loading="lazy" src="/static/img/demo-content/icons/icon1.png"/>
-        <div class="content"><a class="title" href="{{ site_brand.contact.phone_url|e }}">{{ site_brand.contact.phone|e }}</a><p class="sub-title">{{ site_brand.contact.hours|e }}</p></div>
+        <div class="content"><a class="title" href="{{ site_brand.contact.phone_url|e }}">{{ site_brand.contact.phone|e }}</a><p class="sub-title"><span data-business-days>{{ site_brand.contact.weekdays|e }}</span> {{ site_brand.contact.hours|e }}</p></div>
     </div>
     <div class="contact-item">
         <img alt="" class="crumina-icon" loading="lazy" src="/static/img/demo-content/icons/icon2.png"/>

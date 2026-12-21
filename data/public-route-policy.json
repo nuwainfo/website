@@ -1,7 +1,7 @@
 {
   "redirects": {
     "pricing-tables/": "#pricing",
-    "seo-analysis/": "service/implementation-case/",
+    "seo-analysis/": "service/",
     "14_blog/": "blog/",
     "blog/tag/Landing-Page/": "blog/tag/Landing/",
     "blog/tag/LINE-行銷/": "blog/category/LINE行銷-2-1/",
@@ -9,9 +9,9 @@
     "blog/CP值超高行銷法！集客式行銷的第一步：吸引你的顧客/": "blog/CP值超高行銷法-集客式行銷的第一步-吸引你的顧客/",
     "service/ppc-management/": "service/ai-work-applications/",
     "service/email-marketing/": "service/it-infrastructure/",
-    "service/local-seo/": "service/enterprise-ai-assistant/",
+    "service/local-seo/": "service/ai-work-applications/#marketing-applications",
     "service/social-media-marketing/": "service/ai-team-automation/",
-    "service/seo/": "service/implementation-case/"
+    "service/seo/": "service/"
   },
   "retired": [
     "our-clients/",

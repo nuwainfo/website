@@ -2,41 +2,47 @@
 <div class="container">
 <!-- FOOTER CONTENT -->
 <div class="footer-content">
-<div class="row justify-content-between">
-<div class="col-lg-7 col-md-6 col-sm-12 mb-md-0">
-    <div class="widget w-info widget--footer mb-4">
-        <h2 class="h4 widget-title">{{ site_brand.company.title|e }}</h2>
-        <p class="widget-text">{{ site_brand.company.body|e }}</p>
-        <p><a href="/zh-hant/about_us/">認識女媧資訊</a>　<a href="{{ site_brand.company_notes_url|e }}">我們的 AI 實戰經驗 ↗</a></p>
+    <div class="row">
+        <div class="col-lg-6 col-md-5 col-sm-12 mb-4 mb-md-0">
+            <div class="widget w-info widget_links widget--footer">
+                <h2 class="h4 widget-title">{{ site_brand.company.title|e }}</h2>
+                <p class="widget-text">{{ site_brand.company.body|e }}</p>
+                <ul>
+                    <li><a href="/zh-hant/about_us/">公司介紹</a></li>
+                    <li><a href="/zh-hant/about_us/#company-name">品牌故事</a></li>
+                    <li><a href="{{ site_brand.company_notes_url|e }}">Company Notes ↗</a></li>
+                    <li><a href="/zh-hant/blog/">{{ site_brand.navigation.blog|e }}</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12 mb-4 mb-md-0">
+            <div class="widget widget_links widget--footer">
+                <h2 class="h4 widget-title">{{ site_brand.navigation.services|e }}</h2>
+                <ul data-service-footer-links>
+                    {% for key, item in services.items() %}
+                    <li><a href="{{ service_links[key]|e }}">{{ item.footer|e }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-4 col-sm-6 col-xs-12 mb-4 mb-md-0" id="contact">
+            <div class="widget widget_links widget--footer">
+                <h2 class="h4 widget-title">{{ site_brand.contact.title|e }}</h2>
+                <p>{{ site_brand.contact.introduction|e }}</p>
+                <ul>
+                    <li><a href="mailto:{{ site_brand.contact.email|e }}">寫信預約免費諮詢</a></li>
+                    <li><a href="{{ site_brand.contact.phone_url|e }}">{{ site_brand.contact.phone|e }}</a></li>
+                    <li><a href="{{ site_brand.contact.line_url|e }}">LINE 聯絡小媧</a></li>
+                    <li><a href="#footer-contact-details">聯絡方式</a></li>
+                    <li><a href="/zh-hant/#pricing">合作方式與價格</a></li>
+                </ul>
+            </div>
+        </div>
     </div>
-</div>
-<div class="col-lg-2 col-md-3 col-sm-6 col-xs-12 mb-4 mb-md-0">
-    <div class="widget widget_links widget--footer">
-        <h2 class="h4 widget-title">{{ site_brand.navigation.services|e }}</h2>
-        <ul>
-            <li><a href="/zh-hant/#ai-services">服務與應用</a></li>
-            <li><a href="/zh-hant/#workflow">流程示意</a></li>
-            <li><a href="/zh-hant/#pricing">合作方式</a></li>
-            <li><a href="/zh-hant/blog/">{{ site_brand.navigation.blog|e }}</a></li>
-        </ul>
-    </div>
-</div>
-<div class="col-lg-2 col-md-3 col-sm-6 col-xs-12 mb-4 mb-md-0" id="contact">
-    <div class="widget widget_links widget--footer">
-        <h2 class="h4 widget-title">{{ site_brand.contact.title|e }}</h2>
-        <p>{{ site_brand.contact.introduction|e }}</p>
-        <ul>
-            <li><a href="mailto:{{ site_brand.contact.email|e }}">寫信預約免費諮詢</a></li>
-            <li><a href="{{ site_brand.contact.phone_url|e }}">{{ site_brand.contact.phone|e }}</a></li>
-            <li><a href="{{ site_brand.contact.line_url|e }}">LINE 聯絡小媧</a></li>
-        </ul>
-    </div>
-</div>
-</div>
 </div>
 <!-- /FOOTER CONTENT -->
 <!-- FOOTER CONTACTS -->
-<div class="contacts">
+<div class="contacts" id="footer-contact-details">
 <!-- FOOTER CONTACTS ITEM -->
 <div class="contacts-item">
 <div class="crumina-module js-animate-icon">
@@ -51,7 +57,7 @@
 <div class="content">
 <div class="title c-white"><p>{{ site_brand.contact.phone|e }}</p></div>
 <!--FixCMS:cmsboilerplatetagstart=index-p-29-->
-<p class="sub-title">{{ site_brand.contact.hours|e }}</p>
+<p class="sub-title"><span data-business-days>{{ site_brand.contact.weekdays|e }}</span> {{ site_brand.contact.hours|e }}</p>
 <!--FixCMS:cmsboilerplatetagend=index-p-29-->
 </div>
 </div>
