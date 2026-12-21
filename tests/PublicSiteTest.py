@@ -175,7 +175,7 @@ class PublicSiteTest(BrowserTestBase):
         self.browser.execute_script('window.scrollTo(0, document.documentElement.scrollHeight)')
         service.click()
         self.wait.until(EC.url_to_be(self.baseURL + '/en/#ai-services'))
-        self.assertTrue(self.browser.find_element(By.ID, 'ai-services').is_displayed())
+        self.wait.until(EC.visibility_of_element_located((By.ID, 'ai-services')))
 
     def _switchLocale(self, locale):
         toggle = self.wait.until(EC.element_to_be_clickable(
