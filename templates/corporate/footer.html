@@ -63,9 +63,9 @@
 </svg>
 </div>
 <div class="content">
-<div class="title c-white"><p>02-29031069</p></div>
+<div class="title c-white"><p>{% if home is defined %}{{ home.service_phone|e }}{% else %}02-29031069{% endif %}</p></div>
 <!--FixCMS:cmsboilerplatetagstart=index-p-29-->
-<p class="sub-title">Mon-Fri 9am-6pm</p>
+<p class="sub-title">{% if home is defined %}{{ home.office_hours|e }}{% else %}Mon-Fri 9am-6pm{% endif %}</p>
 <!--FixCMS:cmsboilerplatetagend=index-p-29-->
 </div>
 </div>
@@ -88,7 +88,7 @@
 <div class="content">
 <p><a href="mailto:service@nuwainfo.com">service@nuwainfo.com</a></p>
 <!--FixCMS:cmsboilerplatetagstart=index-p-30-->
-<p class="sub-title">online support</p>
+<p class="sub-title">{% if home is defined %}電子郵件{% else %}online support{% endif %}</p>
 <!--FixCMS:cmsboilerplatetagend=index-p-30-->
 </div>
 </div>
@@ -118,7 +118,7 @@
 </div>
 <!-- SUB FOOTER -->
 <div class="sub-footer">
-<p>© 2025 Nuwa Information,</p>
+<p>© {% if home is defined %}{{ home.footer_year|e }}{% else %}2025{% endif %} Nuwa Information,</p>
 </div>
 <!-- /SUB FOOTER -->
 </footer>

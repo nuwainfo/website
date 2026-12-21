@@ -26,15 +26,21 @@ class PublicSiteTest(BrowserTestBase):
         self.browser.get(self.baseURL + '/zh-hant/#pricing')
         pricing = self.wait.until(EC.visibility_of_element_located((By.ID, 'pricing')))
         cards = pricing.find_elements(By.CSS_SELECTOR, '.crumina-pricing-tables-item')
-        prices = ('免費', 'NT$29,800 起', 'NT$12,800／月')
-        self.assertEqual(len(prices), len(cards))
+        offers = (
+            ('免費', ('了解日常工作與困難', '發掘 AI 應用機會', '提供初步改善建議')),
+            ('NT$29,800 起', ('盤點需求與規劃方案', '建置必要的資訊環境', '完成第一項 AI 應用與教學')),
+            ('NT$12,800／月', ('AI 與資訊專業諮詢', '系統維運與使用支援', '持續改善與導入新應用')),
+        )
+        self.assertEqual(len(offers), len(cards))
 
-        for card, price in zip(cards, prices, strict=True):
+        for card, (price, features) in zip(cards, offers, strict=True):
             self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', card)
             action = card.find_element(By.CSS_SELECTOR, 'a[href="#contact"]')
             self.wait.until(EC.visibility_of(action))
             self.assertTrue(action.text.strip())
             self.assertEqual(price, card.find_element(By.CSS_SELECTOR, '.rate').text)
+            details = card.find_element(By.CSS_SELECTOR, '.rate + p').text.splitlines()
+            self.assertEqual(features, tuple(line.removeprefix('✓ ') for line in details[1:]))
 
         self.assertFalse(pricing.find_elements(By.CSS_SELECTOR, '.pricing-price, [data-purchase-plan]'))
         for selector in ('.login-block', '.navigation-shop-cart-wrapper', '.w-login'):
@@ -56,6 +62,8 @@ class PublicSiteTest(BrowserTestBase):
                          self.browser.find_element(By.CSS_SELECTOR, headline).text)
         self.assertEqual('以遠低於聘請專業人才的成本，擁有自己的外部 AI 資訊團隊。',
                          self.browser.find_element(By.CSS_SELECTOR, subtitle).text)
+        self.assertEqual('從資訊規劃、系統建置到 AI 導入與持續改善，一步步打造一家善用 AI 的公司。',
+                         self.browser.find_element(By.CSS_SELECTOR, '.swiper-slide-active .ai-hero-copy').text)
 
         for index, tab in enumerate(tabs, start=1):
             self.assertTrue(tab.text.strip())

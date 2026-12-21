@@ -17,7 +17,9 @@
                 <li><svg aria-hidden="true" class="crumina-icon" height="9" width="12"><use href="#icon-check"></use></svg> {{ item|e }}</li>
                 {% endfor %}
             </ul>
-            <p class="element-anime-fadeInUp-js">{{ home.intro.close|e }}</p>
+            <p class="element-anime-fadeInUp-js">
+                {% for line in home.intro.close %}{{ line|e }}{% if not loop.last %}<br/>{% endif %}{% endfor %}
+            </p>
         </div>
     </section>
 
@@ -107,7 +109,10 @@
                             </div>
                             <h3 class="h5 pricing-title">{{ offer.title|e }}</h3>
                             <p class="rate">{{ offer.price|e }}</p>
-                            <p>{{ offer.detail|e }}<br/>{{ offer.outcome|e }}</p>
+                            <p>
+                                {{ offer.detail|e }}
+                                {% for outcome in offer.outcomes %}<br/>✓ {{ outcome|e }}{% endfor %}
+                            </p>
                             <a class="crumina-button button--dark button--l" href="#contact">{{ offer.cta|e }}</a>
                         </div>
                     </div>
