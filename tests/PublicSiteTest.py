@@ -305,7 +305,7 @@ class PublicSiteTest(BrowserTestBase):
             (By.CSS_SELECTOR, '#service-details .info-box-content a')))
         self.assertEqual(6, len(details))
         destinations = (
-            ('ai-work-applications/', 'AI 可以幫我的公司做什麼？'),
+            ('ai-work-applications/#staff-training', 'AI 可以幫我的公司做什麼？'),
             ('it-infrastructure/', '企業資訊基礎建設與系統整合'),
             ('enterprise-ai-assistant/', '打造專屬於企業的 AI 助理'),
             ('ai-team-automation/', 'AI 工作團隊與企業流程自動化'),
@@ -322,16 +322,28 @@ class PublicSiteTest(BrowserTestBase):
             self.assertEqual(expected, title.text)
             self.assertEqual(1, len(self.browser.find_elements(By.ID, 'site-footer')))
 
+            if route.endswith('#staff-training'):
+                section = self.wait.until(EC.visibility_of_element_located((By.ID, 'staff-training')))
+                self.assertEqual('讓每一位同事都能用得上 AI', section.find_element(By.CSS_SELECTOR, 'h2').text)
+                self.assertIn('透過操作示範與實際演練', section.text)
+                self.assertIn('即使沒有資訊背景', section.text)
+
         caseLabel = self.browser.find_element(By.CSS_SELECTOR, '.service-example-label')
         self.assertEqual('情境示意，非正式客戶案例', caseLabel.text)
         outcomes = self.browser.find_elements(By.CSS_SELECTOR, '#evidence .info-box-title')
         self.assertEqual(['節省工作時間', '加快報價速度', '提升處理能力', '減少追蹤疏漏'],
                          [outcome.text for outcome in outcomes])
+        flowHeading = self.browser.find_element(By.ID, 'case-workflow-heading')
+        self.assertEqual('從 LINE 詢價到報價追蹤，AI 如何協助業務？', flowHeading.text)
         steps = self.browser.find_elements(By.CSS_SELECTOR, '#case-workflow ol li')
         self.assertEqual(8, len(steps))
         self.assertIn('回到第 5 步修改草稿', steps[5].text)
         self.assertIn('業務人員', steps[6].text)
         self.assertIn('自動提醒後續追蹤', steps[-1].text)
+
+        roles = [step.find_element(By.CSS_SELECTOR, '.service-workflow-role').text for step in steps]
+        self.assertEqual(['客戶', 'AI 助理', 'AI 助理', 'AI 助理', 'AI 助理', '業務人員', '業務人員', 'AI 助理'],
+                         [role.split(' · ', 1)[1] for role in roles])
         self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, 'main .counter-value, main [data-percent]'))
 
     def testTeamReaderCanOpenTheFullInquiryWorkflow(self):

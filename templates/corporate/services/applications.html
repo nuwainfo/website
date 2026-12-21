@@ -9,3 +9,12 @@
         {{ more() }}
     </div>
 </section>
+
+<section class="medium-padding bg-grey-theme" id="staff-training" aria-label="{{ service.training.title|e }}">
+    <div class="container">
+        <div class="col-lg-8 col-md-10 mx-auto">
+            {{ heading(service.training.title) }}
+            {{ paragraphs(service.training.paragraphs) }}
+        </div>
+    </div>
+</section>

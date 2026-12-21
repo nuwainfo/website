@@ -151,7 +151,7 @@
     padding-top: .5rem;
 }
 
-.service-page #marketing-applications {
+.service-page :is(#marketing-applications, #staff-training) {
     scroll-margin-top: 5.5rem;
 }
 
@@ -163,7 +163,9 @@
 
 .service-page .service-evidence .info-box-thumb {
     display: grid;
-    min-height: 3rem;
+    width: 6rem;
+    max-width: 100%;
+    height: 6rem;
     margin: 0 auto .5rem;
     place-items: center;
     color: #2d466b;
@@ -176,7 +178,7 @@
 }
 
 .service-page .service-evidence .info-box-title {
-    min-height: 2.5em;
+    min-height: 2em;
     align-content: center;
     margin-bottom: .25rem;
     color: inherit;
@@ -213,17 +215,33 @@
     flex-direction: column;
     align-items: flex-start;
     gap: .375rem;
+    border-top: 4px solid var(--workflow-accent);
+    background: var(--workflow-tint);
 }
 
 .service-page .service-workflow-role {
+    color: var(--workflow-label);
     font-size: .875rem;
     font-weight: 700;
 }
 
-.service-page .service-workflow-step--customer { border-top: 4px solid #128256; }
-.service-page .service-workflow-step--assistant { border-top: 4px solid #6256bb; }
-.service-page .service-workflow-step--review { border-top: 4px solid #ad7100; }
-.service-page .service-workflow-step--human { border-top: 4px solid #087c77; }
+.service-page .service-workflow-step--customer {
+    --workflow-accent: #128256;
+    --workflow-tint: #e7f6ee;
+    --workflow-label: #16583b;
+}
+
+.service-page .service-workflow-step--assistant {
+    --workflow-accent: #6256bb;
+    --workflow-tint: #eeebfb;
+    --workflow-label: #373080;
+}
+
+.service-page :is(.service-workflow-step--review, .service-workflow-step--human) {
+    --workflow-accent: #ad7100;
+    --workflow-tint: #fff3cb;
+    --workflow-label: #674809;
+}
 
 .service-page .service-workflow-revision {
     margin: 0;
