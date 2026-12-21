@@ -70,6 +70,11 @@ class PublicSiteTest(BrowserTestBase):
             self.wait.until(EC.url_contains('#contact'))
             self.assertTrue(self.browser.find_element(
                 By.CSS_SELECTOR, '#contact a[href="mailto:service@nuwainfo.com"]').is_displayed())
+            line = self.wait.until(EC.element_to_be_clickable(
+                (By.LINK_TEXT, 'LINE 聯絡小媧')))
+            self.assertEqual('https://line.me/ti/p/dQdCsw9Tz5', line.get_dom_attribute('href'))
+            self.assertTrue(self.browser.find_element(
+                By.CSS_SELECTOR, '#contact a[href="tel:+886229031069"]').is_displayed())
             notesShortcut = self.wait.until(EC.element_to_be_clickable(
                 (By.CSS_SELECTOR, '#site-footer a[href="#company-notes"]')))
             notesShortcut.click()
