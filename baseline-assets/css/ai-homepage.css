@@ -36,8 +36,8 @@
     outline-offset: -3px;
 }
 
-.ai-homepage :is(#ai-services, #workflow, #pricing),
-#site-footer :is(#contact, #company-notes) {
+.ai-homepage :is(#ai-services, #workflow, #company-notes, #pricing),
+#site-footer #contact {
     scroll-margin-top: 7rem;
 }
 

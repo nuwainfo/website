@@ -26,13 +26,15 @@ class PublicSiteTest(BrowserTestBase):
         self.browser.get(self.baseURL + '/zh-hant/#pricing')
         pricing = self.wait.until(EC.visibility_of_element_located((By.ID, 'pricing')))
         cards = pricing.find_elements(By.CSS_SELECTOR, '.crumina-pricing-tables-item')
-        self.assertEqual(3, len(cards))
+        prices = ('免費／30 分鐘', 'NT$29,800 起', 'NT$12,800／月')
+        self.assertEqual(len(prices), len(cards))
 
-        for card in cards:
+        for card, price in zip(cards, prices, strict=True):
             self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', card)
             action = card.find_element(By.CSS_SELECTOR, 'a[href="#contact"]')
             self.wait.until(EC.visibility_of(action))
             self.assertTrue(action.text.strip())
+            self.assertEqual(price, card.find_element(By.CSS_SELECTOR, '.rate').text)
 
         self.assertFalse(pricing.find_elements(By.CSS_SELECTOR, '.pricing-price, [data-purchase-plan]'))
         for selector in ('.login-block', '.navigation-shop-cart-wrapper', '.w-login'):
@@ -70,6 +72,9 @@ class PublicSiteTest(BrowserTestBase):
                 By.CSS_SELECTOR, '#contact a[href="mailto:service@nuwainfo.com"]').is_displayed())
             self.assertTrue(self.browser.find_element(
                 By.CSS_SELECTOR, '#company-notes a[href="https://company-notes.com/"]').is_displayed())
+            self.assertTrue(self.browser.find_elements(
+                By.CSS_SELECTOR, 'main #company-notes + #pricing'),
+                'Readers should see the practical evidence before the engagement prices')
         finally:
             self.browser.execute_cdp_cmd('Emulation.clearDeviceMetricsOverride', {})
 
