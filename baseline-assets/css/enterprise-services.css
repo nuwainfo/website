@@ -1,0 +1,108 @@
+/* Scope the service content styles to their shared TopTen page layout. */
+.service-page .service-card-row > div {
+    display: flex;
+}
+
+.service-page :is(.service-info-card, .service-stone) {
+    width: 100%;
+}
+
+.service-page .service-card-row .info-box-thumb img {
+    width: 72px;
+    max-width: 100%;
+}
+
+.service-page .service-stone {
+    height: 100%;
+}
+
+.service-page .service-stone:not(.bg-dark) :is(.service-item-title, .service-item-text, .service-stone-name) {
+    color: #182638;
+}
+
+.service-page .service-stone.bg-dark :is(.service-item-title, .service-item-text, .service-stone-name) {
+    color: #fff;
+}
+
+.service-page .service-stone-name {
+    margin-bottom: .25rem;
+    font-weight: 700;
+}
+
+.service-page .service-stone img {
+    max-height: 120px;
+}
+
+.service-page .service-intro-art img {
+    max-width: 100%;
+    max-height: 380px;
+}
+
+.service-page .service-intro-art figcaption {
+    margin-top: .5rem;
+    font-size: .9rem;
+}
+
+.service-page .service-more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .75rem 1.25rem;
+}
+
+.service-page .crumina-button {
+    max-width: 100%;
+    white-space: normal;
+}
+
+.service-page .service-example-label {
+    display: inline-block;
+    margin: .5rem 0 0;
+    padding: .25rem .75rem;
+    border: 1px solid #726241;
+    border-radius: .35rem;
+    background: #fff;
+    color: #3e3323;
+    font-weight: 700;
+}
+
+.service-page .service-dark :is(.heading-title, .heading-text, dt, dd),
+.service-page .service-consult :is(.heading-title, .heading-text),
+.service-page .service-evidence :is(.heading-title, .heading-text) {
+    color: #fff;
+}
+
+.service-page .service-capabilities > div {
+    padding: .75rem 0;
+    border-bottom: 1px solid #8f9ba7;
+}
+
+.service-page .service-capabilities dt,
+.service-page .service-stage {
+    font-weight: 700;
+}
+
+.service-page .service-operations {
+    padding-left: 0;
+    list-style: none;
+}
+
+.service-page .service-operation,
+.service-page .service-evidence .service-info-card {
+    height: 100%;
+    padding: 1rem 1.25rem;
+    border: 1px solid #d8dfea;
+    border-radius: .5rem;
+    background: #fff;
+    color: #263451;
+}
+
+.service-page .service-operation > :last-child {
+    margin-bottom: 0;
+}
+
+.service-page .service-stage {
+    margin-bottom: .5rem;
+    color: #24456d;
+}

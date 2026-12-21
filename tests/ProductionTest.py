@@ -37,7 +37,7 @@ class ProductionTest(TestCase):
 
             analytics = PublicAnalytics(fixture, NuwaSiteConfig(fixture))
             for locale in ('zh-hant', 'en', 'zh-hans'):
-                for route in ('index.html', 'service/seo/index.html', 'blog/index.html',
+                for route in ('index.html', 'service/implementation-case/index.html', 'blog/index.html',
                               'blog/search/index.html'):
                     document = BeautifulSoup((site / locale / route).read_text(encoding='utf-8'),
                                              'html.parser')
@@ -66,6 +66,23 @@ class ProductionTest(TestCase):
             self.assertIn('https://www.nuwainfo.com/zh-hant/blog/', locations)
             self.assertNotIn('https://www.nuwainfo.com/zh-hant/blog/search/', locations)
             self.assertNotIn('https://www.nuwainfo.com/zh-hant/14_blog/', locations)
+            serviceRoutes = ('', 'ai-work-applications/', 'it-infrastructure/', 'enterprise-ai-assistant/',
+                             'ai-team-automation/', 'implementation-case/')
+            for service in serviceRoutes:
+                canonical = f'https://www.nuwainfo.com/zh-hant/service/{service}'
+                self.assertIn(canonical, locations)
+
+                for locale in ('en', 'zh-hans'):
+                    route = site / locale / 'service' / service / 'index.html'
+                    alternate = BeautifulSoup(route.read_text(encoding='utf-8'), 'html.parser')
+                    self.assertEqual(canonical, alternate.select_one('link[rel="canonical"]')['href'])
+                    self.assertIn('noindex', alternate.select_one('meta[name="robots"]')['content'])
+                    self.assertNotIn(f'https://www.nuwainfo.com/{locale}/service/{service}', locations)
+
+            for oldService in ('email-marketing/', 'local-seo/', 'ppc-management/',
+                               'seo/', 'social-media-marketing/'):
+                self.assertNotIn(f'https://www.nuwainfo.com/zh-hant/service/{oldService}', locations)
+
             self.assertNotIn('https://www.nuwainfo.com/en/', locations)
             self.assertNotIn('https://www.nuwainfo.com/zh-hans/', locations)
             self.assertTrue(all(url.startswith('https://www.nuwainfo.com/') for url in locations))

@@ -1,0 +1,14 @@
+<li class="navigation-item" data-services-menu>
+    <a class="navigation-link" href="{{ service_links.overview|e }}">{{ site_brand.navigation.services|e }}</a>
+    <ul class="navigation-dropdown">
+        {% for key, item in services.items() %}
+        <li class="navigation-dropdown-item">
+            <a class="navigation-dropdown-link" href="{{ service_links[key]|e }}">
+                <svg aria-hidden="true" class="crumina-icon" height="30" width="30"><use href="#icon-{{ item.icon|e }}"></use></svg> {{ item.menu|e }}
+            </a>
+        </li>
+        {% endfor %}
+        <li class="navigation-dropdown-item"><a class="navigation-dropdown-link" href="/zh-hant/#pricing">合作方式與價格</a></li>
+        <li class="navigation-dropdown-item"><a class="navigation-dropdown-link" href="/zh-hant/#contact">免費諮詢</a></li>
+    </ul>
+</li>

@@ -1,0 +1,30 @@
+{{ sideIntro(service.intro, consult=true) }}
+
+<section class="large-padding" id="team-operations">
+    <div class="container">
+        {{ heading('讓每一步都有負責人和驗收方式', '以詢價工作為例，先說清楚每個角色的輸入、產出及交接點。', 'mb-4') }}
+        <ol class="row service-operations">
+            {% for item in service.operations %}
+            <li class="col-lg-6 col-md-6 col-sm-12 mb-4">
+                <div class="service-operation">
+                    <p class="service-stage">{{ item.stage|e }}</p>
+                    <h3 class="h5">{{ item.title|e }}</h3>
+                    <p>{{ item.body|e }}</p>
+                </div>
+            </li>
+            {% endfor %}
+        </ol>
+    </div>
+</section>
+
+<section class="large-padding section-image-bg-breez" id="team-next">
+    <div class="container">
+        {{ heading('往下看：從能力到一條可驗收的流程', '', 'align-center mb-5') }}
+        <div class="row align-items-center">
+            <div class="col-lg-4 col-md-4 col-sm-12 mb-4">{{ card(service.links[0], 'info-box--column-centered') }}</div>
+            <div class="col-lg-4 col-md-4 col-sm-12 mb-4 align-center service-intro-art">{{ image('19-social-media-promo.svg') }}</div>
+            <div class="col-lg-4 col-md-4 col-sm-12 mb-4">{{ card(service.links[1], 'info-box--column-centered') }}</div>
+        </div>
+        {{ more() }}
+    </div>
+</section>

@@ -67,7 +67,7 @@ test('A visitor can open page two, follow an old locale URL, and receive real mi
 
     for (const locale of ['zh-hant', 'en', 'zh-hans']) {
         const prefix = '/' + locale + '/';
-        for (const [source, target] of [['pricing-tables/', '#pricing'], ['seo-analysis/', 'service/seo/'], ['14_blog/', 'blog/']]) {
+        for (const [source, target] of [['pricing-tables/', '#pricing'], ['seo-analysis/', 'service/implementation-case/'], ['14_blog/', 'blog/']]) {
             const response = await reader.open(prefix + source);
             assert.equal(response.status, 301, source);
             assert.equal(new URL(response.headers.get('Location')).href,
@@ -87,5 +87,31 @@ test('A visitor can open page two, follow an old locale URL, and receive real mi
         const response = await reader.open(path);
         assert.equal(response.status, 404, path);
         assert.equal(response.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+    }
+});
+
+test('Old service URLs open the corresponding current page in one redirect', async () => {
+    const reader = await Reader.create();
+    const migrated = [
+        ['ppc-management', 'ai-work-applications'],
+        ['email-marketing', 'it-infrastructure'],
+        ['local-seo', 'enterprise-ai-assistant'],
+        ['social-media-marketing', 'ai-team-automation'],
+        ['seo', 'implementation-case'],
+    ];
+    for (const locale of ['', 'zh/', 'zh-hant/', 'en/', 'zh-hans/']) {
+        const targetLocale = ['', 'zh/'].includes(locale) ? 'zh-hant/' : locale;
+        for (const [oldPath, currentPath] of migrated) {
+            const response = await reader.open('/' + locale + 'service/' + oldPath + '?source=old');
+            assert.equal(response.status, 301, locale + oldPath);
+            const location = new URL(response.headers.get('Location'));
+            assert.equal(location.pathname, '/' + targetLocale + 'service/' + currentPath + '/');
+            assert.equal(location.search, '?source=old');
+
+            const page = await reader.open(location.pathname);
+            assert.equal(page.status, 200);
+            assert.equal(page.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+            assert.match(await page.text(), /data-service-page=/);
+        }
     }
 });

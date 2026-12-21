@@ -3,6 +3,7 @@
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from nuwa_cms.testing import BrowserTestBase
@@ -143,7 +144,7 @@ class PublicSiteTest(BrowserTestBase):
     def testReaderCanFollowTheSharedFooterFromDifferentPages(self):
         expectedText = None
         for locale, route in (
-            ('zh-hant', ''), ('zh-hant', 'about_us/'), ('en', 'service/seo/'),
+            ('zh-hant', ''), ('zh-hant', 'about_us/'), ('en', 'service/implementation-case/'),
             ('zh-hans', 'blog/'), ('en', 'blog/search/'),
         ):
             self.browser.get(self.baseURL + f'/{locale}/{route}')
@@ -191,10 +192,10 @@ class PublicSiteTest(BrowserTestBase):
         self._switchLocale('en')
         self.assertEqual('/en/', urlsplit(self.browser.current_url).path)
 
-        self.browser.get(self.baseURL + '/en/service/seo/?ref=locale#details')
+        self.browser.get(self.baseURL + '/en/service/implementation-case/?ref=locale#details')
         self._switchLocale('zh-hans')
         location = urlsplit(self.browser.current_url)
-        self.assertEqual('/zh-hans/service/seo/', location.path)
+        self.assertEqual('/zh-hans/service/implementation-case/', location.path)
         self.assertEqual('ref=locale', location.query)
         self.assertEqual('details', location.fragment)
 
@@ -216,7 +217,7 @@ class PublicSiteTest(BrowserTestBase):
             self._switchLocale('en')
             self.assertEqual('/en/', urlsplit(self.browser.current_url).path)
 
-            self.browser.get(self.baseURL + '/en/service/seo/')
+            self.browser.get(self.baseURL + '/en/service/implementation-case/')
             logo = self.wait.until(EC.element_to_be_clickable(
                 (By.CSS_SELECTOR, '.navigation-header a.site-logo')))
             self.assertEqual('/en/', urlsplit(logo.get_attribute('href')).path)
@@ -244,25 +245,62 @@ class PublicSiteTest(BrowserTestBase):
         self.assertEqual('line.me', urlsplit(follow.get_attribute('href')).hostname)
         self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, '.socials iframe'))
 
-    def testReaderCanViewSEOServiceWithoutBrokenImages(self):
-        for locale in ('zh-hant', 'en', 'zh-hans'):
-            self.browser.get(self.baseURL + f'/{locale}/service/seo/')
-            self.wait.until(lambda browser: browser.execute_script(
-                'return document.readyState') == 'complete')
-            self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, 'img[src="#"], img[src=""]'),
-                             'A service page must not display an image without a source')
+    def testReaderCanChooseServicePagesFromTheMenuAndOverview(self):
+        self.browser.get(self.baseURL + '/zh-hant/')
+        menu = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, '[data-services-menu]')))
+        ActionChains(self.browser).move_to_element(menu).perform()
+        overview = self.wait.until(EC.element_to_be_clickable(
+            (By.CSS_SELECTOR, '[data-services-menu] .navigation-dropdown a[href="/zh-hant/service/"]')))
+        overview.click()
+        self.wait.until(EC.url_to_be(self.baseURL + '/zh-hant/service/'))
 
-            images = self.browser.find_elements(By.CSS_SELECTOR, 'section img[src]')
-            self.assertTrue(images, 'The original service artwork must remain')
+        details = self.wait.until(EC.presence_of_all_elements_located(
+            (By.CSS_SELECTOR, '#service-details .info-box-content a')))
+        self.assertEqual(6, len(details))
+        destinations = (
+            ('ai-work-applications/', 'AI 可以幫我的公司做什麼？'),
+            ('it-infrastructure/', '企業資訊基礎建設與系統整合'),
+            ('enterprise-ai-assistant/', '打造專屬於企業的 AI 助理'),
+            ('ai-team-automation/', 'AI 工作團隊與企業流程自動化'),
+            ('implementation-case/', '企業 AI 導入案例'),
+        )
+        for route, expected in destinations:
+            path = f'/zh-hant/service/{route}'
+            self.browser.get(self.baseURL + '/zh-hant/service/')
+            link = self.wait.until(EC.element_to_be_clickable(
+                (By.CSS_SELECTOR, f'main a[href="{path}"]')))
+            link.click()
+            self.wait.until(EC.url_to_be(self.baseURL + path))
+            title = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, 'h1.page-title')))
+            self.assertEqual(expected, title.text)
+            self.assertEqual(1, len(self.browser.find_elements(By.ID, 'site-footer')))
+
+        caseLabel = self.browser.find_element(By.CSS_SELECTOR, '.service-example-label')
+        self.assertEqual('情境示意，非正式客戶案例', caseLabel.text)
+        self.assertEqual(4, len(self.browser.find_elements(By.CSS_SELECTOR, '#evidence .info-box-title')))
+        self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, 'main .counter-value, main [data-percent]'))
+
+    def testHomepageReadMoreOpensTheWorkApplicationsPage(self):
+        self.browser.get(self.baseURL + '/zh-hant/')
+        action = self.wait.until(EC.element_to_be_clickable(
+            (By.CSS_SELECTOR, '.ai-home-slider .swiper-slide-active .ai-hero-secondary')))
+        action.click()
+        self.wait.until(EC.url_to_be(self.baseURL + '/zh-hant/service/ai-work-applications/'))
+        self.assertEqual(4, len(self.browser.find_elements(By.CSS_SELECTOR, '#applications .info-box-title')))
+
+    def testReaderCanOpenLocalizedServicesWithoutBrokenImages(self):
+        for locale in ('zh-hant', 'en', 'zh-hans'):
+            self.browser.get(self.baseURL + f'/{locale}/service/enterprise-ai-assistant/')
+            title = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, 'h1.page-title')))
+            self.assertEqual('打造專屬於企業的 AI 助理', title.text)
+            self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, 'main img[src="#"], main img[src=""]'))
+            images = self.browser.find_elements(By.CSS_SELECTOR, 'main img[src]')
+            self.assertTrue(images, 'The original TopTen illustrations must remain')
 
             for image in images:
-                if not image.is_displayed():
-                    continue
-
                 self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', image)
-                self.wait.until(lambda browser: browser.execute_script(
-                    'return arguments[0].complete && arguments[0].naturalWidth > 0', image),
-                    image.get_attribute('src'))
+                self.wait.until(lambda browser: image.get_property('complete') and
+                                image.get_property('naturalWidth') > 0, image.get_attribute('src'))
 
     def testReaderCanReadTheOriginalThemeFont(self):
         self.browser.get(self.baseURL + '/zh-hant/')

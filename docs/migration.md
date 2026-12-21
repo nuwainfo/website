@@ -53,3 +53,9 @@ flowchart TD
 - 網站樣式、圖片與腳本須能從各層網址載入；不存在的資源回傳 404。
 - 文章列表、分類、標籤、搜尋及 RSS 使用同一份文章資料。發文、修改和下架後都要核對讀者能看到的結果。
 - 公司網站、商店、郵件與其他服務的依賴各自管理；更動基礎設施前，依[舊系統與服務依賴](legacy-system-audit.md)確認影響範圍。
+
+## 企業 AI 服務頁
+
+- 六個公開頁面由 `content/corporate/services.json` 管理內容；`content/corporate/company/` 提供公司頁外殼與公開路由，`templates/corporate/services/` 使用既有 TopTen 元件。服務下拉選單、服務頁連結和首頁服務入口讀取同一份路由資料。獨立的 `--mode editorial` 預覽仍使用原來的 Markdown 來源。
+- 保留 `/service/` 為服務總覽。五個舊行銷服務網址依 `data/public-route-policy.json` 301 到同語系的新服務內頁；`seo-analysis/` 原為舊 SEO 服務別名，直接轉到導入案例。正式 sitemap 只列索引語系的新網址，其他語系延續既有 fallback canonical 政策。
+- 導入案例在頁首標示為示意，四項驗收欄位描述資料蒐集方法，不填入客戶成果；助理和團隊頁使用定性能力與責任分工，而非百分比。

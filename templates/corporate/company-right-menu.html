@@ -3,13 +3,13 @@
         <img alt="" src="/static/img/漸層-女媧-藍.png" width="70"/>
         <div class="logo-text">
             <div class="logo-title">女媧資訊</div>
-            <div class="logo-sub-title">{{ home.team_label|e }}</div>
+            <div class="logo-sub-title">{{ site_brand.team_label|e }}</div>
         </div>
     </a>
-    <p class="widget-text">{{ home.company_intro|e }}</p>
+    <p class="widget-text">{{ site_brand.menu_intro|e }}</p>
 </div>
 <div class="widget w-contacts">
-    <h4 class="widget-title">{{ home.contact_label|e }}</h4>
+    <h4 class="widget-title">{{ site_brand.contact_label|e }}</h4>
     <div class="contact-item">
         <img alt="" class="crumina-icon" loading="lazy" src="/static/img/demo-content/icons/icon1.png"/>
         <div class="content"><a class="title" href="{{ site_brand.contact.phone_url|e }}">{{ site_brand.contact.phone|e }}</a><p class="sub-title">{{ site_brand.contact.hours|e }}</p></div>

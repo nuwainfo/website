@@ -26,7 +26,6 @@ class ContentRevision:
 class ContentRevisions:
     COMPANY = {
         'about': 'zh-hant/about_us/index.html',
-        'services': 'zh-hant/service/index.html',
     }
 
     def __init__(self, root, records, templates):

@@ -1,0 +1,21 @@
+{% extends 'page.html' %}
+{% from 'services/components.html' import heading, paragraphs, image, bullet, button, destination, card, cardRow, sideIntro, consultRow, more %}
+
+{% block main %}
+<main class="main-content-wrapper service-page" data-service-page="{{ page.service|e }}">
+    <section class="crumina-stunning-header section-image-bg-{{ service.banner|e }}">
+        <div class="container">
+            <div class="stunning-header-content align-center">
+                <h1 class="page-title{% if service.lightTitle %} text-white{% endif %}">{{ service.title|e }}</h1>
+                {% if service.label is defined %}<p class="service-example-label">{{ service.label|e }}</p>{% endif %}
+            </div>
+        </div>
+    </section>
+
+    {% include 'services/' ~ page.service ~ '.html' %}
+
+    <div class="back-to-top">
+        <svg class="crumina-icon"><use href="#icon-back-to-top"></use></svg>
+    </div>
+</main>
+{% endblock %}

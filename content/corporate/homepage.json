@@ -1,11 +1,8 @@
 {
   "page_title": "女媧資訊｜中小企業的外部 AI 資訊團隊",
   "page_description": "以遠低於聘請專業人才的成本，擁有自己的外部 AI 資訊團隊。從專業諮詢、AI 導入到系統整合與持續改善。",
-  "team_label": "您的外部 AI 資訊團隊",
   "about_label": "關於女媧",
-  "contact_label": "聯絡女媧",
   "cards_title": "您的公司，也可以擁有自己的 AI 資訊團隊",
-  "company_intro": "具備軟體開發、系統整合與資訊基礎架構的專業能力。從現成工具到客製開發，都能依企業的實際需求提供協助。",
   "workflow": {
     "title": "LINE 詢價流程示意",
     "body": "應用情境示意，實際能力依客戶系統及導入範圍確認。",
@@ -65,8 +62,8 @@
       "target": "#contact",
       "cta": "預約 30 分鐘免費諮詢",
       "secondary": {
-        "target": "#ai-intro",
-        "cta": "看看 AI 能幫我做什麼"
+        "cta": "看看 AI 能幫我做什麼",
+        "service": "applications"
       }
     },
     {
@@ -82,8 +79,8 @@
       "tagline": "建立企業資訊基礎",
       "title": "為您的公司打好資訊基礎",
       "body": "從公司信箱、網站、雲端服務到工作流程，協助您建立需要的系統，整合正在使用的工具。",
-      "target": "#ai-services",
-      "cta": "了解我們的服務"
+      "cta": "了解我們的服務",
+      "service": "infrastructure"
     },
     {
       "tab": "AI 工作示意",
