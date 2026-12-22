@@ -1,4 +1,4 @@
-/* About page milestones and the five capability stones. */
+/* About page milestones, brand story, and products. */
 .company-timeline .gallery-top .company-timeline-year {
     margin: 0 0 .8rem;
     color: #263451;
@@ -11,6 +11,15 @@
     .company-timeline .gallery-top h3 {
         text-wrap: balance;
     }
+}
+
+.company-brand .company-brand-heading .heading-title {
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    line-height: 1.2;
+}
+
+.company-brand #company-name {
+    scroll-margin-top: 6rem;
 }
 
 .company-brand .company-brand-statement {
@@ -67,4 +76,12 @@
 
 .company-stone p:last-child {
     margin-bottom: 0;
+}
+
+.company-products .company-products-action {
+    margin-top: 1.5rem;
+}
+
+html[data-site-locale="en"] .company-products .company-product-alias {
+    display: none;
 }

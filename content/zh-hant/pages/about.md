@@ -166,17 +166,20 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 
 <section class="medium-padding bg-grey-theme company-brand" aria-labelledby="company-name">
     <div class="container">
-        <header class="crumina-module crumina-heading mb-4">
-            <div class="title-text-wrap"><h2 class="heading-title" id="company-name">為什麼叫女媧？</h2></div>
-            <div class="heading-decoration"></div>
-        </header>
         <div class="row">
             <div class="col-lg-6">
+                <header class="crumina-module crumina-heading company-brand-heading mb-4">
+                    <div class="title-text-wrap"><h2 class="heading-title" id="company-name">為什麼叫女媧？</h2></div>
+                    <div class="heading-decoration"></div>
+                </header>
                 <p>公司成立以前，我們習慣用神話人物為軟體專案命名。2009 年準備成立一家網際網路公司時，我們從神話中挑了「女媧」。</p>
                 <p>相傳女媧煉五色石補天，讓人們得以恢復日常。當時我們相信，網路會深刻改變生活，卻還有許多地方做得不夠好。我們希望用自己的技術，為這個新世界補上一塊有價值的石頭。</p>
             </div>
-            <div class="col-lg-6">
-                <h3>從補天到造人</h3>
+            <div class="col-lg-6 mt-4 mt-lg-0">
+                <header class="crumina-module crumina-heading company-brand-heading mb-4">
+                    <div class="title-text-wrap"><h3 class="heading-title">從補天到造人</h3></div>
+                    <div class="heading-decoration"></div>
+                </header>
                 <p>十多年後，AI 能做的事愈來愈多，但工具變強，不代表人就能用好。資料分散、系統沒有串起來，再好的工具也走不進日常。先把這些基礎補上，是我們今天所理解的「補天」。</p>
                 <p>「造人」則給了我們另一個想像：替團隊建立有專門知識、工具和職責的 AI 助理。比方說，讓它找出產品資料、擬好報價與回覆，再交由負責的人確認。AI 幫人多做一些，判斷和責任仍由人掌握。</p>
             </div>
@@ -214,7 +217,7 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
     </div>
 </section>
 
-<section class="large-padding section-image-bg-lime">
+<section class="large-padding section-image-bg-lime company-products">
 <div class="container">
 <div class="row">
 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
@@ -228,9 +231,9 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 <!--FixCMS:cmsboilerplatetagstart=02_about_us-p-19-->
 <p class="c-white mb-4"><p><strong>我們自主研發的產品</strong></p></p>
 <!--FixCMS:cmsboilerplatetagend=02_about_us-p-19-->
-<p><a href="https://fastfilelink.com/"><strong>FastFileLink</strong></a>：大型檔案傳輸工具，協助使用者更便利地分享與交付大型檔案。</p>
+<p><a href="https://fastfilelink.com/"><strong>FastFileLink<span class="company-product-alias" lang="zh-Hant">（快檔連結）</span></strong></a>：大型檔案傳輸工具，協助使用者更便利地分享與交付大型檔案。</p>
 <p><a href="https://www.mailtrigger.app/"><strong>MailTrigger</strong></a>：以電子郵件為入口的多通道通知與自動化平台，讓郵件能夠觸發通知及後續工作流程。</p>
-<p><a class="crumina-button button--dark button--l" href="mailto:service@nuwainfo.com">聯絡女媧資訊</a></p>
+<p class="company-products-action"><a class="crumina-button button--dark button--l" href="mailto:service@nuwainfo.com">聯絡女媧資訊</a></p>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
 <a href="../../static/img/demo-content/icons/10-we-work.svg">

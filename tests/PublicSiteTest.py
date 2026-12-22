@@ -86,7 +86,8 @@ class PublicSiteTest(BrowserTestBase):
             self.assertTrue(self.browser.find_element(
                 By.CSS_SELECTOR, '#contact a[href="mailto:service@nuwainfo.com"]').is_displayed())
             line = self.wait.until(EC.element_to_be_clickable(
-                (By.LINK_TEXT, 'LINE 聯絡小媧')))
+                (By.CSS_SELECTOR, '#contact a[href^="https://line.me/"]')))
+            self.assertEqual('LINE 聯絡小媧', line.text)
             self.assertEqual('https://line.me/ti/p/dQdCsw9Tz5', line.get_dom_attribute('href'))
             self.assertTrue(self.browser.find_element(
                 By.CSS_SELECTOR, '#contact a[href="tel:+886229031069"]').is_displayed())
@@ -135,18 +136,35 @@ class PublicSiteTest(BrowserTestBase):
                          [stone.get_property('textContent').strip() for stone in stones])
 
         for label, expected in (
-            ('FastFileLink', 'https://fastfilelink.com/'),
+            ('FastFileLink（快檔連結）', 'https://fastfilelink.com/'),
             ('MailTrigger', 'https://www.mailtrigger.app/'),
             ('Company Notes', 'https://company-notes.com/'),
         ):
             link = self.browser.find_element(By.LINK_TEXT, label)
             self.assertEqual(expected, link.get_dom_attribute('href'))
 
+    def testAboutReaderCanScanTheAlignedBrandStoryAndReachTheProducts(self):
+        self.browser.get(self.baseURL + '/zh-hant/about_us/#company-name')
+        story = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, '.company-brand')))
+        headings = story.find_elements(By.CSS_SELECTOR, '.company-brand-heading .heading-title')
+        self.assertEqual(['為什麼叫女媧？', '從補天到造人'], [heading.text for heading in headings])
+        self.assertAlmostEqual(headings[0].rect['y'], headings[1].rect['y'], delta=2)
+
+        product = self.browser.find_element(By.CSS_SELECTOR, '.company-products')
+        mailTrigger = product.find_element(By.LINK_TEXT, 'MailTrigger')
+        action = product.find_element(By.LINK_TEXT, '聯絡女媧資訊')
+        previous = mailTrigger.find_element(By.XPATH, 'ancestor::p[1]')
+        self.assertGreaterEqual(action.rect['y'] - previous.rect['y'] - previous.rect['height'], 16)
+        self.assertEqual('mailto:service@nuwainfo.com', action.get_dom_attribute('href'))
+
     def testAboutReaderSeesOnlyNuwaContactInformation(self):
         for locale in ('zh-hant', 'en', 'zh-hans'):
             self.browser.get(self.baseURL + f'/{locale}/about_us/')
             self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, 'h1.page-title')))
             self.assertEqual(1, len(self.browser.find_elements(By.ID, 'right-menu')))
+
+            product = self.browser.find_element(By.CSS_SELECTOR, '.company-products a[href="https://fastfilelink.com/"]')
+            self.assertEqual('FastFileLink' if locale == 'en' else 'FastFileLink（快檔連結）', product.text)
 
             for placeholder in ('8 800 567.890.11', 'info@topten.com', '795 South Park Avenue'):
                 self.assertNotIn(placeholder, self.browser.page_source)
@@ -224,6 +242,19 @@ class PublicSiteTest(BrowserTestBase):
         self.assertEqual('ref=locale', location.query)
         self.assertEqual('details', location.fragment)
 
+    def testReaderCanFindTheLocalizedLineLinkInTheSharedContactBar(self):
+        for route, label in (
+            ('/zh-hant/', 'LINE 聯絡小媧'),
+            ('/zh-hant/about_us/', 'LINE 聯絡小媧'),
+            ('/zh-hans/blog/', 'LINE 联系小娲'),
+            ('/en/service/implementation-case/', 'Contact Xiaowa on LINE'),
+        ):
+            self.browser.get(self.baseURL + route)
+            link = self.wait.until(EC.element_to_be_clickable(
+                (By.CSS_SELECTOR, '#site-header .top-bar a[data-nav-label="contact-line"]')))
+            self.assertEqual(label, link.text)
+            self.assertEqual('https://line.me/ti/p/dQdCsw9Tz5', link.get_dom_attribute('href'))
+
     def testMobileReaderCanRecognizeNuwaAndChooseLanguage(self):
         self.browser.execute_cdp_cmd('Emulation.setDeviceMetricsOverride', {
             'width': 390, 'height': 844, 'deviceScaleFactor': 1, 'mobile': True})
@@ -239,6 +270,11 @@ class PublicSiteTest(BrowserTestBase):
             self.wait.until(EC.element_to_be_clickable((By.ID, 'top-bar-js'))).click()
             self.wait.until(lambda browser: browser.execute_script(
                 "return document.querySelector('[data-locale-menu]').getBoundingClientRect().top >= 0"))
+            line = self.wait.until(EC.element_to_be_clickable(
+                (By.CSS_SELECTOR, '#site-header .top-bar a[data-nav-label="contact-line"]')))
+            self.assertEqual('LINE 聯絡小媧', line.text)
+            self.assertEqual('https://line.me/ti/p/dQdCsw9Tz5', line.get_dom_attribute('href'))
+
             self._switchLocale('en')
             self.assertEqual('/en/', urlsplit(self.browser.current_url).path)
 
