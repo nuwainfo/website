@@ -157,6 +157,39 @@ class PublicSiteTest(BrowserTestBase):
         self.assertGreaterEqual(action.rect['y'] - previous.rect['y'] - previous.rect['height'], 16)
         self.assertEqual('mailto:service@nuwainfo.com', action.get_dom_attribute('href'))
 
+    def testAboutReaderCanDistinguishTheProductAndLighthouseParagraphs(self):
+        self.browser.get(self.baseURL + '/zh-hant/about_us/')
+        self.wait.until(EC.visibility_of_element_located((By.LINK_TEXT, 'FastFileLink（快檔連結）')))
+        spacing = self.browser.execute_script("""
+            const bounds = paragraph => {
+                const range = document.createRange();
+                range.selectNodeContents(paragraph);
+                const rows = [...range.getClientRects()].filter(rect => rect.width && rect.height);
+                return {
+                    top: Math.min(...rows.map(rect => rect.top)),
+                    bottom: Math.max(...rows.map(rect => rect.bottom)),
+                };
+            };
+            const product = document.querySelector('.company-products');
+            const first = bounds(product.querySelector('a[href="https://fastfilelink.com/"]').closest('p'));
+            const second = bounds(product.querySelector('a[href="https://www.mailtrigger.app/"]').closest('p'));
+            const button = product.querySelector('.company-products-action a').getBoundingClientRect();
+            const vision = [...document.querySelectorAll('section.section-image-bg-yellow .heading-text > p')];
+            const prose = vision.map(bounds);
+
+            return {
+                product: second.top - first.bottom,
+                button: button.top - second.bottom,
+                vision: prose.slice(1).map((row, index) => row.top - prose[index].bottom),
+            };
+        """)
+
+        self.assertGreaterEqual(spacing['product'], 22)
+        self.assertGreaterEqual(spacing['button'], 35)
+        self.assertEqual(3, len(spacing['vision']))
+        for gap in spacing['vision']:
+            self.assertGreaterEqual(gap, 22)
+
     def testAboutReaderSeesOnlyNuwaContactInformation(self):
         for locale in ('zh-hant', 'en', 'zh-hans'):
             self.browser.get(self.baseURL + f'/{locale}/about_us/')
