@@ -148,7 +148,9 @@ class PublicSiteTest(BrowserTestBase):
         story = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, '.company-brand')))
         headings = story.find_elements(By.CSS_SELECTOR, '.company-brand-heading .heading-title')
         self.assertEqual(['為什麼叫女媧？', '從補天到造人'], [heading.text for heading in headings])
-        self.assertAlmostEqual(headings[0].rect['y'], headings[1].rect['y'], delta=2)
+        left, right = self.browser.execute_script(
+            'return Array.from(arguments, heading => heading.getBoundingClientRect().top)', *headings)
+        self.assertAlmostEqual(left, right, delta=2)
 
         product = self.browser.find_element(By.CSS_SELECTOR, '.company-products')
         mailTrigger = product.find_element(By.LINK_TEXT, 'MailTrigger')
@@ -173,19 +175,33 @@ class PublicSiteTest(BrowserTestBase):
             const product = document.querySelector('.company-products');
             const first = bounds(product.querySelector('a[href="https://fastfilelink.com/"]').closest('p'));
             const second = bounds(product.querySelector('a[href="https://www.mailtrigger.app/"]').closest('p'));
-            const button = product.querySelector('.company-products-action a').getBoundingClientRect();
+            const action = product.querySelector('.company-products-action a');
+            const button = action.getBoundingClientRect();
+            const image = product.querySelector('img').getBoundingClientRect();
             const vision = [...document.querySelectorAll('section.section-image-bg-yellow .heading-text > p')];
             const prose = vision.map(bounds);
+
+            let buttonUnclipped = true;
+            for (let box = action.parentElement; box !== product; box = box.parentElement) {
+                if (!['hidden', 'clip'].includes(getComputedStyle(box).overflowY)) continue;
+                const area = box.getBoundingClientRect();
+                buttonUnclipped &&= button.top >= area.top - 1 && button.bottom <= area.bottom + 1;
+            }
 
             return {
                 product: second.top - first.bottom,
                 button: button.top - second.bottom,
+                buttonUnclipped,
+                imageClear: image.left >= button.right || image.top >= button.bottom,
                 vision: prose.slice(1).map((row, index) => row.top - prose[index].bottom),
             };
         """)
 
         self.assertGreaterEqual(spacing['product'], 22)
         self.assertGreaterEqual(spacing['button'], 35)
+        self.assertTrue(spacing['buttonUnclipped'])
+        self.assertTrue(spacing['imageClear'])
+
         self.assertEqual(3, len(spacing['vision']))
         for gap in spacing['vision']:
             self.assertGreaterEqual(gap, 22)

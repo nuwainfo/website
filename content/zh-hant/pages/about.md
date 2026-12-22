@@ -218,37 +218,27 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 </section>
 
 <section class="large-padding section-image-bg-lime company-products">
-<div class="container">
-<div class="row">
-<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-<div class="crumina-module crumina-module-slider crumina-slider--vertical pagination-left-center">
-<div class="swiper-container" data-direction="vertical" data-loop="false" data-prev-next="1">
-<div class="swiper-wrapper">
-<div class="swiper-slide">
-<div class="row align-items-center">
-<div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mb-4 mb-lg-0">
-<h2>從技術研發到企業應用</h2>
-<!--FixCMS:cmsboilerplatetagstart=02_about_us-p-19-->
-<p class="c-white mb-4"><p><strong>我們自主研發的產品</strong></p></p>
-<!--FixCMS:cmsboilerplatetagend=02_about_us-p-19-->
-<div class="company-copy-stack">
-<p><a href="https://fastfilelink.com/"><strong>FastFileLink<span class="company-product-alias" lang="zh-Hant">（快檔連結）</span></strong></a>：大型檔案傳輸工具，協助使用者更便利地分享與交付大型檔案。</p>
-<p><a href="https://www.mailtrigger.app/"><strong>MailTrigger</strong></a>：以電子郵件為入口的多通道通知與自動化平台，讓郵件能夠觸發通知及後續工作流程。</p>
-<p class="company-products-action"><a class="crumina-button button--dark button--l" href="mailto:service@nuwainfo.com">聯絡女媧資訊</a></p>
-</div>
-</div>
-<div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
-<a href="../../static/img/demo-content/icons/10-we-work.svg">
-<img alt="Case" loading="lazy" src="../../static/img/demo-content/icons/10-we-work.svg"/>
-</a>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div></div></section>
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mb-4 mb-lg-0">
+                <h2>從技術研發到企業應用</h2>
+                <!--FixCMS:cmsboilerplatetagstart=02_about_us-p-19-->
+                <p class="c-white mb-4"><p><strong>我們自主研發的產品</strong></p></p>
+                <!--FixCMS:cmsboilerplatetagend=02_about_us-p-19-->
+                <div class="company-copy-stack">
+                    <p><a href="https://fastfilelink.com/"><strong>FastFileLink<span class="company-product-alias" lang="zh-Hant">（快檔連結）</span></strong></a>：大型檔案傳輸工具，協助使用者更便利地分享與交付大型檔案。</p>
+                    <p><a href="https://www.mailtrigger.app/"><strong>MailTrigger</strong></a>：以電子郵件為入口的多通道通知與自動化平台，讓郵件能夠觸發通知及後續工作流程。</p>
+                    <p class="company-products-action"><a class="crumina-button button--dark button--l" href="mailto:service@nuwainfo.com">聯絡女媧資訊</a></p>
+                </div>
+            </div>
+            <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
+                <a href="../../static/img/demo-content/icons/10-we-work.svg">
+                    <img alt="Case" loading="lazy" src="../../static/img/demo-content/icons/10-we-work.svg"/>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
 
 <section class="large-padding bg-grey-theme">
 <div class="container">
