@@ -83,9 +83,9 @@ class CommercePresentation:
 
 class HeaderPresentation:
     _NAVIGATION_LABELS = {
-        'zh-hant': {'about': '關於我們', 'blog': '部落格'},
-        'zh-hans': {'about': '关于我们', 'blog': '博客'},
-        'en': {'about': 'About', 'blog': 'Blog'},
+        'zh-hant': {'about': '關於我們', 'blog': '部落格', 'contact-line': 'LINE 聯絡小媧'},
+        'zh-hans': {'about': '关于我们', 'blog': '博客', 'contact-line': 'LINE 联系小娲'},
+        'en': {'about': 'About', 'blog': 'Blog', 'contact-line': 'Contact Xiaowa on LINE'},
     }
 
     @classmethod
@@ -96,7 +96,7 @@ class HeaderPresentation:
                 logo['href'] = locale.path
 
         labels = cls._NAVIGATION_LABELS.get(locale.key, {})
-        for link in document.select('#site-header .navigation-menu a[data-nav-label]'):
+        for link in document.select('#site-header a[data-nav-label]'):
             label = labels.get(link['data-nav-label'])
             if label is not None:
                 link.string = label
