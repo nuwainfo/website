@@ -566,6 +566,13 @@ class PublicSiteTest(BrowserTestBase):
             self.assertEqual(headline, title.text)
             self.assertEqual(language, self.browser.find_element(By.TAG_NAME, 'html').get_dom_attribute('lang'))
 
+            nav = self.browser.find_element(By.CSS_SELECTOR, '.main-slider-slides')
+            if nav.is_displayed():
+                self.wait.until(lambda browser: browser.execute_script(
+                    'const image = document.querySelector(".ai-home-slider .swiper-slide-active .slider-thumb img");'
+                    'return image.complete && image.naturalWidth > 0 && '
+                    'image.getBoundingClientRect().bottom <= arguments[0].getBoundingClientRect().top;', nav))
+
             pricing = self.browser.find_element(By.ID, 'pricing')
             cards = pricing.find_elements(By.CSS_SELECTOR, '.crumina-pricing-tables-item')
             self.assertEqual(3, len(cards))
