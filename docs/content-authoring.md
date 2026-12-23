@@ -29,6 +29,14 @@ GitHub repository 是保存官網原始檔的專案；分支是隔離一組修�
 
 以下以繁體中文文章為例。英文使用 `content/en/blog/posts/`，簡體中文使用 `content/zh-hans/blog/posts/`；各語言的譯文各有一個檔案，共用相同的 `slug`。沒有譯文時，語言切換會前往該語言的文章列表。
 
+## 官網企業頁的語言版本
+
+首頁、關於我們和六個服務頁共用相同的版型、圖像、網址規則與品牌聯絡資訊。繁體是內容原稿：首頁與服務頁在 `content/corporate/homepage.json`、`content/corporate/services.json`，關於我們在 `content/zh-hant/pages/about.md`，共用品牌資訊在 `content/corporate/site-brand.json`。
+
+修改企業頁的原稿或版型文案時，同一個 PR 也要更新 `content/en/corporate/phrases.json` 和 `content/zh-hans/corporate/phrases.json`。鍵是完整原文，值是經審閱的譯文。更動原文時請移除失效的鍵，補上兩份新版譯文；建置會回報缺少的中文文字。請不要另抄一份 HTML，或改掉網址、產品名稱、台灣地址、幣別、價格與適用條件。英文按讀者習慣重新表達，簡體採用當地用語（例如文件、信息、系统集成、运维），不要只轉換字形。
+
+合併前以桌機和手機檢查兩種語言的企業頁、語言切換、搜尋結果摘要和聯絡連結，並由內容負責人確認。這份譯文表不適用於歷史文章；文章譯本依下方的文章流程個別發布。
+
 ## 1. 建立文章與封面
 
 1. 從最新的 `main` 建立分支，例如 `content/my-article`。

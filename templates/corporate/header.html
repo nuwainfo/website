@@ -7,12 +7,12 @@
 <div class="top-bar-content">
 <div class="top-bar-item">
 <div class="dropdown crumina-language-switcher">
-<a aria-expanded="false" aria-haspopup="true" class="btn dropdown-toggle" data-toggle="dropdown" href="/" id="dropdownMenuLink">語言</a>
+<a aria-expanded="false" aria-haspopup="true" class="btn dropdown-toggle" data-toggle="dropdown" href="/" id="dropdownMenuLink">{{ tr('語言')|e }}</a>
 
 </div>
 </div>
 <div class="top-bar-item"><p><a href="mailto:service@nuwainfo.com">service@nuwainfo.com</a></p></div>
-<div class="top-bar-item"><p><a data-nav-label="contact-line" href="{{ site_brand.contact.line_url|e }}">LINE 聯絡小媧</a></p></div>
+<div class="top-bar-item"><p><a data-nav-label="contact-line" href="{{ site_brand.contact.line_url|e }}">{{ tr('LINE 聯絡小媧')|e }}</a></p></div>
 <div class="top-bar-item">
 <span data-business-days>Mon. - Fri.</span>
 <p>9:00 - 18:00</p>
@@ -33,10 +33,10 @@
 <div class="navigation-logo">
 <!-- MAIN HEADER RESPONSIVE LOGO LINK-->
 <a class="site-logo" href="/zh-hant/">
-{% if variant in (2,) %}<img alt="女媧資訊" src="/static/img/漸層-女媧-藍.png" width="70"/>
-{% else %}<img alt="女媧資訊" src="/static/img/%e6%bc%b8%e5%b1%a4-%e5%a5%b3%e5%aa%a7-%e8%97%8d.png" width="70"/>
+{% if variant in (2,) %}<img alt="{{ tr('女媧資訊')|e }}" src="/static/img/漸層-女媧-藍.png" width="70"/>
+{% else %}<img alt="{{ tr('女媧資訊')|e }}" src="/static/img/%e6%bc%b8%e5%b1%a4-%e5%a5%b3%e5%aa%a7-%e8%97%8d.png" width="70"/>
 {% endif %}<div class="logo-text">
-<div class="logo-title">女媧資訊</div>
+<div class="logo-title">{{ tr('女媧資訊')|e }}</div>
 <div class="logo-sub-title">Nuwa Information Ltd.</div>
 </div>
 </a>
@@ -44,7 +44,7 @@
 </div>
 <!-- /MAIN HEADER RESPONSIVE LOGO -->
 <!-- TOP BAR RESPONSIVE BUTTON-OPEN -->
-<div aria-label="Language and contact information" class="top-bar-link" id="top-bar-js" title="Language and contact information">
+<div aria-label="{{ tr('Language and contact information')|e }}" class="top-bar-link" id="top-bar-js" title="{{ tr('Language and contact information')|e }}">
 <svg class="crumina-icon" height="16" width="20">
 <use xlink:href="#icon-users"></use>
 </svg>
@@ -69,7 +69,7 @@
 {% if variant in (2,) %}<p><a class="site-logo" href="/zh-hant/"><img alt="logo" src="/static/img/漸層-女媧-藍.png" width="70"/> </a></p>
 {% else %}<p><a class="site-logo" href="/zh-hant/"><img alt="logo" src="/static/img/%e6%bc%b8%e5%b1%a4-%e5%a5%b3%e5%aa%a7-%e8%97%8d.png" width="70"/> </a></p>
 {% endif %}<div class="logo-text">
-<div class="logo-title"><a href="/">女媧資訊</a></div>
+<div class="logo-title"><a href="/">{{ tr('女媧資訊')|e }}</a></div>
 <div class="logo-sub-title"><a href="/">Nuwa Information Ltd.</a></div>
 </div>
 <!-- /MAIN HEADER LOGO LINK -->
@@ -138,7 +138,7 @@
 <span></span>
 </div>
 </div>
-{% if home is defined or page.service is defined or page.company_contact_drawer|default(false) %}{% include 'company-right-menu.html' %}{% else %}<div class="widget w-info">
+{% if home is defined or page.service is defined or page.company_contact_drawer|default(false) or site_locale != 'zh-hant' %}{% include 'company-right-menu.html' %}{% else %}<div class="widget w-info">
 {% if variant in (1, 2,) %}{% else %}<a class="site-logo" href="/">
 <img alt="logo" src="/static/img/demo-content/logo/logo-dark.svg" width="70"/>
 <div class="logo-text">
@@ -213,7 +213,7 @@
 <div class="container">
 <div class="row">
 <form action="/zh-hant/blog/search/" method="get">
-<input id="search-plugin-11706" name="q" placeholder="搜索" type="text"/>
+<input id="search-plugin-11706" name="q" placeholder="{{ tr('搜索')|e }}" type="text"/>
 
 <button type="submit">
 <svg class="crumina-icon" height="25" width="25">

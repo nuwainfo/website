@@ -3,6 +3,7 @@
 from copy import deepcopy
 from urllib.parse import quote
 
+from BlogChrome import BlogChrome
 from HTMLDocument import HTMLDocument
 
 
@@ -71,7 +72,8 @@ class BlogSidebar:
         for group in ['blog/', *[key for key in groups if key.startswith('blog/tag/')]]:
             item = factory.new_tag('li')
             anchor = factory.new_tag('a', href=self._url(locale, group))
-            anchor.string = self.catalog.labels.get(group, '所有')
+            anchor.string = (BlogChrome.allArticlesLabel(locale) if group == 'blog/' and locale.key != 'zh-hant'
+                             else self.catalog.labels.get(group, '所有'))
             if group != 'blog/':
                 count = factory.new_tag('span')
                 count.string = str(len(groups[group]))

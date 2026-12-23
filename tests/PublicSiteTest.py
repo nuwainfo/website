@@ -104,6 +104,10 @@ class PublicSiteTest(BrowserTestBase):
         self.browser.get(self.baseURL + '/zh-hant/')
         about = self.wait.until(EC.element_to_be_clickable(
             (By.LINK_TEXT, '品牌故事')))
+        self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', about)
+        self.wait.until(lambda browser: browser.execute_script(
+            'const link = arguments[0], box = link.getBoundingClientRect();'
+            'return link.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));', about))
         about.click()
         self.wait.until(EC.url_contains('/zh-hant/about_us/#company-name'))
         self.wait.until(EC.visibility_of_element_located((By.ID, 'company-name')))
@@ -160,9 +164,36 @@ class PublicSiteTest(BrowserTestBase):
         self.assertEqual('mailto:service@nuwainfo.com', action.get_dom_attribute('href'))
 
     def testAboutReaderCanDistinguishTheProductAndLighthouseParagraphs(self):
-        self.browser.get(self.baseURL + '/zh-hant/about_us/')
-        self.wait.until(EC.visibility_of_element_located((By.LINK_TEXT, 'FastFileLink（快檔連結）')))
-        spacing = self.browser.execute_script("""
+        for width in (1229, 745, 390):
+            self.browser.execute_cdp_cmd('Emulation.setDeviceMetricsOverride', {
+                'width': width, 'height': 844, 'deviceScaleFactor': 1, 'mobile': width == 390})
+            try:
+                for locale in ('zh-hant', 'en', 'zh-hans'):
+                    with self.subTest(locale=locale, width=width):
+                        self.browser.get(self.baseURL + f'/{locale}/about_us/')
+                        self.wait.until(lambda browser: browser.execute_script(
+                            'return document.readyState === "complete" && document.fonts.status === "loaded"'))
+                        spacing = self._aboutProductSpacing()
+                        self.assertGreaterEqual(spacing['product'], 22)
+                        self.assertGreaterEqual(spacing['button'], 35)
+                        self.assertTrue(spacing['contentUnclipped'])
+                        self.assertTrue(spacing['imageClear'])
+
+                        self.assertEqual(3, len(spacing['vision']))
+                        for gap in spacing['vision']:
+                            self.assertGreaterEqual(gap, 22)
+
+                        action = self.browser.find_element(By.CSS_SELECTOR, '.company-products-action a')
+                        self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', action)
+                        self.wait.until(lambda browser: browser.execute_script(
+                            'const box = arguments[0].getBoundingClientRect();'
+                            'return arguments[0].contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));', action))
+                        self.assertEqual('mailto:service@nuwainfo.com', action.get_dom_attribute('href'))
+            finally:
+                self.browser.execute_cdp_cmd('Emulation.clearDeviceMetricsOverride', {})
+
+    def _aboutProductSpacing(self):
+        return self.browser.execute_script("""
             const bounds = paragraph => {
                 const range = document.createRange();
                 range.selectNodeContents(paragraph);
@@ -181,30 +212,22 @@ class PublicSiteTest(BrowserTestBase):
             const vision = [...document.querySelectorAll('section.section-image-bg-yellow .heading-text > p')];
             const prose = vision.map(bounds);
 
-            let buttonUnclipped = true;
+            const content = [first, second, button];
+            let contentUnclipped = true;
             for (let box = action.parentElement; box !== product; box = box.parentElement) {
                 if (!['hidden', 'clip'].includes(getComputedStyle(box).overflowY)) continue;
                 const area = box.getBoundingClientRect();
-                buttonUnclipped &&= button.top >= area.top - 1 && button.bottom <= area.bottom + 1;
+                contentUnclipped &&= content.every(row => row.top >= area.top - 1 && row.bottom <= area.bottom + 1);
             }
 
             return {
                 product: second.top - first.bottom,
                 button: button.top - second.bottom,
-                buttonUnclipped,
+                contentUnclipped,
                 imageClear: image.left >= button.right || image.top >= button.bottom,
                 vision: prose.slice(1).map((row, index) => row.top - prose[index].bottom),
             };
         """)
-
-        self.assertGreaterEqual(spacing['product'], 22)
-        self.assertGreaterEqual(spacing['button'], 35)
-        self.assertTrue(spacing['buttonUnclipped'])
-        self.assertTrue(spacing['imageClear'])
-
-        self.assertEqual(3, len(spacing['vision']))
-        for gap in spacing['vision']:
-            self.assertGreaterEqual(gap, 22)
 
     def testAboutReaderSeesOnlyNuwaContactInformation(self):
         for locale in ('zh-hant', 'en', 'zh-hans'):
@@ -213,7 +236,9 @@ class PublicSiteTest(BrowserTestBase):
             self.assertEqual(1, len(self.browser.find_elements(By.ID, 'right-menu')))
 
             product = self.browser.find_element(By.CSS_SELECTOR, '.company-products a[href="https://fastfilelink.com/"]')
-            self.assertEqual('FastFileLink' if locale == 'en' else 'FastFileLink（快檔連結）', product.text)
+            names = {'zh-hant': 'FastFileLink（快檔連結）', 'en': 'FastFileLink',
+                     'zh-hans': 'FastFileLink（快档链接）'}
+            self.assertEqual(names[locale], product.text)
 
             for placeholder in ('8 800 567.890.11', 'info@topten.com', '795 South Park Avenue'):
                 self.assertNotIn(placeholder, self.browser.page_source)
@@ -240,28 +265,18 @@ class PublicSiteTest(BrowserTestBase):
             self.browser.get(self.baseURL + f'/{locale}/{route}')
             footer = self.wait.until(EC.presence_of_element_located((By.ID, 'site-footer')))
             self.assertEqual(1, len(self.browser.find_elements(By.ID, 'site-footer')))
-            self.assertEqual('預約免費諮詢', footer.find_element(By.CSS_SELECTOR, '#contact h2').text)
+            headings = {'zh-hant': '預約免費諮詢', 'en': 'Book a free consultation', 'zh-hans': '预约免费咨询'}
+            self.assertEqual(headings[locale], footer.find_element(By.CSS_SELECTOR, '#contact h2').text)
 
-            links = {
-                '公司介紹': f'/{locale}/about_us/',
-                '品牌故事': f'/{locale}/about_us/#company-name',
-                '部落格': f'/{locale}/blog/',
-                'Company Notes ↗': 'https://company-notes.com/',
-                '服務總覽': f'/{locale}/service/',
-                'AI 工作應用': f'/{locale}/service/ai-work-applications/',
-                '資訊基礎建設': f'/{locale}/service/it-infrastructure/',
-                '企業 AI 助理': f'/{locale}/service/enterprise-ai-assistant/',
-                'AI 團隊與自動化': f'/{locale}/service/ai-team-automation/',
-                '導入案例': f'/{locale}/service/implementation-case/',
-                '合作方式與價格': f'/{locale}/#pricing',
-                '聯絡方式': '#footer-contact-details',
-                '寫信預約免費諮詢': 'mailto:service@nuwainfo.com',
-                '02-2903-1069': 'tel:+886229031069',
-                'LINE 聯絡小媧': 'https://line.me/ti/p/dQdCsw9Tz5',
-            }
-            for name, href in links.items():
-                link = footer.find_element(By.LINK_TEXT, name)
-                self.assertEqual(href, link.get_dom_attribute('href'))
+            routes = ('about_us/', 'about_us/#company-name', 'blog/', 'service/',
+                      'service/ai-work-applications/', 'service/it-infrastructure/',
+                      'service/enterprise-ai-assistant/', 'service/ai-team-automation/',
+                      'service/implementation-case/', '#pricing')
+            contact = ('#footer-contact-details', 'https://company-notes.com/', 'mailto:service@nuwainfo.com',
+                       'tel:+886229031069', 'https://line.me/ti/p/dQdCsw9Tz5')
+            anchors = footer.find_elements(By.CSS_SELECTOR, 'a[href]')
+            hrefs = {link.get_dom_attribute('href') for link in anchors}
+            self.assertTrue({f'/{locale}/{route}' for route in routes}.union(contact).issubset(hrefs))
 
         service = self.browser.find_element(By.CSS_SELECTOR, '#site-footer a[href="/en/service/ai-work-applications/"]')
         self.browser.execute_script('window.scrollTo(0, document.documentElement.scrollHeight)')
@@ -453,10 +468,12 @@ class PublicSiteTest(BrowserTestBase):
         self.assertEqual(4, len(self.browser.find_elements(By.CSS_SELECTOR, '#applications .info-box-title')))
 
     def testReaderCanOpenLocalizedServicesWithoutBrokenImages(self):
-        for locale in ('zh-hant', 'en', 'zh-hans'):
+        for locale, expected in (('zh-hant', '打造專屬於企業的 AI 助理'),
+                                 ('en', 'Build an AI assistant for your business'),
+                                 ('zh-hans', '打造企业专属 AI 助手')):
             self.browser.get(self.baseURL + f'/{locale}/service/enterprise-ai-assistant/')
             title = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, 'h1.page-title')))
-            self.assertEqual('打造專屬於企業的 AI 助理', title.text)
+            self.assertEqual(expected, title.text)
             self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, 'main img[src="#"], main img[src=""]'))
             images = self.browser.find_elements(By.CSS_SELECTOR, 'main img[src]')
             self.assertTrue(images, 'The original TopTen illustrations must remain')
@@ -465,6 +482,35 @@ class PublicSiteTest(BrowserTestBase):
                 self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', image)
                 self.wait.until(lambda browser: image.get_property('complete') and
                                 image.get_property('naturalWidth') > 0, image.get_attribute('src'))
+
+    def testReaderSeesTheLocalizedHomeOfferAndIllustrativeCase(self):
+        editions = (
+            ('en', 'en', 'Small businesses can do more with fewer people.',
+             'Illustrative scenario, not a customer case study'),
+            ('zh-hans', 'zh-Hans', '小公司也能用更少的人力，完成更多工作。',
+             '场景示意，非正式客户案例'),
+        )
+        for locale, language, headline, notice in editions:
+            self.browser.get(self.baseURL + f'/{locale}/')
+            title = self.wait.until(EC.visibility_of_element_located(
+                (By.CSS_SELECTOR, '.swiper-slide-active .slider-content-title')))
+            self.assertEqual(headline, title.text)
+            self.assertEqual(language, self.browser.find_element(By.TAG_NAME, 'html').get_dom_attribute('lang'))
+
+            pricing = self.browser.find_element(By.ID, 'pricing')
+            cards = pricing.find_elements(By.CSS_SELECTOR, '.crumina-pricing-tables-item')
+            self.assertEqual(3, len(cards))
+
+            for card, price in zip(cards[1:], ('NT$29,800', 'NT$12,800'), strict=True):
+                self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', card)
+                rate = card.find_element(By.CSS_SELECTOR, '.rate')
+                self.wait.until(lambda browser: rate.is_displayed() and price in rate.text)
+                self.assertIn(price, rate.text)
+
+            self.browser.get(self.baseURL + f'/{locale}/service/implementation-case/')
+            example = self.wait.until(EC.visibility_of_element_located(
+                (By.CSS_SELECTOR, '.service-example-label')))
+            self.assertEqual(notice, example.text)
 
     def testReaderCanReadTheOriginalThemeFont(self):
         self.browser.get(self.baseURL + '/zh-hant/')

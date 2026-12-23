@@ -117,11 +117,6 @@ class HeaderPresentation:
 
         cls.localize(document, locale)
 
-        toolbar = document.select_one('#top-bar-js')
-        if toolbar:
-            toolbar['title'] = 'Language and contact information'
-            toolbar['aria-label'] = toolbar['title']
-
 
 class ReaderForms:
     @staticmethod

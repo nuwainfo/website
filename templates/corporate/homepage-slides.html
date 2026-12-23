@@ -7,11 +7,11 @@
 </div>
 {% endmacro %}
 
-<section class="crumina-module crumina-module-slider crumina-main-slider ai-home-slider" aria-label="企業 AI 服務介紹">
-    <button class="swiper-btn-next" type="button" aria-label="下一張">
+<section class="crumina-module crumina-module-slider crumina-main-slider ai-home-slider" aria-label="{{ tr('企業 AI 服務介紹')|e }}">
+    <button class="swiper-btn-next" type="button" aria-label="{{ tr('下一張')|e }}">
         <svg aria-hidden="true" class="crumina-icon" height="30" width="40"><use xlink:href="#icon-nav-next"></use></svg>
     </button>
-    <button class="swiper-btn-prev" type="button" aria-label="上一張">
+    <button class="swiper-btn-prev" type="button" aria-label="{{ tr('上一張')|e }}">
         <svg aria-hidden="true" class="crumina-icon" height="30" width="40"><use xlink:href="#icon-nav-prev"></use></svg>
     </button>
     <div class="swiper-container" data-autoplay="9000" data-change-handler="thumbsParent" data-effect="fade" data-prev-next="1" data-show-items="1">

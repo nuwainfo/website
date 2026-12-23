@@ -3,6 +3,7 @@
 import shutil
 from urllib.parse import quote, unquote, urljoin, urlsplit, urlunsplit
 
+from BlogChrome import BlogChrome
 from HTMLDocument import HTMLDocument
 from PublicSite import HeaderPresentation, ReaderForms
 
@@ -25,13 +26,16 @@ class PageNavigation:
 
     SCRIPT_SRC = '/static/js/locale-switcher.js'
 
-    def __init__(self, site, routes, sidebar, social, *, plannedRoutes=()):
+    def __init__(self, site, routes, sidebar, social, *, plannedRoutes=(), articleRoutes=None):
         self.site = site
         self.routes = routes
         self.config = routes.config
         self.sidebar = sidebar
         self.social = social
         self.plannedRoutes = frozenset(unquote(route) for route in plannedRoutes)
+        self.articleRoutes = {key: frozenset(unquote(route) for route in routes)
+                              for key, routes in (articleRoutes or {}).items()}
+        self.knownArticles = frozenset().union(*self.articleRoutes.values())
 
     def _exists(self, path):
         decoded = unquote(path)
@@ -99,9 +103,12 @@ class PageNavigation:
                                               'aria-labelledby': toggle['id']})
         current = urlsplit(self.routes.publicURL(relative))
 
+        route = unquote(current.path[len(locale.path):])
         for choice in self.config.locales.values():
             path = self.config.pathForLocale(current.path, choice.key)
             samePage = self._exists(path)
+            if route in self.knownArticles and choice.key != locale.key:
+                samePage = samePage and route in self.articleRoutes.get(choice.key, ())
             if not samePage:
                 path = choice.path + 'blog/' if '/blog/' in current.path else choice.path
 
@@ -133,6 +140,9 @@ class PageNavigation:
         self._localizeLinks(document, relative, locale)
         self.sidebar.applyDocument(document, locale)
         self.social.applyDocument(document, relative, locale)
+        if relative.startswith(locale.prefix + '/blog/'):
+            BlogChrome.localize(document, locale)
+
         self._applySwitcher(document, relative, locale)
 
         return True
