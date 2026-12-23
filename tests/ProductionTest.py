@@ -49,13 +49,6 @@ class ProductionTest(TestCase):
 
             self.assertTrue((site / analytics.LOADER.lstrip('/')).is_file())
 
-            for locale in ('en', 'zh-hans'):
-                alternate = BeautifulSoup((site / locale / 'index.html').read_text(encoding='utf-8'),
-                                          'html.parser')
-                self.assertEqual('https://www.nuwainfo.com/zh-hant/',
-                                 alternate.select_one('link[rel="canonical"]')['href'])
-                self.assertIn('noindex', alternate.select_one('meta[name="robots"]')['content'])
-
             search = BeautifulSoup((site / 'zh-hant/blog/search/index.html').read_text(encoding='utf-8'),
                                    'html.parser')
             self.assertIn('noindex', search.select_one('meta[name="robots"]')['content'])
@@ -66,25 +59,41 @@ class ProductionTest(TestCase):
             self.assertIn('https://www.nuwainfo.com/zh-hant/blog/', locations)
             self.assertNotIn('https://www.nuwainfo.com/zh-hant/blog/search/', locations)
             self.assertNotIn('https://www.nuwainfo.com/zh-hant/14_blog/', locations)
-            serviceRoutes = ('', 'ai-work-applications/', 'it-infrastructure/', 'enterprise-ai-assistant/',
-                             'ai-team-automation/', 'implementation-case/')
-            for service in serviceRoutes:
-                canonical = f'https://www.nuwainfo.com/zh-hant/service/{service}'
-                self.assertIn(canonical, locations)
+            corporate = ('', 'about_us/', 'service/', 'service/ai-work-applications/',
+                         'service/it-infrastructure/', 'service/enterprise-ai-assistant/',
+                         'service/ai-team-automation/', 'service/implementation-case/')
+            editions = {'zh-hant': 'zh-Hant', 'en': 'en', 'zh-hans': 'zh-Hans'}
+            for route in corporate:
+                expected = {language: f'https://www.nuwainfo.com/{locale}/{route}'
+                            for locale, language in editions.items()}
+                expected['x-default'] = expected['zh-Hant']
+                for locale, language in editions.items():
+                    page = (site / locale / route / 'index.html').read_text(encoding='utf-8')
+                    edition = BeautifulSoup(page, 'html.parser')
+                    canonical = edition.select_one('link[rel="canonical"]')['href']
+                    alternates = {link['hreflang']: link['href']
+                                  for link in edition.select('link[rel="alternate"][hreflang]')}
 
-                for locale in ('en', 'zh-hans'):
-                    route = site / locale / 'service' / service / 'index.html'
-                    alternate = BeautifulSoup(route.read_text(encoding='utf-8'), 'html.parser')
-                    self.assertEqual(canonical, alternate.select_one('link[rel="canonical"]')['href'])
-                    self.assertIn('noindex', alternate.select_one('meta[name="robots"]')['content'])
-                    self.assertNotIn(f'https://www.nuwainfo.com/{locale}/service/{service}', locations)
+                    self.assertEqual(language, edition.html['lang'])
+                    self.assertEqual(expected[language], canonical)
+                    self.assertEqual(expected, alternates)
+                    self.assertIsNone(edition.select_one('meta[name="robots"]'))
+                    self.assertIn(canonical, locations)
+
+            fallback = BeautifulSoup((site / 'en/blog/fixture-article-1/index.html').read_text(encoding='utf-8'),
+                                     'html.parser')
+            self.assertEqual('https://www.nuwainfo.com/zh-hant/blog/fixture-article-1/',
+                             fallback.select_one('link[rel="canonical"]')['href'])
+            self.assertEqual('noindex, follow', fallback.select_one('meta[name="robots"]')['content'])
+            self.assertEqual('/en/blog/', BeautifulSoup(
+                (site / 'zh-hant/blog/fixture-article-1/index.html').read_text(encoding='utf-8'),
+                'html.parser').select_one('a[data-locale-link="en"]')['href'])
+            self.assertNotIn('https://www.nuwainfo.com/en/blog/fixture-article-1/', locations)
 
             for oldService in ('email-marketing/', 'local-seo/', 'ppc-management/',
                                'seo/', 'social-media-marketing/'):
                 self.assertNotIn(f'https://www.nuwainfo.com/zh-hant/service/{oldService}', locations)
 
-            self.assertNotIn('https://www.nuwainfo.com/en/', locations)
-            self.assertNotIn('https://www.nuwainfo.com/zh-hans/', locations)
             self.assertTrue(all(url.startswith('https://www.nuwainfo.com/') for url in locations))
 
             for locale in ('zh-hant', 'en', 'zh-hans'):
@@ -152,10 +161,22 @@ class ProductionTest(TestCase):
                 'description: Test article\nstatus: published\n'
                 'featured_image: /assets/publishing-test.png\n'
                 '---\n\nNew article body.\n', encoding='utf-8')
+            english = fixture / 'content/en/blog/posts'
+            english.mkdir(parents=True, exist_ok=True)
+            (english / 'new-article.md').write_text(
+                '---\ntitle: English edition\nslug: new-article\ndate: 2026-01-01\n'
+                'description: A real translation\nstatus: published\n'
+                '---\n\nApproved English article body.\n', encoding='utf-8')
+
             SiteBuilder(site, CorporateRenderer(fixture, production=True)).build()
             page = site / 'zh-hant/blog/new-article/index.html'
             article = BeautifulSoup(page.read_text(encoding='utf-8'), 'html.parser')
             self.assertIn('New article body.', article.get_text())
+            self.assertEqual('/en/blog/new-article/', article.select_one('a[data-locale-link="en"]')['href'])
+            self.assertEqual('/zh-hans/blog/', article.select_one('a[data-locale-link="zh-hans"]')['href'])
+            translated = BeautifulSoup((site / 'en/blog/new-article/index.html').read_text(encoding='utf-8'),
+                                       'html.parser')
+            self.assertIn('Approved English article body.', translated.get_text())
             self.assertEqual('/assets/publishing-test.png', article.select_one('.post-details-content img')['src'])
             self.assertEqual(cover.read_bytes(), (site / 'assets/publishing-test.png').read_bytes())
             self.assertIsNone(article.select_one('.post-details-content > .post-details-updated'),

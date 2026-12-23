@@ -57,5 +57,6 @@ flowchart TD
 ## 企業 AI 服務頁
 
 - 六個公開頁面由 `content/corporate/services.json` 管理內容；`content/corporate/company/` 提供公司頁外殼與公開路由，`templates/corporate/services/` 使用既有 TopTen 元件。服務下拉選單、服務頁連結和首頁服務入口讀取同一份路由資料。獨立的 `--mode editorial` 預覽仍使用原來的 Markdown 來源。
-- 保留 `/service/` 為服務總覽。五個舊行銷服務網址依 `data/public-route-policy.json` 301 到同語系的新服務內頁；`seo-analysis/` 原為舊 SEO 服務別名，直接轉到導入案例。正式 sitemap 只列索引語系的新網址，其他語系延續既有 fallback canonical 政策。
+- 保留 `/service/` 為服務總覽。五個舊行銷服務網址及 `seo-analysis/` 依 `data/public-route-policy.json` 301 到同語系的新服務頁。
+- 首頁、關於我們、服務總覽與五個服務內頁的三個語言版本共用 Jinja 模板。繁體提供原稿，英文及簡體載入 `content/<locale>/corporate/phrases.json` 的審閱譯文。正式版每個企業頁以自身網址為 canonical，列出對應 hreflang 並納入 sitemap；預覽仍全部不索引。未翻譯的歷史文章保留原有網址與 fallback canonical／noindex，語言切換前往目標語言文章列表，已有譯本的文章則連到同一篇譯文。
 - 導入案例在頁首標示為示意，四項驗收欄位描述資料蒐集方法，不填入客戶成果；助理和團隊頁使用定性能力與責任分工，而非百分比。

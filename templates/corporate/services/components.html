@@ -28,7 +28,7 @@
 </ul>
 {% endmacro %}
 
-{% macro button(label='預約 30 分鐘免費諮詢', href='/zh-hant/#contact', theme='dark', size='l') %}
+{% macro button(label=tr('預約 30 分鐘免費諮詢'), href='/zh-hant/#contact', theme='dark', size='l') %}
 <a class="crumina-button button--{{ theme|e }} button--{{ size|e }}" href="{{ href|e }}">{{ label|e }}</a>
 {% endmacro %}
 
@@ -103,6 +103,6 @@
 {% macro more(contact=true) %}
 <div class="service-more align-center mt-4">
     {% if contact %}{{ button() }}{% endif %}
-    <a href="{{ service_links.overview|e }}">查看服務總覽</a>
+    <a href="{{ service_links.overview|e }}">{{ tr('查看服務總覽')|e }}</a>
 </div>
 {% endmacro %}

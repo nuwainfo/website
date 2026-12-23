@@ -52,12 +52,11 @@ class BlogSearch:
         blog = self.site / locale.prefix / 'blog'
 
         page = self.templates.search(locale)
-        self.navigation.applyDocument(page, f'{locale.prefix}/blog/index.html', locale)
-
         # A copied page is one directory deeper; all local resources and navigation
         # must be resolved at their original base.
         base = page.new_tag('base', href=locale.path + 'blog/')
         page.head.insert(0, base)
+        self.navigation.applyDocument(page, f'{locale.prefix}/blog/search/index.html', locale)
         script = page.new_tag('script', src='/static/js/blog-search.js', defer=True)
         page.body.append(script)
 

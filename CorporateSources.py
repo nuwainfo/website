@@ -17,12 +17,12 @@ class CorporateSources:
         r"""(?P<quote>["'])(?:\.\./)+(?P<directory>static|media|ajax\.googleapis\.com|www\.prismglobalmarketing\.com)/"""
     )
 
-    def __init__(self, root, output):
+    def __init__(self, root, output, config):
         self.root = root
         self.output = output
         self.site = output.directory
         self.media = CorporateMedia(root)
-        self.pages = CorporatePages(root)
+        self.pages = CorporatePages(root, config)
         self.styleVersion = None
 
     def _installAssets(self):

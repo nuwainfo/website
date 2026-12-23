@@ -10,10 +10,11 @@ class BlogSearch {
         this.queryField.value = query;
         const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
         if (!words.length) {
-            this.status.textContent = '請輸入搜尋關鍵字。';
+            this.status.textContent = this.status.dataset.emptyMessage;
             return;
         }
 
+        this.status.textContent = this.status.dataset.loadingMessage;
         const response = await fetch(new URL('index.json', location.href));
         if (!response.ok) {
             throw new Error('Article search index unavailable: ' + response.status);
@@ -35,13 +36,14 @@ class BlogSearch {
         }
 
         this.status.textContent = matches.length
-            ? '找到 ' + matches.length + ' 篇文章'
-            : '找不到符合的文章。';
+            ? this.status.dataset[matches.length === 1 ? 'singleMessage' : 'resultsMessage']
+                .replace('{count}', matches.length)
+            : this.status.dataset.noneMessage;
     }
 }
 
 const search = new BlogSearch();
 search.run().catch(error => {
     console.error(error);
-    search.status.textContent = '搜尋暫時無法使用。';
+    search.status.textContent = search.status.dataset.errorMessage;
 });

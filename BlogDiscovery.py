@@ -18,6 +18,7 @@ class BlogDiscovery:
     def plannedRoutesFor(cls, catalog):
         routes = set()
         for locale in catalog.config.locales.values():
+            routes.add(locale.path + 'blog/search/')
             for group in catalog.forLocale(locale.key).groups():
                 routes.add(locale.path + group)
 
@@ -81,7 +82,7 @@ class BlogDiscovery:
             anchor['href'] = uri
             anchor.string = str(article.metadata['title'])
         else:
-            card = self.templates.card(group, article.metadata, uri)
+            card = self.templates.card(group, article.metadata, uri, locale)
             self._linkMetadata(card, locale, entry)
 
         rendered = str(card)
@@ -129,7 +130,7 @@ class BlogDiscovery:
                 selected = entries[(number - 1) * self.PAGE_SIZE:number * self.PAGE_SIZE]
                 cards = [self._card(group, locale, entry) for entry in selected]
                 pages = self._pagination(self._url(locale, group), number, total)
-                document = self.templates.listing(group, cards, pages, label)
+                document = self.templates.listing(group, cards, pages, label, locale)
 
                 relative = path.relative_to(self.site).as_posix()
                 self.navigation.applyDocument(document, relative, locale)

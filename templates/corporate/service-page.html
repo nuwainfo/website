@@ -1,5 +1,5 @@
 {% extends 'page.html' %}
-{% from 'services/components.html' import heading, paragraphs, image, bullet, button, destination, card, cardRow, sideIntro, consultRow, more %}
+{% from 'services/components.html' import heading, paragraphs, image, bullet, button, destination, card, cardRow, sideIntro, consultRow, more with context %}
 
 {% block main %}
 <main class="main-content-wrapper service-page" data-service-page="{{ page.service|e }}">

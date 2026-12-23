@@ -32,7 +32,7 @@
 <div class="large-padding">
 <div class="container">
 <div class="row">
-<div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 posts-wrapper mb-4 mb-md-0"><h1>文章搜尋</h1><form action="{{ locale.path }}blog/search/" method="get"><label for="search-query">關鍵字</label><input id="search-query" name="q" type="search"/><button type="submit">搜尋</button></form><p id="search-status" role="status"></p><ul id="search-results"></ul></div>
+<div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 posts-wrapper mb-4 mb-md-0"><h1>{{ searchLabels.heading }}</h1><form action="{{ locale.path }}blog/search/" method="get"><label for="search-query">{{ searchLabels.keyword }}</label><input id="search-query" name="q" type="search"/><button type="submit">{{ searchLabels.button }}</button></form><p id="search-status" role="status"{% for kind in ('empty', 'loading', 'single', 'results', 'none', 'error') %} data-{{ kind }}-message="{{ searchLabels[kind] }}"{% endfor %}></p><ul id="search-results"></ul></div>
 <!--right bar-->
 <div class="col-lg-3 col-md-4 col-sm-12 col-xs-12 ml-auto">
 {{ fragments.sidebar[1] }}

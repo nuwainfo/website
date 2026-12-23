@@ -8,8 +8,8 @@
                 <h2 class="h4 widget-title">{{ site_brand.company.title|e }}</h2>
                 <p class="widget-text">{{ site_brand.company.body|e }}</p>
                 <ul>
-                    <li><a href="/zh-hant/about_us/">公司介紹</a></li>
-                    <li><a href="/zh-hant/about_us/#company-name">品牌故事</a></li>
+                    <li><a href="/zh-hant/about_us/">{{ tr('公司介紹')|e }}</a></li>
+                    <li><a href="/zh-hant/about_us/#company-name">{{ tr('品牌故事')|e }}</a></li>
                     <li><a href="{{ site_brand.company_notes_url|e }}">Company Notes ↗</a></li>
                     <li><a href="/zh-hant/blog/">{{ site_brand.navigation.blog|e }}</a></li>
                 </ul>
@@ -30,11 +30,11 @@
                 <h2 class="h4 widget-title">{{ site_brand.contact.title|e }}</h2>
                 <p>{{ site_brand.contact.introduction|e }}</p>
                 <ul>
-                    <li><a href="mailto:{{ site_brand.contact.email|e }}">寫信預約免費諮詢</a></li>
+                    <li><a href="mailto:{{ site_brand.contact.email|e }}">{{ tr('寫信預約免費諮詢')|e }}</a></li>
                     <li><a href="{{ site_brand.contact.phone_url|e }}">{{ site_brand.contact.phone|e }}</a></li>
-                    <li><a href="{{ site_brand.contact.line_url|e }}">LINE 聯絡小媧</a></li>
-                    <li><a href="#footer-contact-details">聯絡方式</a></li>
-                    <li><a href="/zh-hant/#pricing">合作方式與價格</a></li>
+                    <li><a href="{{ site_brand.contact.line_url|e }}">{{ tr('LINE 聯絡小媧')|e }}</a></li>
+                    <li><a href="#footer-contact-details">{{ tr('聯絡方式')|e }}</a></li>
+                    <li><a href="/zh-hant/#pricing">{{ tr('合作方式與價格')|e }}</a></li>
                 </ul>
             </div>
         </div>
@@ -80,7 +80,7 @@
 <div class="content">
 <p><a href="mailto:{{ site_brand.contact.email|e }}">{{ site_brand.contact.email|e }}</a></p>
 <!--FixCMS:cmsboilerplatetagstart=index-p-30-->
-<p class="sub-title">電子郵件</p>
+<p class="sub-title">{{ tr('電子郵件')|e }}</p>
 <!--FixCMS:cmsboilerplatetagend=index-p-30-->
 </div>
 </div>
