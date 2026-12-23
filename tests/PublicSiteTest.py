@@ -105,6 +105,40 @@ class PublicSiteTest(BrowserTestBase):
                 self.assertTrue(self.browser.find_element(By.CSS_SELECTOR,
                                 '#contact a[href="mailto:service@nuwainfo.com"]').is_displayed())
 
+    def testHomepageReaderCanExploreWaysToReduceITSpending(self):
+        editions = (
+            ('zh-hant', '降低營運成本', '資訊基礎建設與成本優化', '固定支出',
+             '讓資訊預算發揮更大的價值', '降低主機、資料庫及系統維護費用'),
+            ('en', 'lower operating costs', 'IT infrastructure and cost optimization', 'recurring expenses',
+             'Get more value from your IT budget', 'reduce hosting, database and system maintenance costs'),
+            ('zh-hans', '降低运营成本', '信息化基础设施与成本优化', '固定支出',
+             '让信息化预算发挥更大的价值', '降低主机、数据库和系统维护费用'),
+        )
+        for locale, operating, serviceTitle, recurring, budget, hosting in editions:
+            with self.subTest(locale=locale):
+                home = self.baseURL + f'/{locale}/'
+                self.browser.get(home)
+                info = self.browser.find_element(By.ID, 'ai-services')
+                self.assertIn(serviceTitle, info.get_attribute('textContent'))
+                pricing = self.browser.find_element(By.ID, 'pricing')
+                self.assertIn(recurring, pricing.get_attribute('textContent'))
+
+                tabs = self.wait.until(EC.presence_of_all_elements_located(
+                    (By.CSS_SELECTOR, '.main-slider-slides-wrap .slides-item')))
+                tabs[2].click()
+                action = self.wait.until(EC.element_to_be_clickable(
+                    (By.CSS_SELECTOR, '.swiper-slide-active a[href$="/it-infrastructure/"]')))
+                slide = self.browser.find_element(By.CSS_SELECTOR, '.swiper-slide.swiper-slide-active')
+                self.assertIn(operating, slide.find_element(By.CSS_SELECTOR, '.slider-content-text').text)
+                self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', action)
+                action.click()
+                self.wait.until(EC.url_to_be(home + 'service/it-infrastructure/'))
+
+                cost = self.wait.until(EC.presence_of_element_located((By.ID, 'cost-optimization')))
+                self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', cost)
+                self.assertEqual(budget, cost.find_element(By.TAG_NAME, 'h2').text)
+                self.assertIn(hosting, cost.text)
+
     def testHomepageMobileReaderCanReachInquiryAndCompanyNotes(self):
         self.browser.execute_cdp_cmd('Emulation.setDeviceMetricsOverride', {
             'width': 390, 'height': 844, 'deviceScaleFactor': 1, 'mobile': True})

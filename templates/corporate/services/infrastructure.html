@@ -24,6 +24,10 @@
     <div class="container">
         {{ heading(tr('四項服務能力'), '', 'align-center mb-4') }}
         {{ cardRow(service.cards, 6, 'info-box--style-bg') }}
+        <div class="col-lg-8 col-md-10 mx-auto mt-4 mb-4" id="cost-optimization">
+            {{ heading(service.cost_optimization.title) }}
+            {{ paragraphs(service.cost_optimization.paragraphs) }}
+        </div>
         {{ more() }}
     </div>
 </section>
