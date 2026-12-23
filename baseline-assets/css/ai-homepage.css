@@ -82,3 +82,8 @@
     width: 70px;
     max-width: 100%;
 }
+
+/* Keep the portrait illustration inside the original centered slide footprint. */
+.ai-home-slider .bg-yellow-themes .slider-thumb img {
+    max-width: min(100%, 460px);
+}

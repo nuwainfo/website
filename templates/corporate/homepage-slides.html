@@ -1,9 +1,9 @@
 {% set colors = ('bg-grey-theme', 'bg-primary-themes', 'bg-red-themes', 'bg-yellow-themes', 'bg-green-themes') %}
 {% set halfWidth = 'col-lg-6 col-md-6 col-sm-12 col-xs-12' %}
 
-{% macro illustration(number) %}
+{% macro illustration(art) %}
 <div class="slider-thumb" data-swiper-parallax="-400" data-swiper-parallax-duration="600">
-    <img alt="" src="/static/img/demo-content/icons/{{ '%02d'|format(number) }}-slide.svg"/>
+    <img alt="" src="/static/img/demo-content/icons/{{ art|e }}"/>
 </div>
 {% endmacro %}
 
@@ -22,7 +22,7 @@
             <div class="swiper-slide {{ colors[loop.index0] }}">
                 <div class="container">
                     <div class="row align-items-center">
-                        {% if imageFirst %}<div class="{{ halfWidth }} mb-4 mb-md-0">{{ illustration(loop.index) }}</div>{% endif %}
+                        {% if imageFirst %}<div class="{{ halfWidth }} mb-4 mb-md-0">{{ illustration(slide.art) }}</div>{% endif %}
                         <div class="{{ 'col-12 align-center' if centered else halfWidth }}">
                             <div class="slider-content">
                                 <h2 class="h1 slider-content-title" data-swiper-parallax="-100">{{ slide.title|e }}</h2>
@@ -37,9 +37,9 @@
                                     {% endif %}
                                 </div>
                             </div>
-                            {% if centered %}{{ illustration(loop.index) }}{% endif %}
+                            {% if centered %}{{ illustration(slide.art) }}{% endif %}
                         </div>
-                        {% if not centered and not imageFirst %}<div class="{{ halfWidth }}">{{ illustration(loop.index) }}</div>{% endif %}
+                        {% if not centered and not imageFirst %}<div class="{{ halfWidth }}">{{ illustration(slide.art) }}</div>{% endif %}
                     </div>
                 </div>
             </div>

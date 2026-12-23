@@ -66,13 +66,44 @@ class PublicSiteTest(BrowserTestBase):
         self.assertEqual('從資訊規劃、系統建置到 AI 導入與持續改善，一步步打造一家善用 AI 的公司。',
                          self.browser.find_element(By.CSS_SELECTOR, '.swiper-slide-active .ai-hero-copy').text)
 
-        for index, tab in enumerate(tabs, start=1):
+        slides = (
+            ('01-slide.svg', '小公司也能用更少的人力，成就更多的事。', '#contact'),
+            ('02-slide.svg', 'AI 可以幫我的公司做什麼？', '/zh-hant/service/ai-work-applications/'),
+            ('03-slide.svg', '為您的企業打好 AI 時代的資訊基礎。', '/zh-hant/service/it-infrastructure/'),
+            ('18-smm-details.svg', '以前想做的事，現在終於做得到了。', '/zh-hant/service/ai-work-applications/'),
+            ('05-slide.svg', '您負責經營公司，我們負責讓 AI 為您工作。', '#pricing'),
+        )
+        for tab, (art, title, destination) in zip(tabs, slides, strict=True):
             self.assertTrue(tab.text.strip())
             tab.click()
-            asset = f'/static/img/demo-content/icons/{index:02d}-slide.svg'
-            selector = f'.swiper-slide-active img[src="{asset}"]'
+            selector = f'.swiper-slide-active img[src="/static/img/demo-content/icons/{art}"]'
             image = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, selector)))
             self.wait.until(lambda browser: image.get_property('naturalWidth') > 0)
+
+            self.assertEqual(title, self.browser.find_element(By.CSS_SELECTOR, headline).text)
+            action = self.browser.find_element(By.CSS_SELECTOR, '.swiper-slide-active a.crumina-button')
+            self.assertEqual(destination, action.get_dom_attribute('href'))
+
+    def testHomepageReaderCanExploreTheIllustrativeWorkflowAndConsultation(self):
+        for locale in ('zh-hant', 'en', 'zh-hans'):
+            with self.subTest(locale=locale):
+                home = self.baseURL + f'/{locale}/'
+                self.browser.get(home)
+                workflow = self.browser.find_element(By.ID, 'workflow')
+                self.assertEqual(4, len(workflow.find_elements(By.CSS_SELECTOR, 'ol li')))
+                action = workflow.find_element(By.CSS_SELECTOR, 'a.crumina-button')
+                self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', action)
+                self.wait.until(EC.element_to_be_clickable(action)).click()
+                self.wait.until(EC.url_to_be(home + 'service/implementation-case/'))
+                self.wait.until(EC.visibility_of_element_located((By.CLASS_NAME, 'service-example-label')))
+
+                self.browser.get(home)
+                contact = self.browser.find_element(By.CSS_SELECTOR, '#consultation a[href="#contact"]')
+                self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', contact)
+                self.wait.until(EC.element_to_be_clickable(contact)).click()
+                self.wait.until(EC.url_contains('#contact'))
+                self.assertTrue(self.browser.find_element(By.CSS_SELECTOR,
+                                '#contact a[href="mailto:service@nuwainfo.com"]').is_displayed())
 
     def testHomepageMobileReaderCanReachInquiryAndCompanyNotes(self):
         self.browser.execute_cdp_cmd('Emulation.setDeviceMetricsOverride', {
