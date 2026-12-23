@@ -218,35 +218,27 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 </section>
 
 <section class="large-padding section-image-bg-lime company-products">
-<div class="container">
-<div class="row">
-<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-<div class="crumina-module crumina-module-slider crumina-slider--vertical pagination-left-center">
-<div class="swiper-container" data-direction="vertical" data-loop="false" data-prev-next="1">
-<div class="swiper-wrapper">
-<div class="swiper-slide">
-<div class="row align-items-center">
-<div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mb-4 mb-lg-0">
-<h2>從技術研發到企業應用</h2>
-<!--FixCMS:cmsboilerplatetagstart=02_about_us-p-19-->
-<p class="c-white mb-4"><p><strong>我們自主研發的產品</strong></p></p>
-<!--FixCMS:cmsboilerplatetagend=02_about_us-p-19-->
-<p><a href="https://fastfilelink.com/"><strong>FastFileLink<span class="company-product-alias" lang="zh-Hant">（快檔連結）</span></strong></a>：大型檔案傳輸工具，協助使用者更便利地分享與交付大型檔案。</p>
-<p><a href="https://www.mailtrigger.app/"><strong>MailTrigger</strong></a>：以電子郵件為入口的多通道通知與自動化平台，讓郵件能夠觸發通知及後續工作流程。</p>
-<p class="company-products-action"><a class="crumina-button button--dark button--l" href="mailto:service@nuwainfo.com">聯絡女媧資訊</a></p>
-</div>
-<div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
-<a href="../../static/img/demo-content/icons/10-we-work.svg">
-<img alt="Case" loading="lazy" src="../../static/img/demo-content/icons/10-we-work.svg"/>
-</a>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div></div></section>
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mb-4 mb-lg-0">
+                <h2>從技術研發到企業應用</h2>
+                <!--FixCMS:cmsboilerplatetagstart=02_about_us-p-19-->
+                <p class="c-white mb-4"><p><strong>我們自主研發的產品</strong></p></p>
+                <!--FixCMS:cmsboilerplatetagend=02_about_us-p-19-->
+                <div class="company-copy-stack">
+                    <p><a href="https://fastfilelink.com/"><strong>FastFileLink<span class="company-product-alias" lang="zh-Hant">（快檔連結）</span></strong></a>：大型檔案傳輸工具，協助使用者更便利地分享與交付大型檔案。</p>
+                    <p><a href="https://www.mailtrigger.app/"><strong>MailTrigger</strong></a>：以電子郵件為入口的多通道通知與自動化平台，讓郵件能夠觸發通知及後續工作流程。</p>
+                    <p class="company-products-action"><a class="crumina-button button--dark button--l" href="mailto:service@nuwainfo.com">聯絡女媧資訊</a></p>
+                </div>
+            </div>
+            <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
+                <a href="../../static/img/demo-content/icons/10-we-work.svg">
+                    <img alt="Case" loading="lazy" src="../../static/img/demo-content/icons/10-we-work.svg"/>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
 
 <section class="large-padding bg-grey-theme">
 <div class="container">
@@ -300,7 +292,7 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 </div>
 </section>
 
-<section class="large-padding-top section-image-bg-yellow">
+<section class="large-padding-top section-image-bg-yellow company-vision">
 <div class="container">
 <div class="row">
 <div class="col-lg-10 col-md-10 col-sm-12 col-xs-12 m-auto align-center">
@@ -311,10 +303,12 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 </div>
 <!-- /CRUMINA HEADING TITLE -->
 <!-- CRUMINA HEADING TEXT -->
-<div class="heading-text"><p data-end="982" data-start="59">隨著 AI 技術的快速發展，我們看見了一個前所未有的機會。即使是一家規模很小的公司，也有機會透過先進的資訊技術，擁有過去只有大型企業才能負擔的專業能力與生產力。</p>
+<div class="heading-text company-copy-stack">
+<p data-end="982" data-start="59">隨著 AI 技術的快速發展，我們看見了一個前所未有的機會。即使是一家規模很小的公司，也有機會透過先進的資訊技術，擁有過去只有大型企業才能負擔的專業能力與生產力。</p>
 <p data-end="1992" data-start="1521">女媧資訊致力於成為中小企業的外部 AI 資訊團隊，以遠低於聘請專業人才的成本，提供持續性的資訊顧問、基礎建設、系統整合、AI 助理導入、工作流程改善及技術維運服務。</p>
 <p data-end="2807" data-start="2361">我們期望透過科技的力量，讓更多中小企業擁有持續成長的能力，提升競爭力，並為台灣的產業升級貢獻一份力量。</p>
-<p data-end="2844" data-start="2809"><strong data-end="2844" data-start="2809">小公司也能用更少的人力，成就更多的事。</strong></p></div>
+<p data-end="2844" data-start="2809"><strong data-end="2844" data-start="2809">小公司也能用更少的人力，成就更多的事。</strong></p>
+</div>
 <!-- /CRUMINA HEADING TEXT -->
 </header>
 </div>

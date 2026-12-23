@@ -163,6 +163,72 @@ class PublicSiteTest(BrowserTestBase):
         self.assertGreaterEqual(action.rect['y'] - previous.rect['y'] - previous.rect['height'], 16)
         self.assertEqual('mailto:service@nuwainfo.com', action.get_dom_attribute('href'))
 
+    def testAboutReaderCanDistinguishTheProductAndLighthouseParagraphs(self):
+        for width in (1229, 745, 390):
+            self.browser.execute_cdp_cmd('Emulation.setDeviceMetricsOverride', {
+                'width': width, 'height': 844, 'deviceScaleFactor': 1, 'mobile': width == 390})
+            try:
+                for locale in ('zh-hant', 'en', 'zh-hans'):
+                    with self.subTest(locale=locale, width=width):
+                        self.browser.get(self.baseURL + f'/{locale}/about_us/')
+                        self.wait.until(lambda browser: browser.execute_script(
+                            'return document.readyState === "complete" && document.fonts.status === "loaded"'))
+                        spacing = self._aboutProductSpacing()
+                        self.assertGreaterEqual(spacing['product'], 22)
+                        self.assertGreaterEqual(spacing['button'], 35)
+                        self.assertTrue(spacing['contentUnclipped'])
+                        self.assertTrue(spacing['imageClear'])
+
+                        self.assertEqual(3, len(spacing['vision']))
+                        for gap in spacing['vision']:
+                            self.assertGreaterEqual(gap, 22)
+
+                        action = self.browser.find_element(By.CSS_SELECTOR, '.company-products-action a')
+                        self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', action)
+                        self.wait.until(lambda browser: browser.execute_script(
+                            'const box = arguments[0].getBoundingClientRect();'
+                            'return arguments[0].contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));', action))
+                        self.assertEqual('mailto:service@nuwainfo.com', action.get_dom_attribute('href'))
+            finally:
+                self.browser.execute_cdp_cmd('Emulation.clearDeviceMetricsOverride', {})
+
+    def _aboutProductSpacing(self):
+        return self.browser.execute_script("""
+            const bounds = paragraph => {
+                const range = document.createRange();
+                range.selectNodeContents(paragraph);
+                const rows = [...range.getClientRects()].filter(rect => rect.width && rect.height);
+                return {
+                    top: Math.min(...rows.map(rect => rect.top)),
+                    bottom: Math.max(...rows.map(rect => rect.bottom)),
+                };
+            };
+            const product = document.querySelector('.company-products');
+            const first = bounds(product.querySelector('a[href="https://fastfilelink.com/"]').closest('p'));
+            const second = bounds(product.querySelector('a[href="https://www.mailtrigger.app/"]').closest('p'));
+            const action = product.querySelector('.company-products-action a');
+            const button = action.getBoundingClientRect();
+            const image = product.querySelector('img').getBoundingClientRect();
+            const vision = [...document.querySelectorAll('section.section-image-bg-yellow .heading-text > p')];
+            const prose = vision.map(bounds);
+
+            const content = [first, second, button];
+            let contentUnclipped = true;
+            for (let box = action.parentElement; box !== product; box = box.parentElement) {
+                if (!['hidden', 'clip'].includes(getComputedStyle(box).overflowY)) continue;
+                const area = box.getBoundingClientRect();
+                contentUnclipped &&= content.every(row => row.top >= area.top - 1 && row.bottom <= area.bottom + 1);
+            }
+
+            return {
+                product: second.top - first.bottom,
+                button: button.top - second.bottom,
+                contentUnclipped,
+                imageClear: image.left >= button.right || image.top >= button.bottom,
+                vision: prose.slice(1).map((row, index) => row.top - prose[index].bottom),
+            };
+        """)
+
     def testAboutReaderSeesOnlyNuwaContactInformation(self):
         for locale in ('zh-hant', 'en', 'zh-hans'):
             self.browser.get(self.baseURL + f'/{locale}/about_us/')

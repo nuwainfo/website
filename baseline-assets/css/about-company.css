@@ -78,8 +78,21 @@
     margin-bottom: 0;
 }
 
+:is(.company-products, .company-vision) .company-copy-stack {
+    display: grid;
+    row-gap: 1.5rem;
+}
+
+:is(.company-products, .company-vision) .company-copy-stack > p {
+    margin: 0;
+}
+
 .company-products .company-products-action {
-    margin-top: 1.5rem;
+    padding-top: 1rem;
+}
+
+.company-vision .company-copy-stack {
+    row-gap: 1lh;
 }
 
 html[data-site-locale="en"] .company-products .company-product-alias {
