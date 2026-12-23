@@ -16,7 +16,7 @@
       {
         "name": "青石 · 根基",
         "title": "資訊基礎建設",
-        "body": "建立穩定的網域、郵件、網站、雲端與權限環境。",
+        "body": "從網域、郵件、網站到檔案與權限，建立穩定的雲端工作環境。",
         "art": "12-seo-service.svg",
         "background": "bg-secondary-themes",
         "color": "blue"
@@ -24,7 +24,7 @@
       {
         "name": "白石 · 連結",
         "title": "系統整合",
-        "body": "讓原本分散的工具、資料和工作流程接得起來。",
+        "body": "透過 AI 工具與系統串接（MCP），讓既有應用程式、資料和工作流程互通。",
         "art": "13-local-seo-service.svg",
         "background": "bg-primary-themes",
         "color": "white"
@@ -48,7 +48,7 @@
       {
         "name": "玄石 · 長久",
         "title": "維運與演進",
-        "body": "依實際使用持續維護、改善流程及升級技術。",
+        "body": "持續維運、改善與升級，讓企業逐步成為人力精簡、大量自動化的先進公司。",
         "art": "16-ppc-service.svg",
         "background": "bg-dark",
         "color": "black"
@@ -102,10 +102,10 @@
     ],
     "products": [
       {
-        "title": "Rakazo",
-        "body": "可由女媧代管的企業 AI 助理，可依任務及授權配置工作協作。",
-        "page": "assistant",
-        "cta": "了解 Rakazo"
+        "title": "完整 AI 自動化架構",
+        "body": "整合 AI 助理、工具串接與跨角色協作，建立可持續擴充的企業 AI 工作團隊。",
+        "page": "team",
+        "cta": "了解 AI 自動化架構"
       },
       {
         "title": "FastFileLink",
