@@ -82,3 +82,19 @@
     width: 70px;
     max-width: 100%;
 }
+
+/* Keep the portrait illustration inside the original centered slide footprint. */
+.ai-home-slider .bg-yellow-themes .slider-thumb img {
+    max-width: min(100%, 460px);
+}
+
+/* Let the translated navigation labels reserve their own height. */
+@media (min-width: 769px) {
+    .ai-home-slider .swiper-slide {
+        padding-bottom: 12px;
+    }
+
+    .ai-home-slider .main-slider-slides {
+        position: relative;
+    }
+}

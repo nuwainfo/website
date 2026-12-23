@@ -66,13 +66,78 @@ class PublicSiteTest(BrowserTestBase):
         self.assertEqual('從資訊規劃、系統建置到 AI 導入與持續改善，一步步打造一家善用 AI 的公司。',
                          self.browser.find_element(By.CSS_SELECTOR, '.swiper-slide-active .ai-hero-copy').text)
 
-        for index, tab in enumerate(tabs, start=1):
+        slides = (
+            ('01-slide.svg', '小公司也能用更少的人力，成就更多的事。', '#contact'),
+            ('02-slide.svg', 'AI 可以幫我的公司做什麼？', '/zh-hant/service/ai-work-applications/'),
+            ('03-slide.svg', '為您的企業打好 AI 時代的資訊基礎。', '/zh-hant/service/it-infrastructure/'),
+            ('18-smm-details.svg', '以前想做的事，現在終於做得到了。', '/zh-hant/service/ai-work-applications/'),
+            ('05-slide.svg', '您負責經營公司，我們負責讓 AI 為您工作。', '#pricing'),
+        )
+        for tab, (art, title, destination) in zip(tabs, slides, strict=True):
             self.assertTrue(tab.text.strip())
             tab.click()
-            asset = f'/static/img/demo-content/icons/{index:02d}-slide.svg'
-            selector = f'.swiper-slide-active img[src="{asset}"]'
+            selector = f'.swiper-slide-active img[src="/static/img/demo-content/icons/{art}"]'
             image = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, selector)))
             self.wait.until(lambda browser: image.get_property('naturalWidth') > 0)
+
+            self.assertEqual(title, self.browser.find_element(By.CSS_SELECTOR, headline).text)
+            action = self.browser.find_element(By.CSS_SELECTOR, '.swiper-slide-active a.crumina-button')
+            self.assertEqual(destination, action.get_dom_attribute('href'))
+
+    def testHomepageReaderCanExploreTheIllustrativeWorkflowAndConsultation(self):
+        for locale in ('zh-hant', 'en', 'zh-hans'):
+            with self.subTest(locale=locale):
+                home = self.baseURL + f'/{locale}/'
+                self.browser.get(home)
+                workflow = self.browser.find_element(By.ID, 'workflow')
+                self.assertEqual(4, len(workflow.find_elements(By.CSS_SELECTOR, 'ol li')))
+                action = workflow.find_element(By.CSS_SELECTOR, 'a.crumina-button')
+                self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', action)
+                self.wait.until(EC.element_to_be_clickable(action)).click()
+                self.wait.until(EC.url_to_be(home + 'service/implementation-case/'))
+                self.wait.until(EC.visibility_of_element_located((By.CLASS_NAME, 'service-example-label')))
+
+                self.browser.get(home)
+                contact = self.browser.find_element(By.CSS_SELECTOR, '#consultation a[href="#contact"]')
+                self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', contact)
+                self.wait.until(EC.element_to_be_clickable(contact)).click()
+                self.wait.until(EC.url_contains('#contact'))
+                self.assertTrue(self.browser.find_element(By.CSS_SELECTOR,
+                                '#contact a[href="mailto:service@nuwainfo.com"]').is_displayed())
+
+    def testHomepageReaderCanExploreWaysToReduceITSpending(self):
+        editions = (
+            ('zh-hant', '降低營運成本', '資訊基礎建設與成本優化', '固定支出',
+             '讓資訊預算發揮更大的價值', '降低主機、資料庫及系統維護費用'),
+            ('en', 'lower operating costs', 'IT infrastructure and cost optimization', 'recurring expenses',
+             'Get more value from your IT budget', 'reduce hosting, database and system maintenance costs'),
+            ('zh-hans', '降低运营成本', '信息化基础设施与成本优化', '固定支出',
+             '让信息化预算发挥更大的价值', '降低主机、数据库和系统维护费用'),
+        )
+        for locale, operating, serviceTitle, recurring, budget, hosting in editions:
+            with self.subTest(locale=locale):
+                home = self.baseURL + f'/{locale}/'
+                self.browser.get(home)
+                info = self.browser.find_element(By.ID, 'ai-services')
+                self.assertIn(serviceTitle, info.get_attribute('textContent'))
+                pricing = self.browser.find_element(By.ID, 'pricing')
+                self.assertIn(recurring, pricing.get_attribute('textContent'))
+
+                tabs = self.wait.until(EC.presence_of_all_elements_located(
+                    (By.CSS_SELECTOR, '.main-slider-slides-wrap .slides-item')))
+                tabs[2].click()
+                action = self.wait.until(EC.element_to_be_clickable(
+                    (By.CSS_SELECTOR, '.swiper-slide-active a[href$="/it-infrastructure/"]')))
+                slide = self.browser.find_element(By.CSS_SELECTOR, '.swiper-slide.swiper-slide-active')
+                self.assertIn(operating, slide.find_element(By.CSS_SELECTOR, '.slider-content-text').text)
+                self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', action)
+                action.click()
+                self.wait.until(EC.url_to_be(home + 'service/it-infrastructure/'))
+
+                cost = self.wait.until(EC.presence_of_element_located((By.ID, 'cost-optimization')))
+                self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', cost)
+                self.assertEqual(budget, cost.find_element(By.TAG_NAME, 'h2').text)
+                self.assertIn(hosting, cost.text)
 
     def testHomepageMobileReaderCanReachInquiryAndCompanyNotes(self):
         self.browser.execute_cdp_cmd('Emulation.setDeviceMetricsOverride', {
@@ -534,6 +599,13 @@ class PublicSiteTest(BrowserTestBase):
                 (By.CSS_SELECTOR, '.swiper-slide-active .slider-content-title')))
             self.assertEqual(headline, title.text)
             self.assertEqual(language, self.browser.find_element(By.TAG_NAME, 'html').get_dom_attribute('lang'))
+
+            nav = self.browser.find_element(By.CSS_SELECTOR, '.main-slider-slides')
+            if nav.is_displayed():
+                self.wait.until(lambda browser: browser.execute_script(
+                    'const image = document.querySelector(".ai-home-slider .swiper-slide-active .slider-thumb img");'
+                    'return image.complete && image.naturalWidth > 0 && '
+                    'image.getBoundingClientRect().bottom <= arguments[0].getBoundingClientRect().top;', nav))
 
             pricing = self.browser.find_element(By.ID, 'pricing')
             cards = pricing.find_elements(By.CSS_SELECTOR, '.crumina-pricing-tables-item')

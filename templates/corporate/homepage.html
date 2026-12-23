@@ -28,6 +28,7 @@
             <header class="crumina-module crumina-heading mb-5">
                 <h2 class="heading-title element-anime-fadeInUp-js">{{ home.cards_title|e }}</h2>
                 <div class="heading-decoration element-anime-fadeInUp-js"></div>
+                <p class="heading-text element-anime-fadeInUp-js">{{ home.cards_lead|e }}</p>
             </header>
             <div class="row">
                 {% for card in home.cards %}
@@ -61,6 +62,10 @@
                         <li><svg aria-hidden="true" class="crumina-icon" height="9" width="12"><use href="#icon-check"></use></svg> {{ step|e }}</li>
                         {% endfor %}
                     </ol>
+                    <p>{{ home.workflow.notice|e }}</p>
+                    <div class="universal-btn-wrapper element-anime-opacity-js">
+                        <a class="crumina-button button--dark button--l" href="{{ service_links.case|e }}">{{ home.workflow.cta|e }}</a>
+                    </div>
                 </div>
                 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mt-4 mt-md-0">
                     <img alt="" class="element-anime-opacity-js" loading="lazy" src="/static/img/demo-content/icons/07-we-offer.svg"/>
@@ -96,6 +101,8 @@
                     <header class="crumina-module crumina-heading mb-5 align-center">
                         <h2 class="heading-title element-anime-fadeInUp-js">{{ home.engagement.title|e }}</h2>
                         <div class="heading-decoration element-anime-fadeInUp-js"></div>
+                        <p class="heading-text element-anime-fadeInUp-js">{{ home.engagement.lead|e }}</p>
+                        <p class="heading-text element-anime-fadeInUp-js">{{ home.engagement.cost_note|e }}</p>
                     </header>
                 </div>
             </div>
@@ -120,6 +127,18 @@
                 {% endfor %}
             </div>
             <p class="heading-text text-center mt-4">{{ home.engagement.terms|e }}</p>
+        </div>
+    </section>
+    <section class="medium-padding section-anime-js" id="consultation">
+        <div class="container">
+            <header class="crumina-module crumina-heading mb-4 align-center">
+                <h2 class="heading-title element-anime-fadeInUp-js">{{ home.consultation.title|e }}</h2>
+                <div class="heading-decoration element-anime-fadeInUp-js"></div>
+                <p class="heading-text element-anime-fadeInUp-js">{{ home.consultation.body|e }}</p>
+            </header>
+            <div class="universal-btn-wrapper align-center element-anime-opacity-js">
+                <a class="crumina-button button--dark button--l" href="#contact">{{ home.consultation.cta|e }}</a>
+            </div>
         </div>
     </section>
     <div class="back-to-top">
