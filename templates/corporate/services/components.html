@@ -6,8 +6,8 @@
 </header>
 {% endmacro %}
 
-{% macro paragraphs(items) %}
-{% for item in items %}<p>{{ item|e }}</p>{% endfor %}
+{% macro paragraphs(items, classes='') %}
+{% for item in items %}<p{% if classes %} class="{{ classes|e }}"{% endif %}>{{ item|e }}</p>{% endfor %}
 {% endmacro %}
 
 {% macro image(name, classes='') %}
