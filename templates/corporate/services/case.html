@@ -18,7 +18,7 @@
 
 <section class="large-padding" id="case-method">
     <div class="container">
-        {{ heading('導入做法：盤點、建置、整合、教學', '', 'mb-4') }}
+        {{ heading(tr('導入做法：盤點、建置、整合、教學'), '', 'mb-4') }}
         <ol class="row service-operations">
             {% for item in service.method %}
             <li class="col-lg-6 col-md-6 col-sm-12 mb-4">
@@ -34,7 +34,7 @@
 
 <section class="large-padding bg-grey-theme" id="case-components">
     <div class="container">
-        {{ heading('這條流程需要的三項服務', '', 'align-center mb-4') }}
+        {{ heading(tr('這條流程需要的三項服務'), '', 'align-center mb-4') }}
         {{ cardRow(service.components, 4, 'info-box--style-icon-top') }}
         {{ more() }}
     </div>

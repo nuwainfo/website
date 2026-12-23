@@ -32,7 +32,7 @@ class CorporateRenderer(Renderer):
     def render(self, output):
         site = output.directory
         config = NuwaSiteConfig(self.root)
-        sources = CorporateSources(self.root, output)
+        sources = CorporateSources(self.root, output, config)
         self.routes = sources.write(config, PublicPolicy(self.root))
 
         editedPages = sources.pages.editedPages
@@ -43,6 +43,8 @@ class CorporateRenderer(Renderer):
 
         self.localePages = LocalePages(self.root, site, self.routes)
         self.localePages.copyBaseline()
+        self.localePages.fallbackPaths.update(sources.pages.fallbackPages)
+        self.translatedCorporateRoutes = frozenset(sources.pages.translatedCorporateRoutes)
 
         blogTemplates = BlogTemplates(sources.pages, sources.styleVersion)
         self.blogCatalog = BlogCatalog(self.root, site, self.routes)
@@ -54,15 +56,23 @@ class CorporateRenderer(Renderer):
                       for entry in self.blogCatalog.forLocale(locale.key).entries if not entry.historical)
         publicSite.apply(freshPages)
 
+        articleRoutes = {
+            locale.key: frozenset(entry.article.route
+                                  for entry in self.blogCatalog.forLocale(locale.key).entries
+                                  if locale.key == config.defaultLocale or not entry.historical)
+            for locale in config.locales.values()
+        }
         navigation = PageNavigation(
             site, self.routes, BlogSidebar(site, self.blogCatalog),
             SocialLinks(self.blogCatalog, self.routes),
             plannedRoutes=BlogDiscovery.plannedRoutesFor(self.blogCatalog),
+            articleRoutes=articleRoutes,
         )
         discovery = BlogDiscovery(site, self.blogCatalog, self.routes, blogTemplates, navigation)
         discovery.buildListings()
-        revisedRoutes = (page.parent.relative_to(site / self.blogCatalog.default.prefix).as_posix() + '/'
-                         for page in editedPages if '/blog/' in page.as_posix())
+        defaultPages = site / self.blogCatalog.default.prefix
+        revisedRoutes = (page.parent.relative_to(defaultPages).as_posix() + '/'
+                         for page in editedPages if page.is_relative_to(defaultPages / 'blog'))
         BlogSearch(self.root, site, config, self.blogCatalog, blogTemplates, navigation,
                    revisedRoutes=revisedRoutes).build()
         discovery.buildNeighbors()
@@ -80,7 +90,8 @@ class CorporateRenderer(Renderer):
         if self.production:
             analytics = PublicAnalytics(self.root, self.routes.config)
             ProductionMetadata(output.directory, self.routes, self.blogCatalog,
-                               self.localePages.fallbackPaths, analytics).write()
+                               self.localePages.fallbackPaths, analytics,
+                               translatedCorporateRoutes=self.translatedCorporateRoutes).write()
 
     def writeHostingFiles(self, output):
         site = output.directory

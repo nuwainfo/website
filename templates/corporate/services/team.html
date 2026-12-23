@@ -2,7 +2,7 @@
 
 <section class="large-padding" id="team-operations">
     <div class="container">
-        {{ heading('一件詢價，AI 和同事怎麼分工？', '從收到客戶訊息到後續追蹤，看看四個步驟誰做什麼。', 'mb-4') }}
+        {{ heading(tr('一件詢價，AI 和同事怎麼分工？'), tr('從收到客戶訊息到後續追蹤，看看四個步驟誰做什麼。'), 'mb-4') }}
         <ol class="row service-operations">
             {% for item in service.operations %}
             <li class="col-lg-6 col-md-6 col-sm-12 mb-4">
@@ -19,7 +19,7 @@
 
 <section class="large-padding section-image-bg-breez" id="team-next">
     <div class="container">
-        {{ heading('接著看看助理與完整流程', '', 'align-center mb-5') }}
+        {{ heading(tr('接著看看助理與完整流程'), '', 'align-center mb-5') }}
         <div class="row align-items-center">
             <div class="col-lg-4 col-md-4 col-sm-12 mb-4">{{ card(service.links[0], 'info-box--column-centered') }}</div>
             <div class="col-lg-4 col-md-4 col-sm-12 mb-4 align-center service-intro-art">{{ image(service.next_art) }}</div>

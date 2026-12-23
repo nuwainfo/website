@@ -9,13 +9,14 @@ from HTMLDocument import HTMLDocument
 
 
 class ProductionMetadata:
-    def __init__(self, site, routes, catalog, fallbackPaths, analytics):
+    def __init__(self, site, routes, catalog, fallbackPaths, analytics, *, translatedCorporateRoutes=()):
         self.site = site
         self.routes = routes
         self.catalog = catalog
         self.config = routes.config
         self.fallbackPaths = fallbackPaths
         self.analytics = analytics
+        self.translatedCorporateRoutes = frozenset(translatedCorporateRoutes)
 
     def _reviewRoutes(self):
         return {quote(locale.path + article.route, safe='/')
@@ -48,6 +49,19 @@ class ProductionMetadata:
             document.head.append(document.new_tag('meta', attrs={
                 'name': 'robots', 'content': 'noindex, follow'}))
 
+    def _setCorporateAlternates(self, document, route):
+        for link in document.head.select('link[rel="alternate"][hreflang]'):
+            link.decompose()
+
+        for edition in self.config.locales.values():
+            alternate = self.config.pathForLocale(route, edition.key)
+            document.head.append(document.new_tag('link', rel='alternate', hreflang=edition.language,
+                                                  href=urljoin(self.config.siteURL, alternate)))
+
+        default = self.config.pathForLocale(route, self.config.defaultLocale)
+        document.head.append(document.new_tag('link', rel='alternate', hreflang='x-default',
+                                              href=urljoin(self.config.siteURL, default)))
+
     def write(self):
         reviewRoutes = self._reviewRoutes()
         ElementTree.register_namespace('', Sitemap.NAMESPACE)
@@ -71,6 +85,9 @@ class ProductionMetadata:
                 canonical = urljoin(self.config.siteURL, canonicalRoute)
                 indexable = not fallback and route not in reviewRoutes and route != locale.path + 'blog/search/'
                 self._setCanonical(document, canonical, indexable)
+                if indexable and localRoute in self.translatedCorporateRoutes:
+                    self._setCorporateAlternates(document, route)
+
                 self.analytics.apply(document)
 
                 HTMLDocument.write(page, document)

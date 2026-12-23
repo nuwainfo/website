@@ -5,6 +5,7 @@ import re
 
 import mistune
 
+from BlogChrome import BlogChrome
 from HTMLDocument import HTMLDocument
 
 
@@ -39,7 +40,7 @@ class BlogTemplates:
             'description': str(meta.get('description', '')),
         }
 
-    def card(self, group, meta, uri):
+    def card(self, group, meta, uri, locale):
         layout = self.cardLayouts.get(group, self.cardLayouts['blog/'])
         fields = self._fields(meta)
         cover = str(meta.get('featured_image', ''))
@@ -51,15 +52,17 @@ class BlogTemplates:
             cover=cover or layout['fallback_image'],
             alt=fields['title'] if cover else layout['fallback_alt'],
             cardroute=uri,
+            site_locale=locale.key,
         )
 
         return HTMLDocument.parseTemplatedFragment(html).article
 
-    def listing(self, group, cards, pagination, label):
+    def listing(self, group, cards, pagination, label, locale):
         layout = self.listings.get(group, self.listings['blog/'])
         title = f'{label} | Nuwa Information' if label else None
-        html = self.pages.render('listing.html', listing=layout, page=layout['layout'],
-                                 label=label, page_title=title, cards=cards, pages=pagination)
+        html = self.pages.render('listing.html', listing=layout, page={**layout['layout'], 'lang': locale.language},
+                                 label=label, page_title=title, cards=cards, pages=pagination,
+                                 site_locale=locale.key)
         # The composed template contains spacing previously emitted by separate DOM nodes.
         html = self._LAYOUT_SPACING.sub(lambda region: region[1] + f'<!--nuwa-layout-space:{len(region[2])}-->', html)
         return HTMLDocument.parse(self.pages.applyStylesheetVersion(html, self.styleVersion))
@@ -71,8 +74,11 @@ class BlogTemplates:
         path.write_text(html, encoding='utf8')
 
     def search(self, locale):
-        html = self.pages.render('search-page.html', page=self.listings['blog/']['layout'],
-                                 page_title='文章搜尋 | Nuwa Information', locale=locale)
+        labels = BlogChrome.searchLabels(locale)
+        layout = self.listings['blog/']['layout']
+        html = self.pages.render('search-page.html', page={**layout, 'lang': locale.language},
+                                 page_title=labels['heading'] + ' | Nuwa Information', locale=locale,
+                                 searchLabels=labels, site_locale=locale.key)
         return HTMLDocument.parse(self.pages.applyStylesheetVersion(html, self.styleVersion))
 
     def neighbors(self):
@@ -93,6 +99,7 @@ class BlogTemplates:
             cover=str(image) if image else self.articleLayout['fallback_image'],
             alt=alt,
             article_body=str(body),
+            site_locale=locale.key,
         )
 
         return self.pages.applyStylesheetVersion(payload, self.styleVersion)

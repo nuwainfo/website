@@ -40,7 +40,7 @@
 {% endif %}<!--Workaround for fixing Django CMS issues-->
 <script src="/static/js/FixTemplate.js"></script>
 <meta content="The template was modified by Nuwainfo.com" name="comment"/>
-<meta content="{% if home is defined %}{{ home.page_description|e }}{% elif service is defined %}{{ service.description|e }}{% endif %}" name="description"/>
+<meta content="{% if home is defined %}{{ home.page_description|e }}{% elif service is defined %}{{ service.description|e }}{% elif page_description is defined %}{{ page_description|e }}{% endif %}" name="description"/>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport"/>
 <!-- bootstrap 4.3.1 -->
