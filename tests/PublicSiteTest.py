@@ -446,6 +446,44 @@ class PublicSiteTest(BrowserTestBase):
                          [role.split(' · ', 1)[1] for role in roles])
         self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, 'main .counter-value, main [data-percent]'))
 
+    def testOverviewReaderCanExploreTheAutomationArchitectureAndNextSteps(self):
+        editions = (
+            ('zh-hant', '雲端工作環境', '人力精簡、大量自動化', '完整 AI 自動化架構'),
+            ('en', 'cloud workspace', 'lean, highly automated', 'Complete AI Automation Architecture'),
+            ('zh-hans', '云端办公环境', '人员精简、高度自动化', '完整 AI 自动化架构'),
+        )
+        for locale, cloud, automation, architecture in editions:
+            with self.subTest(locale=locale):
+                overview = self.baseURL + f'/{locale}/service/'
+                self.browser.get(overview)
+                stones = self.wait.until(EC.presence_of_all_elements_located((By.CSS_SELECTOR, 'main .service-stone')))
+                self.assertEqual(5, len(stones))
+                self.assertIn(cloud, stones[0].text)
+                self.assertIn('MCP', stones[1].text)
+                self.assertIn(automation, stones[4].text)
+
+                collaboration = self.browser.find_element(By.ID, 'collaboration')
+                products = collaboration.find_elements(By.CSS_SELECTOR, '.service-info-card h3')
+                self.assertEqual([architecture, 'FastFileLink', 'MailTrigger'], [product.text for product in products])
+                steps = collaboration.find_elements(By.CSS_SELECTOR, '.service-more a.crumina-button')
+                self.assertEqual(2, len(steps))
+
+                destinations = (
+                    ('.service-more a[href$="/implementation-case/"]', f'/{locale}/service/implementation-case/'),
+                    ('.service-more a[href$="/#pricing"]', f'/{locale}/#pricing'),
+                    ('.service-info-card a[href$="/ai-team-automation/"]', f'/{locale}/service/ai-team-automation/'),
+                )
+                for selector, route in destinations:
+                    self.browser.get(overview)
+                    link = self.wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, f'#collaboration {selector}')))
+                    self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', link)
+                    self.wait.until(lambda browser: browser.execute_script(
+                        'const box = arguments[0].getBoundingClientRect();'
+                        'return arguments[0].contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));', link))
+                    self.assertEqual(route, link.get_dom_attribute('href'))
+                    link.click()
+                    self.wait.until(EC.url_to_be(self.baseURL + route))
+
     def testTeamReaderCanOpenTheFullInquiryWorkflow(self):
         self.browser.get(self.baseURL + '/zh-hant/service/ai-team-automation/')
         stages = self.wait.until(EC.presence_of_all_elements_located(
