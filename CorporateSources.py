@@ -24,6 +24,7 @@ class CorporateSources:
         self.media = CorporateMedia(root)
         self.pages = CorporatePages(root, config)
         self.styleVersion = None
+        self.homepageStyleVersion = None
 
     def _installAssets(self):
         LicensedAssets(self.root).extract(self.site)
@@ -38,13 +39,18 @@ class CorporateSources:
             css = (self.root / 'templates/blog-articles.css').read_text(encoding='utf-8')
             stream.write('\n' + css)
 
-        self.styleVersion = hashlib.sha256(stylesheet.read_bytes()).hexdigest()[:12]
+        self.styleVersion = self._stylesheetVersion(stylesheet)
+        self.homepageStyleVersion = self._stylesheetVersion(self.site / 'static/css/ai-homepage.css')
 
         return count
 
+    @staticmethod
+    def _stylesheetVersion(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+
     def write(self, config, policy):
         assets = self._installAssets()
-        pages = self.pages.write(self.site, self.styleVersion)
+        pages = self.pages.write(self.site, self.styleVersion, self.homepageStyleVersion)
 
         capture = json.loads((self.root / 'data/legacy-routes.json').read_text(encoding='utf-8'))
         print(f'Corporate sources: {pages} rendered pages, {assets} retained media files')

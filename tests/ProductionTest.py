@@ -35,6 +35,13 @@ class ProductionTest(TestCase):
             self.assertTrue(home.select_one(f'link[href="/static/css/MyStyle.css?v={version}"]'),
                             'Readers must receive the current stylesheet after a deployment')
 
+            homepageStylesheet = site / 'static/css/ai-homepage.css'
+            homepageVersion = hashlib.sha256(homepageStylesheet.read_bytes()).hexdigest()[:12]
+            for locale in ('zh-hant', 'en', 'zh-hans'):
+                page = BeautifulSoup((site / locale / 'index.html').read_text(encoding='utf-8'), 'html.parser')
+                self.assertTrue(page.select_one(f'link[href="/static/css/ai-homepage.css?v={homepageVersion}"]'),
+                                f'{locale} returning readers must receive the current homepage stylesheet')
+
             analytics = PublicAnalytics(fixture, NuwaSiteConfig(fixture))
             for locale in ('zh-hant', 'en', 'zh-hans'):
                 for route in ('index.html', 'service/implementation-case/index.html', 'blog/index.html',
