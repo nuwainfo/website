@@ -432,8 +432,14 @@ class PublicSiteTest(BrowserTestBase):
             self.assertEqual(language, self.browser.find_element(By.TAG_NAME, 'html').get_dom_attribute('lang'))
 
             pricing = self.browser.find_element(By.ID, 'pricing')
-            self.assertIn('NT$29,800', pricing.text)
-            self.assertIn('NT$12,800', pricing.text)
+            cards = pricing.find_elements(By.CSS_SELECTOR, '.crumina-pricing-tables-item')
+            self.assertEqual(3, len(cards))
+
+            for card, price in zip(cards[1:], ('NT$29,800', 'NT$12,800'), strict=True):
+                self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', card)
+                rate = card.find_element(By.CSS_SELECTOR, '.rate')
+                self.wait.until(lambda browser: rate.is_displayed() and price in rate.text)
+                self.assertIn(price, rate.text)
 
             self.browser.get(self.baseURL + f'/{locale}/service/implementation-case/')
             example = self.wait.until(EC.visibility_of_element_located(
