@@ -25,6 +25,7 @@ class CorporatePageKind(Enum):
 
 class CorporatePages:
     _STYLE_MARKER = '__NUWA_STYLESHEET_VERSION__'
+    _HOMEPAGE_STYLE_MARKER = '__NUWA_HOMEPAGE_STYLESHEET_VERSION__'
     _ABOUT = 'about_us/index.html'
 
     def __init__(self, root, config):
@@ -123,7 +124,7 @@ class CorporatePages:
     def _suffix(page):
         return page['path'].partition('/')[2]
 
-    def write(self, site, styleVersion):
+    def write(self, site, styleVersion, homepageStyleVersion):
         seen = set()
 
         for kind in CorporatePageKind:
@@ -145,6 +146,7 @@ class CorporatePages:
 
                     html = self._renderPage(kind, source, page, key, destination)
                     html = self.applyStylesheetVersion(html, styleVersion)
+                    html = html.replace(self._HOMEPAGE_STYLE_MARKER, homepageStyleVersion)
                     destination.parent.mkdir(parents=True, exist_ok=True)
                     destination.write_bytes(html.encode('utf8'))
                     seen.add(relative)

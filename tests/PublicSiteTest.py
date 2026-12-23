@@ -139,6 +139,30 @@ class PublicSiteTest(BrowserTestBase):
                 self.assertEqual(budget, cost.find_element(By.TAG_NAME, 'h2').text)
                 self.assertIn(hosting, cost.text)
 
+    def testReturningDesktopReaderSeesTheHeroWithoutExcessSpace(self):
+        self.browser.execute_cdp_cmd('Emulation.setDeviceMetricsOverride', {
+            'width': 1726, 'height': 892, 'deviceScaleFactor': 1, 'mobile': False})
+        try:
+            for locale in ('zh-hant', 'en', 'zh-hans'):
+                with self.subTest(locale=locale):
+                    self.browser.get(self.baseURL + f'/{locale}/')
+                    self.wait.until(lambda browser: browser.execute_script(
+                        'return Boolean(document.querySelector(".ai-home-slider .swiper-container").swiper)'))
+                    hero = self.browser.find_element(By.CSS_SELECTOR,
+                        '.ai-home-slider .bg-grey-theme.swiper-slide:not(.swiper-slide-duplicate)')
+                    art = self.browser.find_element(By.CSS_SELECTOR,
+                        '.ai-home-slider .bg-yellow-themes.swiper-slide:not(.swiper-slide-duplicate) .slider-thumb img')
+                    self.wait.until(lambda browser: art.get_property('complete') and art.get_property('naturalWidth') > 0)
+
+                    self.assertTrue(self.browser.execute_script(
+                        'const hero = arguments[0], art = arguments[1], '
+                        'title = hero.querySelector(".slider-content-title");'
+                        'return art.getBoundingClientRect().width <= 460.5 && '
+                        'title.getBoundingClientRect().top - hero.getBoundingClientRect().top < 150;',
+                        hero, art), 'A tall inactive illustration must not push the first headline down')
+        finally:
+            self.browser.execute_cdp_cmd('Emulation.clearDeviceMetricsOverride', {})
+
     def testHomepageMobileReaderCanReachInquiryAndCompanyNotes(self):
         self.browser.execute_cdp_cmd('Emulation.setDeviceMetricsOverride', {
             'width': 390, 'height': 844, 'deviceScaleFactor': 1, 'mobile': True})
