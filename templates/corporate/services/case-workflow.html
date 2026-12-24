@@ -18,5 +18,9 @@
                 {% endfor %}
             </ol>
         </figure>
+        <aside class="service-operation mt-4" aria-labelledby="case-review-title">
+            <h3 id="case-review-title" class="h5">{{ service.workflow.review_title|e }}</h3>
+            {{ paragraphs(service.workflow.review) }}
+        </aside>
     </div>
 </section>

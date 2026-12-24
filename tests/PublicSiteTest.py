@@ -617,18 +617,21 @@ class PublicSiteTest(BrowserTestBase):
         caseLabel = self.browser.find_element(By.CSS_SELECTOR, '.service-example-label')
         self.assertEqual('情境示意，非正式客戶案例', caseLabel.text)
         outcomes = self.browser.find_elements(By.CSS_SELECTOR, '#evidence .info-box-title')
-        self.assertEqual(['節省工作時間', '加快報價速度', '提升處理能力', '減少追蹤疏漏'],
+        self.assertEqual(['買家找得到嗎？', '想了解產品嗎？', '帶來哪些詢問？', '能持續更新嗎？'],
                          [outcome.text for outcome in outcomes])
         flowHeading = self.browser.find_element(By.ID, 'case-workflow-heading')
-        self.assertEqual('從 LINE 詢價到報價追蹤，AI 如何協助業務？', flowHeading.text)
+        self.assertEqual('交辦一次，AI 團隊怎麼把指南做到上線？', flowHeading.text)
         steps = self.browser.find_elements(By.CSS_SELECTOR, '#case-workflow ol li')
         self.assertEqual(8, len(steps))
-        self.assertIn('回到第 5 步修改草稿', steps[5].text)
-        self.assertIn('業務人員', steps[6].text)
-        self.assertIn('自動提醒後續追蹤', steps[-1].text)
+        self.assertIn('建立工作卡', steps[1].text)
+        self.assertIn('再送主管審核', steps[5].text)
+        self.assertIn('依核准版本發布', steps[6].text)
+        self.assertIn('追蹤詢問', steps[-1].text)
+        review = self.browser.find_element(By.CSS_SELECTOR, '#case-workflow aside')
+        self.assertIn('濾網更換週期', review.text)
 
         roles = [step.find_element(By.CSS_SELECTOR, '.service-workflow-role').text for step in steps]
-        self.assertEqual(['客戶', 'AI 助理', 'AI 助理', 'AI 助理', 'AI 助理', '業務人員', '業務人員', 'AI 助理'],
+        self.assertEqual(['老闆', 'AI 助理', 'AI 行銷企劃', 'AI 編輯', 'AI 網站助理', '主管', 'AI 網站助理', 'AI 助理'],
                          [role.split(' · ', 1)[1] for role in roles])
         self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, 'main .counter-value, main [data-percent]'))
 
@@ -670,7 +673,7 @@ class PublicSiteTest(BrowserTestBase):
                     link.click()
                     self.wait.until(EC.url_to_be(self.baseURL + route))
 
-    def testTeamReaderCanOpenTheFullInquiryWorkflow(self):
+    def testTeamReaderCanOpenTheMarketingWorkflow(self):
         self.browser.get(self.baseURL + '/zh-hant/service/ai-team-automation/')
         stages = self.wait.until(EC.presence_of_all_elements_located(
             (By.CSS_SELECTOR, '#team-operations h3')))
@@ -679,7 +682,7 @@ class PublicSiteTest(BrowserTestBase):
 
         assist = self.browser.find_element(By.LINK_TEXT, '認識企業 AI 助理')
         self.assertEqual('/zh-hant/service/enterprise-ai-assistant/', assist.get_dom_attribute('href'))
-        self.wait.until(EC.element_to_be_clickable((By.LINK_TEXT, '查看完整詢價流程'))).click()
+        self.wait.until(EC.element_to_be_clickable((By.LINK_TEXT, '查看 AI 行銷流程'))).click()
         self.wait.until(EC.url_to_be(self.baseURL + '/zh-hant/service/implementation-case/'))
         self.wait.until(EC.visibility_of_element_located((By.ID, 'case-workflow-heading')))
 
