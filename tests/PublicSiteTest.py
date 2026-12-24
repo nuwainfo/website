@@ -429,7 +429,7 @@ class PublicSiteTest(BrowserTestBase):
 
             product = self.browser.find_element(By.CSS_SELECTOR, '.company-products a[href="https://fastfilelink.com/"]')
             names = {'zh-hant': 'FastFileLink（快檔連結）', 'en': 'FastFileLink',
-                     'zh-hans': 'FastFileLink（快档链接）'}
+                     'zh-hans': 'FastFileLink（快文链接）'}
             self.assertEqual(names[locale], product.text)
 
             for placeholder in ('8 800 567.890.11', 'info@topten.com', '795 South Park Avenue'):
@@ -624,19 +624,38 @@ class PublicSiteTest(BrowserTestBase):
         caseLabel = self.browser.find_element(By.CSS_SELECTOR, '.service-example-label')
         self.assertEqual('情境示意，非正式客戶案例', caseLabel.text)
         outcomes = self.browser.find_elements(By.CSS_SELECTOR, '#evidence .info-box-title')
-        self.assertEqual(['節省工作時間', '加快報價速度', '提升處理能力', '減少追蹤疏漏'],
+        self.assertEqual(['Instagram', 'Facebook', 'Threads'],
                          [outcome.text for outcome in outcomes])
         flowHeading = self.browser.find_element(By.ID, 'case-workflow-heading')
-        self.assertEqual('從 LINE 詢價到報價追蹤，AI 如何協助業務？', flowHeading.text)
+        self.assertEqual('每個人都有一位 AI 秘書', flowHeading.text)
         steps = self.browser.find_elements(By.CSS_SELECTOR, '#case-workflow ol li')
-        self.assertEqual(8, len(steps))
-        self.assertIn('回到第 5 步修改草稿', steps[5].text)
-        self.assertIn('業務人員', steps[6].text)
-        self.assertIn('自動提醒後續追蹤', steps[-1].text)
+        self.assertEqual(4, len(steps))
+        self.assertIn('點頭後秘書才派工', steps[1].text)
+        self.assertIn('核准後才發布', steps[3].text)
+        self.assertEqual(6, len(self.browser.find_elements(By.CSS_SELECTOR, '#case-team .service-info-card')))
 
-        roles = [step.find_element(By.CSS_SELECTOR, '.service-workflow-role').text for step in steps]
-        self.assertEqual(['客戶', 'AI 助理', 'AI 助理', 'AI 助理', 'AI 助理', '業務人員', '業務人員', 'AI 助理'],
-                         [role.split(' · ', 1)[1] for role in roles])
+        brief, results = self.browser.find_elements(By.CSS_SELECTOR, '#case-review article')
+        self.assertIn('工作卡就是專案管理系統裡的工單', self.browser.find_element(By.ID, 'case-workflow').text)
+        self.assertIn('我們也會幫您導入', self.browser.find_element(By.ID, 'case-workflow').text)
+        self.assertIn('今天下午交給您看，可以開始嗎', brief.text)
+        self.assertIn('當天下午收到成果', results.text)
+        self.assertIn('三篇社群貼文', results.text)
+        cards = self.browser.find_elements(By.CSS_SELECTOR, '#case-board details')
+        self.assertEqual(3, len(cards))
+        cards[-1].find_element(By.TAG_NAME, 'summary').click()
+        self.assertIn('去年合作', cards[-1].text)
+
+        order = self.browser.find_element(By.ID, 'case-order')
+        self.assertIn('簽下了這場尾牙', order.text)
+        self.assertIn('交片提醒', order.text)
+        self.assertIn('下一場春酒', order.text)
+        order.find_element(By.TAG_NAME, 'summary').click()
+        self.assertIn('最後報價', order.text)
+        self.assertEqual(['客戶來源：', '發布紀錄：', '接案紀錄：'],
+                         [e.text for e in order.find_elements(By.CSS_SELECTOR, 'details p strong')])
+        self.assertEqual('FastFileLink（快檔連結）', order.find_element(
+            By.CSS_SELECTOR, 'a[href="https://fastfilelink.com/"]').text)
+        self.assertEqual(4, len(self.browser.find_elements(By.CSS_SELECTOR, '#case-method li p + p')))
         self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, 'main .counter-value, main [data-percent]'))
 
     def testOverviewReaderCanExploreTheAutomationArchitectureAndNextSteps(self):
@@ -677,7 +696,7 @@ class PublicSiteTest(BrowserTestBase):
                     link.click()
                     self.wait.until(EC.url_to_be(self.baseURL + route))
 
-    def testTeamReaderCanOpenTheFullInquiryWorkflow(self):
+    def testTeamReaderCanOpenTheMarketingWorkflow(self):
         self.browser.get(self.baseURL + '/zh-hant/service/ai-team-automation/')
         stages = self.wait.until(EC.presence_of_all_elements_located(
             (By.CSS_SELECTOR, '#team-operations h3')))
@@ -686,7 +705,7 @@ class PublicSiteTest(BrowserTestBase):
 
         assist = self.browser.find_element(By.LINK_TEXT, '認識企業 AI 助理')
         self.assertEqual('/zh-hant/service/enterprise-ai-assistant/', assist.get_dom_attribute('href'))
-        self.wait.until(EC.element_to_be_clickable((By.LINK_TEXT, '查看完整詢價流程'))).click()
+        self.wait.until(EC.element_to_be_clickable((By.LINK_TEXT, '查看 AI 行銷流程'))).click()
         self.wait.until(EC.url_to_be(self.baseURL + '/zh-hant/service/implementation-case/'))
         self.wait.until(EC.visibility_of_element_located((By.ID, 'case-workflow-heading')))
 
