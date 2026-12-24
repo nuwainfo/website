@@ -55,10 +55,13 @@ class PublicSiteTest(BrowserTestBase):
             'The plan buttons should align on desktop despite different description lengths.')
 
         self.assertIn('每年有機會省下數萬元', cards[1].text)
-        self.assertIn('驗收後再付尾款', pricing.find_element(By.CSS_SELECTOR, '.pricing-payment').text)
         self.assertIn('每月費用低約 74%', cards[2].text)
         self.assertIn('以月薪 NT$50,000 為例', cards[2].text)
-        self.assertIn('第三方軟體及訂閱費另計', pricing.text)
+
+        notes = pricing.find_element(By.CSS_SELECTOR, '.pricing-notes')
+        self.assertEqual('初始導入會事先約定成果與費用，分階段付款，驗收後再付尾款。',
+                         notes.find_element(By.CSS_SELECTOR, '.pricing-payment').text)
+        self.assertIn('第三方軟體及訂閱費另計', notes.find_element(By.CSS_SELECTOR, '.pricing-terms').text)
 
         self.assertFalse(pricing.find_elements(By.CSS_SELECTOR, '.pricing-price, [data-purchase-plan]'))
         for selector in ('.login-block', '.navigation-shop-cart-wrapper', '.w-login'):
@@ -112,6 +115,11 @@ class PublicSiteTest(BrowserTestBase):
         self.wait.until(EC.element_to_be_clickable(contact)).click()
         dialog = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, '#consultation-dialog[open]')))
         self.assertEqual(url, self.browser.current_url)
+
+        brochure = dialog.find_element(By.CSS_SELECTOR, 'a[download]')
+        self.assertTrue(brochure.is_displayed())
+        self.assertEqual('/assets/nuwa-ai-services-dm-zh-hant.png', brochure.get_dom_attribute('href'))
+
         position = int(contact.get_dom_attribute('data-scroll-before-dialog'))
         return dialog, position
 

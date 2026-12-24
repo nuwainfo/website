@@ -87,6 +87,25 @@ html.nuwa-contact-open {
     outline-offset: 3px;
 }
 
+.nuwa-contact-brochure {
+    margin: 0 0 18px;
+}
+
+.nuwa-contact-brochure a {
+    display: block;
+    border: 1px solid #1759a7;
+    border-radius: 4px;
+    padding: 10px 12px;
+    color: #1759a7;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+}
+
+.nuwa-contact-brochure a:hover {
+    background: #edf4fa;
+}
+
 .nuwa-contact-details {
     padding-top: 10px;
     border-top: 1px solid #dce2e5;

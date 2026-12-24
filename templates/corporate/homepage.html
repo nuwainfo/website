@@ -134,10 +134,10 @@
                 </div>
                 {% endfor %}
             </div>
-            {% for offer in home.engagement.cards if offer.payment is defined %}
-            <p class="pricing-payment text-center"><strong>{{ offer.title|e }}</strong><span aria-hidden="true"> ｜ </span>{{ offer.payment|e }}</p>
-            {% endfor %}
-            <p class="heading-text text-center mt-3">{{ home.engagement.terms|e }}</p>
+            <div class="pricing-notes text-center">
+                <p class="pricing-payment"><strong>{{ home.engagement.payment|e }}</strong></p>
+                <p class="pricing-terms">{{ home.engagement.terms|e }}</p>
+            </div>
         </div>
     </section>
     <section class="medium-padding section-anime-js" id="consultation">
