@@ -31,7 +31,7 @@
                                 {% endif %}
                                 <p class="{{ 'ai-hero-copy' if slide.subtitle is defined else 'slider-content-text' }}" data-swiper-parallax="-200">{{ slide.body|e }}</p>
                                 <div class="universal-btn-wrapper{% if slide.secondary is defined %} ai-hero-actions{% endif %}">
-                                    <a class="crumina-button button--dark button--l" href="{{ (service_links[slide.service] if slide.service is defined else slide.target)|e }}">{{ slide.cta|e }}</a>
+                                    <a class="crumina-button button--dark button--l" href="{{ (service_links[slide.service] if slide.service is defined else slide.target)|e }}"{% if slide.target|default('') == '#contact' %} aria-haspopup="dialog"{% endif %}>{{ slide.cta|e }}</a>
                                     {% if slide.secondary is defined %}
                                     <a class="ai-hero-secondary" href="{{ (service_links[slide.secondary.service] if slide.secondary.service is defined else slide.secondary.target)|e }}">{{ slide.secondary.cta|e }}</a>
                                     {% endif %}

@@ -1,0 +1,27 @@
+<dialog id="consultation-dialog" class="nuwa-contact-dialog" aria-labelledby="consultation-dialog-title">
+    <button class="nuwa-contact-dialog-close" type="button" data-close-contact-dialog aria-label="{{ tr('關閉')|e }}" autofocus>×</button>
+    <h2 id="consultation-dialog-title">{{ tr('預約 30 分鐘免費諮詢')|e }}</h2>
+    <div class="heading-decoration"></div>
+    <p>{{ site_brand.contact.introduction|e }}</p>
+    <dl class="nuwa-contact-channels">
+        <div>
+            <dt>{{ tr('電子郵件')|e }}</dt>
+            <dd><a href="mailto:{{ site_brand.contact.email|e }}">{{ site_brand.contact.email|e }}</a></dd>
+        </div>
+        <div>
+            <dt>{{ tr('電話')|e }}</dt>
+            <dd><a href="{{ site_brand.contact.phone_url|e }}">{{ site_brand.contact.phone|e }}</a></dd>
+        </div>
+        <div>
+            <dt>LINE</dt>
+            <dd><a href="{{ site_brand.contact.line_url|e }}">{{ tr('LINE 聯絡小媧')|e }}</a></dd>
+        </div>
+    </dl>
+    <div class="nuwa-contact-details">
+        <p><strong>{{ tr('營業時間')|e }}</strong> {{ site_brand.contact.weekdays|e }} {{ site_brand.contact.hours|e }}</p>
+        <p><strong>{{ tr('地址')|e }}</strong> {{ site_brand.contact.address|e }}</p>
+    </div>
+</dialog>
+<script>
+{% include "contact-dialog.js" %}
+</script>

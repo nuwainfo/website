@@ -1,6 +1,6 @@
 {% macro dropdownLink(href, label, icon) %}
         <li class="navigation-dropdown-item">
-            <a class="navigation-dropdown-link" href="{{ href|e }}">
+            <a class="navigation-dropdown-link" href="{{ href|e }}"{% if href == '#contact' %} aria-haspopup="dialog"{% endif %}>
                 <svg aria-hidden="true" class="crumina-icon" height="30" width="30"><use href="#icon-{{ icon|e }}"></use></svg> {{ label|e }}
             </a>
         </li>
@@ -12,6 +12,6 @@
         {{ dropdownLink(service_links[key], item.menu, item.icon) }}
         {% endfor %}
         {{ dropdownLink('/zh-hant/#pricing', tr('合作方式與價格'), 'users') }}
-        {{ dropdownLink('/zh-hant/#contact', tr('免費諮詢'), 'comments') }}
+        {{ dropdownLink('#contact', tr('免費諮詢'), 'comments') }}
     </ul>
 </li>

@@ -5,6 +5,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
 from nuwa_cms.testing import BrowserTestBase
 
@@ -54,7 +55,7 @@ class PublicSiteTest(BrowserTestBase):
             'The plan buttons should align on desktop despite different description lengths.')
 
         self.assertIn('每年有機會省下數萬元', cards[1].text)
-        self.assertIn('驗收後再付尾款', cards[1].text)
+        self.assertIn('驗收後再付尾款', pricing.find_element(By.CSS_SELECTOR, '.pricing-payment').text)
         self.assertIn('每月費用低約 74%', cards[2].text)
         self.assertIn('以月薪 NT$50,000 為例', cards[2].text)
         self.assertIn('第三方軟體及訂閱費另計', pricing.text)
@@ -100,6 +101,58 @@ class PublicSiteTest(BrowserTestBase):
             action = self.browser.find_element(By.CSS_SELECTOR, '.swiper-slide-active a.crumina-button')
             self.assertEqual(destination, action.get_dom_attribute('href'))
 
+    def _openConsultation(self, contact):
+        self.browser.execute_script('arguments[0].scrollIntoView({block: "center", behavior: "instant"})', contact)
+        position = self.browser.execute_script('return Math.round(window.scrollY)')
+        url = self.browser.current_url
+
+        self.wait.until(EC.element_to_be_clickable(contact)).click()
+        dialog = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, '#consultation-dialog[open]')))
+        self.assertEqual(url, self.browser.current_url)
+        return dialog, position
+
+    def _closeConsultation(self, dialog, opener, position, *, escape=False):
+        url = self.browser.current_url
+        if escape:
+            ActionChains(self.browser).send_keys(Keys.ESCAPE).perform()
+        else:
+            dialog.find_element(By.CSS_SELECTOR, '[data-close-contact-dialog]').click()
+
+        self.wait.until(EC.invisibility_of_element(dialog))
+        self.assertEqual(url, self.browser.current_url)
+        self.assertLessEqual(abs(self.browser.execute_script('return Math.round(window.scrollY)') - position), 2)
+        self.assertEqual(opener, self.browser.switch_to.active_element)
+
+    def testServiceReaderCanConsultWithoutLeavingTheirPage(self):
+        routes = ('service/', 'service/ai-work-applications/', 'service/it-infrastructure/',
+                  'service/enterprise-ai-assistant/', 'service/ai-team-automation/',
+                  'service/implementation-case/')
+        for locale, route in zip(('zh-hant', 'en', 'zh-hans', 'zh-hant', 'en', 'zh-hans'), routes, strict=True):
+            with self.subTest(locale=locale, route=route):
+                self.browser.get(self.baseURL + f'/{locale}/{route}')
+                actions = self.browser.find_elements(By.CSS_SELECTOR, 'main a[href="#contact"]')
+                self.assertTrue(actions, route)
+
+                # Readers near the bottom should get exactly the same response as readers near the top.
+                opener = actions[-1]
+                dialog, position = self._openConsultation(opener)
+                self.assertTrue(dialog.find_element(By.CSS_SELECTOR,
+                                'a[href="mailto:service@nuwainfo.com"]').is_displayed())
+                self.assertTrue(dialog.find_element(By.CSS_SELECTOR,
+                                'a[href="tel:+886229031069"]').is_displayed())
+                self.assertTrue(dialog.find_element(By.CSS_SELECTOR,
+                                'a[href^="https://line.me/"]').is_displayed())
+                self._closeConsultation(dialog, opener, position, escape=True)
+
+    def testHomepageExplainsAssistantAndLinksDirectlyToPublication(self):
+        self.browser.get(self.baseURL + '/zh-hant/')
+        card = self.browser.find_element(By.XPATH, '//h3[text()="企業 AI 助理"]/..')
+        self.assertEqual('讓一個人，也能發揮一個團隊的力量。',
+                         card.find_element(By.CSS_SELECTOR, '.ai-card-subtitle').get_attribute('textContent'))
+        publication = self.browser.find_element(By.CSS_SELECTOR, '#company-notes a.ai-notes-link')
+        self.assertEqual('獨立技術刊物 一人公司 × AI 團隊', publication.get_attribute('textContent'))
+        self.assertEqual('https://company-notes.com/', publication.get_dom_attribute('href'))
+
     def testHomepageReaderCanExploreTheIllustrativeWorkflowAndConsultation(self):
         for locale in ('zh-hant', 'en', 'zh-hans'):
             with self.subTest(locale=locale):
@@ -118,11 +171,10 @@ class PublicSiteTest(BrowserTestBase):
 
                 self.browser.get(home)
                 contact = self.browser.find_element(By.CSS_SELECTOR, '#consultation a[href="#contact"]')
-                self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', contact)
-                self.wait.until(EC.element_to_be_clickable(contact)).click()
-                self.wait.until(EC.url_contains('#contact'))
-                self.assertTrue(self.browser.find_element(By.CSS_SELECTOR,
-                                '#contact a[href="mailto:service@nuwainfo.com"]').is_displayed())
+                dialog, position = self._openConsultation(contact)
+                self.assertTrue(dialog.find_element(By.CSS_SELECTOR,
+                                'a[href="mailto:service@nuwainfo.com"]').is_displayed())
+                self._closeConsultation(dialog, contact, position)
 
                 brochure = self.browser.find_element(By.CSS_SELECTOR, '#contact a[download]')
                 self.assertEqual('/assets/nuwa-ai-services-dm-zh-hant.png',
@@ -196,16 +248,15 @@ class PublicSiteTest(BrowserTestBase):
             self.browser.get(self.baseURL + '/zh-hant/')
             contact = self.wait.until(EC.element_to_be_clickable(
                 (By.CSS_SELECTOR, '.ai-home-slider .swiper-slide-active a[href="#contact"]')))
-            contact.click()
-            self.wait.until(EC.url_contains('#contact'))
-            self.assertTrue(self.browser.find_element(
-                By.CSS_SELECTOR, '#contact a[href="mailto:service@nuwainfo.com"]').is_displayed())
-            line = self.wait.until(EC.element_to_be_clickable(
-                (By.CSS_SELECTOR, '#contact a[href^="https://line.me/"]')))
+            dialog, position = self._openConsultation(contact)
+            self.assertTrue(dialog.find_element(
+                By.CSS_SELECTOR, 'a[href="mailto:service@nuwainfo.com"]').is_displayed())
+            line = dialog.find_element(By.CSS_SELECTOR, 'a[href^="https://line.me/"]')
             self.assertEqual('LINE 聯絡小媧', line.text)
             self.assertEqual('https://line.me/ti/p/dQdCsw9Tz5', line.get_dom_attribute('href'))
-            self.assertTrue(self.browser.find_element(
-                By.CSS_SELECTOR, '#contact a[href="tel:+886229031069"]').is_displayed())
+            self.assertTrue(dialog.find_element(
+                By.CSS_SELECTOR, 'a[href="tel:+886229031069"]').is_displayed())
+            self._closeConsultation(dialog, contact, position)
             notesLink = self.wait.until(EC.element_to_be_clickable(
                 (By.LINK_TEXT, 'Company Notes ↗')))
             self.assertEqual('https://company-notes.com/', notesLink.get_dom_attribute('href'))
