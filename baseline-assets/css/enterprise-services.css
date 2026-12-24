@@ -168,19 +168,7 @@
 }
 
 .service-page .service-evidence .info-box-thumb {
-    display: grid;
-    width: 6rem;
-    max-width: 100%;
-    height: 6rem;
     margin: 0 auto .5rem;
-    place-items: center;
-    color: #2d466b;
-}
-
-.service-page .service-evidence .crumina-icon {
-    width: 34px;
-    height: 34px;
-    fill: currentColor;
 }
 
 .service-page .service-evidence .info-box-title {
@@ -251,12 +239,13 @@
     color: #373080;
 }
 
-.service-page .case-request p {
+.service-page .case-request > p {
     margin: .75rem 0 0;
     line-height: 1.6;
 }
 
 .service-page #case-review article {
+    height: auto;
     border-top: 4px solid #ad7100;
     padding: 1.5rem;
 }
@@ -284,4 +273,49 @@
         top: 50%;
         transform: translate(-50%, -50%);
     }
+}
+
+.service-page :is(#case-board, #case-order) {
+    scroll-margin-top: 7rem;
+}
+
+.service-page .case-column {
+    height: 100%;
+    border-radius: .75rem;
+    padding: 1rem;
+    background: #eeeafc;
+}
+
+.service-page #case-board .row > :first-child .case-column { background: #ffefcb; }
+.service-page #case-board .row > :last-child .case-column { background: #daf5ec; }
+
+.service-page :is(#case-board, #case-order) details {
+    background: white;
+    color: #253550;
+    border-radius: .5rem;
+    box-shadow: 0 2px 5px #16234112;
+}
+
+.service-page :is(#case-board, #case-order) summary {
+    display: list-item;
+    cursor: pointer;
+    padding: 1rem;
+    font-weight: 700;
+    color: #373080;
+}
+
+.service-page :is(#case-board, #case-order) summary:hover {
+    text-decoration: underline;
+}
+
+.service-page #case-board small {
+    display: block;
+    margin-top: .5rem;
+    font-size: .9rem;
+    color: #40536b;
+}
+
+.service-page :is(#case-board, #case-order) details p {
+    margin: 0;
+    padding: 0 1rem 1rem;
 }

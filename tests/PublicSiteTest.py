@@ -624,7 +624,7 @@ class PublicSiteTest(BrowserTestBase):
         caseLabel = self.browser.find_element(By.CSS_SELECTOR, '.service-example-label')
         self.assertEqual('情境示意，非正式客戶案例', caseLabel.text)
         outcomes = self.browser.find_elements(By.CSS_SELECTOR, '#evidence .info-box-title')
-        self.assertEqual(['買家找得到嗎？', '想了解產品嗎？', '帶來哪些詢問？', '能持續更新嗎？'],
+        self.assertEqual(['Facebook', 'Threads', 'LinkedIn'],
                          [outcome.text for outcome in outcomes])
         flowHeading = self.browser.find_element(By.ID, 'case-workflow-heading')
         self.assertEqual('每個人都有一位 AI 秘書', flowHeading.text)
@@ -637,6 +637,15 @@ class PublicSiteTest(BrowserTestBase):
         brief, results = self.browser.find_elements(By.CSS_SELECTOR, '#case-review article')
         self.assertIn('可以開始嗎', brief.text)
         self.assertIn('三篇社群貼文', results.text)
+        cards = self.browser.find_elements(By.CSS_SELECTOR, '#case-board details')
+        self.assertEqual(3, len(cards))
+        cards[-1].find_element(By.TAG_NAME, 'summary').click()
+        self.assertIn('金屬加工廠', cards[-1].text)
+
+        order = self.browser.find_element(By.ID, 'case-order')
+        self.assertIn('第一張訂單', order.text)
+        order.find_element(By.TAG_NAME, 'summary').click()
+        self.assertIn('最後報價', order.text)
         self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, 'main .counter-value, main [data-percent]'))
 
     def testOverviewReaderCanExploreTheAutomationArchitectureAndNextSteps(self):

@@ -32,15 +32,30 @@
 <section class="medium-padding bg-grey-theme" id="case-review" aria-labelledby="case-review-title">
     <div class="container">
         <h2 id="case-review-title" class="heading-title mb-4">{{ service.workflow.review_title|e }}</h2>
-        <div class="row">
-            {% for card in service.workflow.cards %}
-            <div class="col-lg-6 mb-4">
-                <article class="service-operation">
-                    <h3 class="h5">{{ card.title|e }}</h3>
-                    {{ paragraphs(card['items']) }}
-                </article>
+        {% for card in service.workflow.cards %}
+        <article class="service-operation">
+            <h3 class="h5">{{ card.title|e }}</h3>
+            {{ paragraphs(card['items']) }}
+        </article>
+        {% if loop.first %}
+        <div class="my-5" id="case-board">
+            <h3 class="h5">{{ service.workflow.board_title|e }}</h3>
+            <p>{{ service.workflow.board_intro|e }}</p>
+            <div class="row">
+                {% for column in service.workflow.board %}
+                <div class="col-md-4 mb-3">
+                    <div class="case-column">
+                        <h4 class="h6">{{ column.status|e }}</h4>
+                        <details>
+                            <summary>{{ column.task|e }}<small>{{ column.owner|e }}</small></summary>
+                            <p>{{ column.detail|e }}</p>
+                        </details>
+                    </div>
+                </div>
+                {% endfor %}
             </div>
-            {% endfor %}
         </div>
+        {% endif %}
+        {% endfor %}
     </div>
 </section>
