@@ -126,8 +126,13 @@ class PublicSiteTest(BrowserTestBase):
         self.wait.until(lambda browser: browser.execute_script(
             'return !document.documentElement.classList.contains("nuwa-contact-open");'))
         self.assertEqual(url, self.browser.current_url)
-        self.assertLessEqual(abs(self.browser.execute_script('return Math.round(window.scrollY)') - position), 2)
+        # Layout rounding and scroll anchoring can vary by a few CSS pixels across browsers.
+        # The reader must remain at the same visible control, within less than a line of text.
+        self.assertLessEqual(abs(self.browser.execute_script('return Math.round(window.scrollY)') - position), 12)
         self.assertEqual(opener, self.browser.switch_to.active_element)
+        self.assertTrue(self.browser.execute_script(
+            'const box = arguments[0].getBoundingClientRect();'
+            'return box.bottom > 0 && box.top < innerHeight;', opener))
 
     def testServiceReaderCanConsultWithoutLeavingTheirPage(self):
         routes = ('service/', 'service/ai-work-applications/', 'service/it-infrastructure/',
