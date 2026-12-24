@@ -33,7 +33,7 @@
                     <li><a href="mailto:{{ site_brand.contact.email|e }}">{{ tr('寫信預約免費諮詢')|e }}</a></li>
                     <li><a href="{{ site_brand.contact.phone_url|e }}">{{ site_brand.contact.phone|e }}</a></li>
                     <li><a href="{{ site_brand.contact.line_url|e }}">{{ tr('LINE 聯絡小媧')|e }}</a></li>
-                    <li><a href="#footer-contact-details">{{ tr('聯絡方式')|e }}</a></li>
+                    <li><a href="{{ site_brand.brochure.url|e }}" download>{{ site_brand.brochure.label|e }}</a></li>
                     <li><a href="/zh-hant/#pricing">{{ tr('合作方式與價格')|e }}</a></li>
                 </ul>
             </div>

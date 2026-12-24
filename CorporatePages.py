@@ -1,6 +1,7 @@
 """Write the company's declarative corporate, blog and compatibility routes."""
 
 from enum import Enum
+from urllib.parse import urljoin
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
@@ -116,7 +117,11 @@ class CorporatePages:
         if page.get('homepage'):
             home = data['home']
             self.editedPages.append(destination)
-            return self.render('homepage.html', page=page, home=home, page_title=home['page_title'])
+            homeURL = urljoin(self.config.siteURL, '/' + page['path'].removesuffix('index.html'))
+            shareImage = urljoin(self.config.siteURL, data['site_brand']['brochure']['url'])
+
+            return self.render('homepage.html', page=page, home=home, page_title=home['page_title'],
+                               home_url=homeURL, home_share_image=shareImage)
 
         return self.render(kind.template, page=page, site_locale=key)
 

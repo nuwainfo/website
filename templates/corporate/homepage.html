@@ -62,7 +62,8 @@
                         <li><svg aria-hidden="true" class="crumina-icon" height="9" width="12"><use href="#icon-check"></use></svg> {{ step|e }}</li>
                         {% endfor %}
                     </ol>
-                    <p>{{ home.workflow.notice|e }}</p>
+                    <p class="mb-3"><strong>{{ home.workflow.summary|e }}</strong></p>
+                    <p class="mb-4">{{ home.workflow.notice|e }}</p>
                     <div class="universal-btn-wrapper element-anime-opacity-js">
                         <a class="crumina-button button--dark button--l" href="{{ service_links.case|e }}">{{ home.workflow.cta|e }}</a>
                     </div>
@@ -85,6 +86,9 @@
                 <div class="col-md-4 col-sm-12 mb-3 element-anime-fadeInUp-js">
                     <h3 class="h5">{{ reason.title|e }}</h3>
                     <p>{{ reason.body|e }}</p>
+                    {% if reason.notes_intro is defined %}
+                    <p class="mt-3">{{ reason.notes_intro|e }} <a href="{{ site_brand.company_notes_url|e }}">company-notes.com</a></p>
+                    {% endif %}
                 </div>
                 {% endfor %}
             </div>
@@ -101,8 +105,6 @@
                     <header class="crumina-module crumina-heading mb-5 align-center">
                         <h2 class="heading-title element-anime-fadeInUp-js">{{ home.engagement.title|e }}</h2>
                         <div class="heading-decoration element-anime-fadeInUp-js"></div>
-                        <p class="heading-text element-anime-fadeInUp-js">{{ home.engagement.lead|e }}</p>
-                        <p class="heading-text element-anime-fadeInUp-js">{{ home.engagement.cost_note|e }}</p>
                     </header>
                 </div>
             </div>
@@ -120,6 +122,12 @@
                                 {{ offer.detail|e }}
                                 {% for outcome in offer.outcomes %}<br/>✓ {{ outcome|e }}{% endfor %}
                             </p>
+                            {% if offer.benefit is defined %}
+                            <p class="mt-3 mb-3 pricing-benefit">{{ offer.benefit|e }}</p>
+                            {% endif %}
+                            {% if offer.payment is defined %}
+                            <p class="mb-4 pricing-payment"><strong>{{ offer.payment|e }}</strong></p>
+                            {% endif %}
                             <a class="crumina-button button--dark button--l" href="#contact">{{ offer.cta|e }}</a>
                         </div>
                     </div>
@@ -136,7 +144,7 @@
                 <div class="heading-decoration element-anime-fadeInUp-js"></div>
                 <p class="heading-text element-anime-fadeInUp-js">{{ home.consultation.body|e }}</p>
             </header>
-            <div class="universal-btn-wrapper align-center element-anime-opacity-js">
+            <div class="universal-btn-wrapper element-anime-opacity-js ai-consultation-action">
                 <a class="crumina-button button--dark button--l" href="#contact">{{ home.consultation.cta|e }}</a>
             </div>
         </div>
