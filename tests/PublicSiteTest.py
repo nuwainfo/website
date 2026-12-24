@@ -57,6 +57,8 @@ class PublicSiteTest(BrowserTestBase):
         self.assertIn('每年有機會省下數萬元', cards[1].text)
         self.assertIn('每月費用低約 74%', cards[2].text)
         self.assertIn('以月薪 NT$50,000 為例', cards[2].text)
+        self.assertEqual('有機會省下數萬元', cards[1].find_element(By.CSS_SELECTOR, '.pricing-benefit strong').text)
+        self.assertEqual('每月費用低約 74%', cards[2].find_element(By.CSS_SELECTOR, '.pricing-benefit strong').text)
 
         notes = pricing.find_element(By.CSS_SELECTOR, '.pricing-notes')
         self.assertEqual('初始導入會事先約定成果與費用，分階段付款，驗收後再付尾款。',
@@ -166,8 +168,9 @@ class PublicSiteTest(BrowserTestBase):
     def testHomepageExplainsAssistantAndLinksDirectlyToPublication(self):
         self.browser.get(self.baseURL + '/zh-hant/')
         card = self.browser.find_element(By.XPATH, '//h3[text()="企業 AI 助理"]/..')
-        self.assertEqual('讓一個人，也能發揮一個團隊的力量。',
-                         card.find_element(By.CSS_SELECTOR, '.ai-card-subtitle').get_attribute('textContent'))
+        subtitle = card.find_element(By.CSS_SELECTOR, '.ai-card-subtitle')
+        self.assertEqual('讓一個人，也能發揮一個團隊的力量。', subtitle.get_attribute('textContent'))
+        self.assertEqual('400', subtitle.value_of_css_property('font-weight'))
         publication = self.browser.find_element(By.CSS_SELECTOR, '#company-notes a.ai-notes-link')
         self.assertEqual('獨立技術刊物 一人公司 × AI 團隊', publication.get_attribute('textContent'))
         self.assertEqual('https://company-notes.com/', publication.get_dom_attribute('href'))
@@ -704,8 +707,8 @@ class PublicSiteTest(BrowserTestBase):
                 self.browser.get(service + 'ai-work-applications/')
                 points = self.wait.until(EC.visibility_of_element_located(
                     (By.CSS_SELECTOR, 'main section .crumina-list')))
-                self.assertIn(savings, points.text)
-                self.assertIn(marketing, points.text)
+                highlights = [item.text for item in points.find_elements(By.TAG_NAME, 'strong')]
+                self.assertEqual([savings, marketing], highlights)
 
                 self.browser.get(service + 'it-infrastructure/')
                 cards = self.wait.until(EC.visibility_of_element_located((By.ID, 'infrastructure')))
@@ -717,8 +720,10 @@ class PublicSiteTest(BrowserTestBase):
                 self.browser.get(service + 'enterprise-ai-assistant/')
                 main = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, 'main.service-page')))
                 self.assertIn(headline, main.text)
-                self.assertIn('Rakazo', main.text)
-                self.assertIn('Grok Bot', main.text)
+                for platform, url in (('Rakazo', 'https://rakazo.com/'), ('Grok Bot', 'https://grok.com/product/bot')):
+                    link = main.find_element(By.LINK_TEXT, platform)
+                    self.assertEqual(url, link.get_dom_attribute('href'))
+                    self.assertEqual(platform, link.find_element(By.TAG_NAME, 'strong').text)
                 research = main.find_element(By.CSS_SELECTOR, 'a[href="https://company-notes.com/blog/ai-team-platform-selection/"]')
                 self.assertTrue(research.is_displayed())
 

@@ -1,4 +1,5 @@
 {% extends "page.html" %}
+{% from "inline-copy.html" import inlineCopy %}
 
 {% block main %}
 <main class="ai-homepage" id="ai-homepage">
@@ -126,7 +127,7 @@
                                 {% for outcome in offer.outcomes %}<br/>✓ {{ outcome|e }}{% endfor %}
                             </p>
                             {% if offer.benefit is defined %}
-                            <p class="pricing-benefit">{{ offer.benefit|e }}</p>
+                            <p class="pricing-benefit">{{ inlineCopy(offer.benefit) }}</p>
                             {% endif %}
                             <a class="crumina-button button--dark button--l" href="#contact" aria-haspopup="dialog">{{ offer.cta|e }}</a>
                         </div>
