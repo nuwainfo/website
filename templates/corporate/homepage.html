@@ -40,10 +40,7 @@
                         </div>
                         <div class="info-box-content">
                             <h3 class="h5 info-box-title font-weight-normal">{{ card.title|e }}</h3>
-                            {% if card.subtitle is defined %}
-                            <h4 class="h6 ai-card-subtitle">{{ card.subtitle|e }}</h4>
-                            {% endif %}
-                            <p class="info-box-text">{{ card.body|e }}</p>
+                            <p class="info-box-text">{% if card.subtitle is defined %}<span class="ai-card-subtitle">{{ card.subtitle|e }}</span> {% endif %}{{ card.body|e }}</p>
                         </div>
                     </div>
                 </div>

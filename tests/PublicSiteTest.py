@@ -171,6 +171,10 @@ class PublicSiteTest(BrowserTestBase):
         subtitle = card.find_element(By.CSS_SELECTOR, '.ai-card-subtitle')
         self.assertEqual('讓一個人，也能發揮一個團隊的力量。', subtitle.get_attribute('textContent'))
         self.assertEqual('400', subtitle.value_of_css_property('font-weight'))
+        self.assertEqual('inline', subtitle.value_of_css_property('display'))
+        paragraph = card.find_element(By.CSS_SELECTOR, 'p.info-box-text')
+        self.assertIn('讓一個人，也能發揮一個團隊的力量。 為您的公司建立', paragraph.get_attribute('textContent'))
+
         publication = self.browser.find_element(By.CSS_SELECTOR, '#company-notes a.ai-notes-link')
         self.assertEqual('獨立技術刊物 一人公司 × AI 團隊', publication.get_attribute('textContent'))
         self.assertEqual('https://company-notes.com/', publication.get_dom_attribute('href'))
@@ -709,6 +713,11 @@ class PublicSiteTest(BrowserTestBase):
                     (By.CSS_SELECTOR, 'main section .crumina-list')))
                 highlights = [item.text for item in points.find_elements(By.TAG_NAME, 'strong')]
                 self.assertEqual([savings, marketing], highlights)
+                for item in points.find_elements(By.TAG_NAME, 'strong'):
+                    copy = item.find_element(By.XPATH, '..')
+                    self.assertEqual('span', copy.tag_name)
+                    self.assertTrue(copy.text.startswith(item.text))
+                    self.assertEqual('inline', item.value_of_css_property('display'))
 
                 self.browser.get(service + 'it-infrastructure/')
                 cards = self.wait.until(EC.visibility_of_element_located((By.ID, 'infrastructure')))
