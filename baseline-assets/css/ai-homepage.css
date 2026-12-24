@@ -83,15 +83,38 @@
     max-width: 100%;
 }
 
-/* Keep the portrait illustration inside the original centered slide footprint. */
+/* Preserve the illustration aspect ratio and the shared carousel height. */
 .ai-home-slider .bg-yellow-themes .slider-thumb img {
     max-width: min(100%, 460px);
+}
+
+#consultation .ai-consultation-action {
+    display: flex;
+    justify-content: center;
+}
+
+.ai-homepage .pricing-benefit,
+.ai-homepage .pricing-payment {
+    line-height: 1.65;
 }
 
 /* Let the translated navigation labels reserve their own height. */
 @media (min-width: 769px) {
     .ai-home-slider .swiper-slide {
         padding-bottom: 12px;
+    }
+
+    /* Use the full-width yellow canvas for a side-by-side composition. */
+    .ai-home-slider .bg-yellow-themes .col-12.align-center {
+        align-items: center;
+        display: grid;
+        gap: 2rem;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        text-align: left;
+    }
+
+    .ai-home-slider .bg-yellow-themes .slider-thumb {
+        text-align: center;
     }
 
     .ai-home-slider .main-slider-slides {

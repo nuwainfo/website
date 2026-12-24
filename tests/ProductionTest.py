@@ -42,6 +42,18 @@ class ProductionTest(TestCase):
                 self.assertTrue(page.select_one(f'link[href="/static/css/ai-homepage.css?v={homepageVersion}"]'),
                                 f'{locale} returning readers must receive the current homepage stylesheet')
 
+                meta = {tag['property']: tag['content'] for tag in page.select('meta[property^="og:"]')}
+                self.assertEqual(page.title.text, meta['og:title'])
+                self.assertEqual(page.select_one('meta[name="description"]')['content'], meta['og:description'])
+                self.assertEqual(page.select_one('link[rel="canonical"]')['href'], meta['og:url'])
+                self.assertEqual('website', meta['og:type'])
+
+                download = page.select_one('#contact a[download]')
+                self.assertEqual('https://www.nuwainfo.com' + download['href'], meta['og:image'])
+                brochure = site / download['href'].lstrip('/')
+                self.assertEqual((root / 'content/assets' / brochure.name).read_bytes(), brochure.read_bytes())
+                self.assertNotIn('rtl.min.css', str(page.head))
+
             analytics = PublicAnalytics(fixture, NuwaSiteConfig(fixture))
             for locale in ('zh-hant', 'en', 'zh-hans'):
                 for route in ('index.html', 'service/implementation-case/index.html', 'blog/index.html',

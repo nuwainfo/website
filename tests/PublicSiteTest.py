@@ -43,6 +43,12 @@ class PublicSiteTest(BrowserTestBase):
             details = card.find_element(By.CSS_SELECTOR, '.rate + p').text.splitlines()
             self.assertEqual(features, tuple(line.removeprefix('✓ ') for line in details[1:]))
 
+        self.assertIn('每年有機會省下數萬元', cards[1].text)
+        self.assertIn('驗收後再付尾款', cards[1].text)
+        self.assertIn('每月費用低約 74%', cards[2].text)
+        self.assertIn('以月薪 NT$50,000 為例', cards[2].text)
+        self.assertIn('第三方軟體及訂閱費另計', pricing.text)
+
         self.assertFalse(pricing.find_elements(By.CSS_SELECTOR, '.pricing-price, [data-purchase-plan]'))
         for selector in ('.login-block', '.navigation-shop-cart-wrapper', '.w-login'):
             self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, selector), selector)
@@ -70,7 +76,7 @@ class PublicSiteTest(BrowserTestBase):
             ('01-slide.svg', '小公司也能用更少的人力，成就更多的事。', '#contact'),
             ('02-slide.svg', 'AI 可以幫我的公司做什麼？', '/zh-hant/service/ai-work-applications/'),
             ('03-slide.svg', '為您的企業打好 AI 時代的資訊基礎。', '/zh-hant/service/it-infrastructure/'),
-            ('18-smm-details.svg', '以前想做的事，現在終於做得到了。', '/zh-hant/service/ai-work-applications/'),
+            ('18-smm-details.svg', '一直想做的事，終於做到了！', '/zh-hant/service/ai-work-applications/'),
             ('05-slide.svg', '您負責經營公司，我們負責讓 AI 為您工作。', '#pricing'),
         )
         for tab, (art, title, destination) in zip(tabs, slides, strict=True):
@@ -91,6 +97,9 @@ class PublicSiteTest(BrowserTestBase):
                 self.browser.get(home)
                 workflow = self.browser.find_element(By.ID, 'workflow')
                 self.assertEqual(4, len(workflow.find_elements(By.CSS_SELECTOR, 'ol li')))
+                summary = workflow.find_element(By.CSS_SELECTOR, 'p strong')
+                self.assertTrue(summary.get_attribute('textContent').strip())
+
                 action = workflow.find_element(By.CSS_SELECTOR, 'a.crumina-button')
                 self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', action)
                 self.wait.until(EC.element_to_be_clickable(action)).click()
@@ -105,13 +114,17 @@ class PublicSiteTest(BrowserTestBase):
                 self.assertTrue(self.browser.find_element(By.CSS_SELECTOR,
                                 '#contact a[href="mailto:service@nuwainfo.com"]').is_displayed())
 
+                brochure = self.browser.find_element(By.CSS_SELECTOR, '#contact a[download]')
+                self.assertEqual('/assets/nuwa-ai-services-dm-zh-hant.png',
+                                 brochure.get_dom_attribute('href'))
+
     def testHomepageReaderCanExploreWaysToReduceITSpending(self):
         editions = (
-            ('zh-hant', '降低營運成本', '資訊基礎建設與成本優化', '固定支出',
+            ('zh-hant', '降低營運成本', '資訊基礎建設與成本優化', '主機及維護費',
              '讓資訊預算發揮更大的價值', '降低主機、資料庫及系統維護費用'),
-            ('en', 'lower operating costs', 'IT infrastructure and cost optimization', 'recurring expenses',
+            ('en', 'lower operating costs', 'IT infrastructure and cost optimization', 'hosting and maintenance costs',
              'Get more value from your IT budget', 'reduce hosting, database and system maintenance costs'),
-            ('zh-hans', '降低运营成本', '信息化基础设施与成本优化', '固定支出',
+            ('zh-hans', '降低运营成本', '信息化基础设施与成本优化', '主机及维护费用',
              '让信息化预算发挥更大的价值', '降低主机、数据库和系统维护费用'),
         )
         for locale, operating, serviceTitle, recurring, budget, hosting in editions:
@@ -125,11 +138,14 @@ class PublicSiteTest(BrowserTestBase):
 
                 tabs = self.wait.until(EC.presence_of_all_elements_located(
                     (By.CSS_SELECTOR, '.main-slider-slides-wrap .slides-item')))
+                tabs[1].click()
+                slide = self.wait.until(EC.visibility_of_element_located(
+                    (By.CSS_SELECTOR, '.swiper-slide.swiper-slide-active .slider-content-text')))
+                self.assertIn(operating, slide.text)
+
                 tabs[2].click()
                 action = self.wait.until(EC.element_to_be_clickable(
                     (By.CSS_SELECTOR, '.swiper-slide-active a[href$="/it-infrastructure/"]')))
-                slide = self.browser.find_element(By.CSS_SELECTOR, '.swiper-slide.swiper-slide-active')
-                self.assertIn(operating, slide.find_element(By.CSS_SELECTOR, '.slider-content-text').text)
                 self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', action)
                 action.click()
                 self.wait.until(EC.url_to_be(home + 'service/it-infrastructure/'))
@@ -361,11 +377,12 @@ class PublicSiteTest(BrowserTestBase):
                       'service/ai-work-applications/', 'service/it-infrastructure/',
                       'service/enterprise-ai-assistant/', 'service/ai-team-automation/',
                       'service/implementation-case/', '#pricing')
-            contact = ('#footer-contact-details', 'https://company-notes.com/', 'mailto:service@nuwainfo.com',
+            contact = ('/assets/nuwa-ai-services-dm-zh-hant.png', 'https://company-notes.com/', 'mailto:service@nuwainfo.com',
                        'tel:+886229031069', 'https://line.me/ti/p/dQdCsw9Tz5')
             anchors = footer.find_elements(By.CSS_SELECTOR, 'a[href]')
             hrefs = {link.get_dom_attribute('href') for link in anchors}
             self.assertTrue({f'/{locale}/{route}' for route in routes}.union(contact).issubset(hrefs))
+            self.assertTrue(footer.find_element(By.CSS_SELECTOR, 'a[download][href$="nuwa-ai-services-dm-zh-hant.png"]'))
 
         service = self.browser.find_element(By.CSS_SELECTOR, '#site-footer a[href="/en/service/ai-work-applications/"]')
         self.browser.execute_script('window.scrollTo(0, document.documentElement.scrollHeight)')

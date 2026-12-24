@@ -41,7 +41,13 @@
 <script src="/static/js/FixTemplate.js"></script>
 <meta content="The template was modified by Nuwainfo.com" name="comment"/>
 <meta content="{% if home is defined %}{{ home.page_description|e }}{% elif service is defined %}{{ service.description|e }}{% elif page_description is defined %}{{ page_description|e }}{% endif %}" name="description"/>
-<meta charset="utf-8"/>
+{% if home is defined %}<meta property="og:type" content="website"/>
+<meta property="og:title" content="{{ home.page_title|e }}"/>
+<meta property="og:description" content="{{ home.page_description|e }}"/>
+<meta property="og:url" content="{{ home_url|e }}"/>
+<meta property="og:image" content="{{ home_share_image|e }}"/>
+<meta property="og:image:type" content="image/png"/>
+{% endif %}<meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport"/>
 <!-- bootstrap 4.3.1 -->
 <link href="/static/css/vendors/Bootstrap/bootstrap.min.css" rel="stylesheet"/>
@@ -62,8 +68,6 @@
 {% endif %}{% if page.stylesheet is defined %}<link href="{{ page.stylesheet|e }}" rel="stylesheet"/>
 {% endif %}<!-- IE11 Support -->
 <script>window.MSInputMethodContext && document.documentMode && document.write('<script src="/static/js/ie11CustomProperties.js"><\x2fscript>');</script>
-<!-- styles for RTL -->
-<!--<link rel="stylesheet" type="text/css" href="css/rtl.min.css">-->
 {% if variant in (1,) %}<title>{% if page_title is defined and page_title %}{{ page_title|e }}{% else %}{% endif %}</title>
 {% elif variant in (2,) %}<title>{% if page_title is defined and page_title %}{{ page_title|e }}{% else %}Nuwa Information| About our agency{% endif %}</title>
 {% elif variant in (3,) %}<title>{% if page_title is defined and page_title %}{{ page_title|e }}{% else %}Nuwa Information | Home{% endif %}</title>

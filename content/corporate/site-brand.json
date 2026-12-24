@@ -24,5 +24,9 @@
   "copyright_year": 2026,
   "team_label": "您的外部 AI 資訊團隊",
   "menu_intro": "具備軟體開發、系統整合與資訊基礎架構的專業能力。從現成工具到客製開發，都能依企業的實際需求提供協助。",
-  "contact_label": "聯絡女媧"
+  "contact_label": "聯絡女媧",
+  "brochure": {
+    "url": "/assets/nuwa-ai-services-dm-zh-hant.png",
+    "label": "下載服務 DM"
+  }
 }
