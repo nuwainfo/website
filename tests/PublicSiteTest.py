@@ -691,6 +691,46 @@ class PublicSiteTest(BrowserTestBase):
         self.wait.until(EC.url_to_be(self.baseURL + '/zh-hant/service/ai-work-applications/'))
         self.assertEqual(4, len(self.browser.find_elements(By.CSS_SELECTOR, '#applications .info-box-title')))
 
+    def testServiceReaderCanEvaluateAIApplicationsAndPlatformOptions(self):
+        editions = (
+            ('zh-hant', '節省大量時間', '創造更多業務機會', '知識管理', 'AI 自動化團隊', '讓一個人，也能發揮一個團隊的力量。'),
+            ('en', 'Save time', 'Create more business opportunities', 'knowledge management', 'AI-powered automation teams',
+             'Give one person the power of a whole team.'),
+            ('zh-hans', '节省大量时间', '创造更多业务机会', '知识管理', 'AI 自动化团队', '让一个人，也能发挥一个团队的力量。'),
+        )
+        for locale, savings, marketing, knowledge, foundation, headline in editions:
+            with self.subTest(locale=locale):
+                service = self.baseURL + f'/{locale}/service/'
+                self.browser.get(service + 'ai-work-applications/')
+                points = self.wait.until(EC.visibility_of_element_located(
+                    (By.CSS_SELECTOR, 'main section .crumina-list')))
+                self.assertIn(savings, points.text)
+                self.assertIn(marketing, points.text)
+
+                self.browser.get(service + 'it-infrastructure/')
+                cards = self.wait.until(EC.visibility_of_element_located((By.ID, 'infrastructure')))
+                self.assertIn(knowledge, cards.text)
+                self.assertIn('ERP', cards.text)
+                self.assertIn(foundation, cards.text)
+                self.assertRegex(cards.text, r'[（(]MCP[）)]')
+
+                self.browser.get(service + 'enterprise-ai-assistant/')
+                main = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, 'main.service-page')))
+                self.assertIn(headline, main.text)
+                self.assertIn('Rakazo', main.text)
+                self.assertIn('Grok Bot', main.text)
+                research = main.find_element(By.CSS_SELECTOR, 'a[href="https://company-notes.com/blog/ai-team-platform-selection/"]')
+                self.assertTrue(research.is_displayed())
+
+                sections = main.find_elements(By.CSS_SELECTOR, 'section')
+                self.assertEqual('assistant-managed', sections[-1].get_dom_attribute('id'))
+                action = sections[-1].find_element(By.CSS_SELECTOR, 'a[aria-haspopup="dialog"]')
+                action.click()
+                self.wait.until(EC.visibility_of_element_located((By.ID, 'consultation-dialog')))
+                self.assertEqual(service + 'enterprise-ai-assistant/', self.browser.current_url)
+                action = self.browser.find_element(By.CSS_SELECTOR, '#consultation-dialog button')
+                action.click()
+
     def testReaderCanOpenLocalizedServicesWithoutBrokenImages(self):
         for locale, expected in (('zh-hant', '打造專屬於企業的 AI 助理'),
                                  ('en', 'Build an AI assistant for your business'),

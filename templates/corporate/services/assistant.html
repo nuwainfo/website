@@ -16,8 +16,7 @@
     <div class="container">
         <div class="col-lg-8 col-md-10 col-sm-12 m-auto">
             {{ paragraphs(service.intro.paragraphs) }}
-            {{ heading(service.managed.title, service.managed.body, "mt-4 mb-4") }}
-            <p>{{ button() }}</p>
+            <p class="mt-3"><a href="{{ service.intro.research.url|e }}"><strong>{{ service.intro.research.label|e }} ↗</strong></a></p>
         </div>
     </div>
 </section>
@@ -44,6 +43,15 @@
         {{ heading(tr('企業既有工具與專屬系統整合'), '', 'align-center mb-5') }}
         {{ cardRow(service.tools, 6) }}
         <p class="align-center"><a href="{{ service_links.team|e }}">{{ tr('接著看 AI 助理如何與人員分工')|e }}</a></p>
-        {{ more() }}
+        {{ more(false) }}
+    </div>
+</section>
+
+<section class="large-padding bg-grey-theme" id="assistant-managed">
+    <div class="container">
+        <div class="col-lg-8 col-md-10 col-sm-12 m-auto">
+            {{ heading(service.managed.title, service.managed.body, "mb-4") }}
+            <p>{{ button() }}</p>
+        </div>
     </div>
 </section>
