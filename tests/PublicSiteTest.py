@@ -635,7 +635,7 @@ class PublicSiteTest(BrowserTestBase):
         self.assertEqual(6, len(self.browser.find_elements(By.CSS_SELECTOR, '#case-team .service-info-card')))
 
         brief, results = self.browser.find_elements(By.CSS_SELECTOR, '#case-review article')
-        self.assertIn('Google 試算表、Trello、ERP', self.browser.find_element(By.ID, 'case-workflow').text)
+        self.assertIn('工作卡就是專案管理系統裡的工單', self.browser.find_element(By.ID, 'case-workflow').text)
         self.assertIn('我們也會幫您導入', self.browser.find_element(By.ID, 'case-workflow').text)
         self.assertIn('今天下午交給您看，可以開始嗎', brief.text)
         self.assertIn('當天下午收到成果', results.text)
@@ -651,6 +651,11 @@ class PublicSiteTest(BrowserTestBase):
         self.assertIn('下一場春酒', order.text)
         order.find_element(By.TAG_NAME, 'summary').click()
         self.assertIn('最後報價', order.text)
+        self.assertEqual(['客戶來源：', '發布紀錄：', '接案紀錄：'],
+                         [e.text for e in order.find_elements(By.CSS_SELECTOR, 'details p strong')])
+        self.assertEqual('FastFileLink（快檔連結）', order.find_element(
+            By.CSS_SELECTOR, 'a[href="https://fastfilelink.com/"]').text)
+        self.assertEqual(4, len(self.browser.find_elements(By.CSS_SELECTOR, '#case-method li p + p')))
         self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, 'main .counter-value, main [data-percent]'))
 
     def testOverviewReaderCanExploreTheAutomationArchitectureAndNextSteps(self):
