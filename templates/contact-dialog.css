@@ -1,7 +1,6 @@
 /* The corporate consultation actions open a small, accessible native dialog. */
 html.nuwa-contact-open {
     overflow: hidden;
-    scrollbar-gutter: stable;
 }
 
 .nuwa-contact-dialog:not([open]) {
