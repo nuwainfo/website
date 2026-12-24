@@ -1,8 +1,16 @@
 <section class="large-padding" id="case-challenge">
     <div class="container">
-        <div class="row">
-            <div class="col-lg-6 col-md-6 col-sm-12">{{ heading(service.challenge.title) }}</div>
-            <div class="col-lg-6 col-md-6 col-sm-12">{{ paragraphs(service.challenge.paragraphs) }}</div>
+        <div class="row align-items-center">
+            <div class="col-lg-6 col-md-6 col-sm-12">
+                {{ heading(service.challenge.title) }}
+                {{ paragraphs(service.challenge.paragraphs) }}
+            </div>
+            <div class="col-lg-6 col-md-6 col-sm-12">
+                <figure class="case-request">
+                    <figcaption>{{ service.challenge.speaker|e }}</figcaption>
+                    <p class="h5">{{ service.challenge.request|e }}</p>
+                </figure>
+            </div>
         </div>
     </div>
 </section>

@@ -69,7 +69,8 @@
     scroll-margin-top: 7rem;
 }
 
-.ai-homepage #company-notes .crumina-button {
+.ai-homepage :is(#company-notes, #workflow) .crumina-button {
+    max-width: 100%;
     text-align: center;
     white-space: normal;
 }

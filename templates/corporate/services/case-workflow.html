@@ -10,17 +10,37 @@
                 <li class="service-workflow-step service-workflow-step--{{ step.role|e }}">
                     <span class="service-workflow-role">{{ loop.index }} · {{ step.actor|e }}</span>
                     <strong>{{ step.label|e }}</strong>
-                    {% if step.revision is defined %}
-                    <p class="service-workflow-revision">{{ step.revision|e }}</p>
+                    {% if not loop.last %}
+                    <svg class="service-workflow-arrow" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 12h18m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
                     {% endif %}
-                    {% if not loop.last %}<span class="service-workflow-arrow" aria-hidden="true"></span>{% endif %}
                 </li>
                 {% endfor %}
             </ol>
         </figure>
-        <aside class="service-operation mt-4" aria-labelledby="case-review-title">
-            <h3 id="case-review-title" class="h5">{{ service.workflow.review_title|e }}</h3>
-            {{ paragraphs(service.workflow.review) }}
-        </aside>
+    </div>
+</section>
+
+<section class="medium-padding" id="case-team">
+    <div class="container">
+        {{ heading(service.workflow.team_title, service.workflow.team_intro, 'mb-4') }}
+        {{ cardRow(service.workflow.team, 4, 'info-box--style-icon-top') }}
+    </div>
+</section>
+
+<section class="medium-padding bg-grey-theme" id="case-review" aria-labelledby="case-review-title">
+    <div class="container">
+        <h2 id="case-review-title" class="heading-title mb-4">{{ service.workflow.review_title|e }}</h2>
+        <div class="row">
+            {% for card in service.workflow.cards %}
+            <div class="col-lg-6 mb-4">
+                <article class="service-operation">
+                    <h3 class="h5">{{ card.title|e }}</h3>
+                    {{ paragraphs(card['items']) }}
+                </article>
+            </div>
+            {% endfor %}
+        </div>
     </div>
 </section>

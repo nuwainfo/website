@@ -620,19 +620,16 @@ class PublicSiteTest(BrowserTestBase):
         self.assertEqual(['買家找得到嗎？', '想了解產品嗎？', '帶來哪些詢問？', '能持續更新嗎？'],
                          [outcome.text for outcome in outcomes])
         flowHeading = self.browser.find_element(By.ID, 'case-workflow-heading')
-        self.assertEqual('交辦一次，AI 團隊怎麼把指南做到上線？', flowHeading.text)
+        self.assertEqual('每個人都有一位 AI 秘書', flowHeading.text)
         steps = self.browser.find_elements(By.CSS_SELECTOR, '#case-workflow ol li')
-        self.assertEqual(8, len(steps))
-        self.assertIn('建立工作卡', steps[1].text)
-        self.assertIn('再送主管審核', steps[5].text)
-        self.assertIn('依核准版本發布', steps[6].text)
-        self.assertIn('追蹤詢問', steps[-1].text)
-        review = self.browser.find_element(By.CSS_SELECTOR, '#case-workflow aside')
-        self.assertIn('濾網更換週期', review.text)
+        self.assertEqual(4, len(steps))
+        self.assertIn('點頭後秘書才派工', steps[1].text)
+        self.assertIn('核准後才發布', steps[3].text)
+        self.assertEqual(6, len(self.browser.find_elements(By.CSS_SELECTOR, '#case-team .service-info-card')))
 
-        roles = [step.find_element(By.CSS_SELECTOR, '.service-workflow-role').text for step in steps]
-        self.assertEqual(['老闆', 'AI 助理', 'AI 行銷企劃', 'AI 編輯', 'AI 網站助理', '主管', 'AI 網站助理', 'AI 助理'],
-                         [role.split(' · ', 1)[1] for role in roles])
+        brief, results = self.browser.find_elements(By.CSS_SELECTOR, '#case-review article')
+        self.assertIn('可以開始嗎', brief.text)
+        self.assertIn('三篇社群貼文', results.text)
         self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, 'main .counter-value, main [data-percent]'))
 
     def testOverviewReaderCanExploreTheAutomationArchitectureAndNextSteps(self):

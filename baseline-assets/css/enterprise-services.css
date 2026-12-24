@@ -225,37 +225,47 @@
     font-weight: 700;
 }
 
-.service-page .service-workflow-step--customer {
-    --workflow-accent: #128256;
-    --workflow-tint: #e7f6ee;
-    --workflow-label: #16583b;
-}
-
 .service-page .service-workflow-step--assistant {
     --workflow-accent: #6256bb;
     --workflow-tint: #eeebfb;
     --workflow-label: #373080;
 }
 
-.service-page :is(.service-workflow-step--review, .service-workflow-step--human) {
+.service-page .service-workflow-step--review {
     --workflow-accent: #ad7100;
     --workflow-tint: #fff3cb;
     --workflow-label: #674809;
 }
 
-.service-page .service-workflow-revision {
+.service-page .case-request {
     margin: 0;
-    color: #604710;
-    font-size: .9rem;
+    padding: 1.75rem;
+    border-radius: 1.5rem 1.5rem 1.5rem .25rem;
+    background: #eeebfb;
+    color: #373080;
+}
+
+.service-page .case-request p {
+    margin: .75rem 0 0;
+    line-height: 1.6;
+}
+
+.service-page #case-review article {
+    border-top: 4px solid #ad7100;
+    padding: 1.5rem;
+}
+
+.service-page #case-review article p:last-child {
+    color: #373080;
+    font-weight: 700;
 }
 
 .service-page .service-workflow-arrow {
     position: absolute;
-    width: 1.5rem;
     color: #4a5273;
-    font-size: 1.25rem;
-    line-height: 1;
-    text-align: center;
+    left: 50%;
+    top: calc(100% + 1rem);
+    transform: translate(-50%, -50%) rotate(90deg);
 }
 
 @media (min-width: 992px) {
@@ -263,50 +273,9 @@
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
-    .service-page .service-workflow-step:nth-child(5) { grid-area: 2 / 4; }
-    .service-page .service-workflow-step:nth-child(6) { grid-area: 2 / 3; }
-    .service-page .service-workflow-step:nth-child(7) { grid-area: 2 / 2; }
-    .service-page .service-workflow-step:nth-child(8) { grid-area: 2 / 1; }
-
-    .service-page .service-workflow-step:nth-child(-n+3) .service-workflow-arrow {
-        top: 50%;
-        right: -1.75rem;
-        transform: translateY(-50%);
-    }
-
-    .service-page .service-workflow-step:nth-child(-n+3) .service-workflow-arrow::before {
-        content: '→';
-    }
-
-    .service-page .service-workflow-step:nth-child(4) .service-workflow-arrow {
-        bottom: -1.75rem;
-        left: 50%;
-        transform: translateX(-50%);
-    }
-
-    .service-page .service-workflow-step:nth-child(4) .service-workflow-arrow::before {
-        content: '↓';
-    }
-
-    .service-page .service-workflow-step:nth-child(n+5) .service-workflow-arrow {
-        top: 50%;
-        left: -1.75rem;
-        transform: translateY(-50%);
-    }
-
-    .service-page .service-workflow-step:nth-child(n+5) .service-workflow-arrow::before {
-        content: '←';
-    }
-}
-
-@media (max-width: 991.98px) {
     .service-page .service-workflow-arrow {
-        bottom: -1.75rem;
-        left: 50%;
-        transform: translateX(-50%);
-    }
-
-    .service-page .service-workflow-arrow::before {
-        content: '↓';
+        left: calc(100% + 1rem);
+        top: 50%;
+        transform: translate(-50%, -50%);
     }
 }
