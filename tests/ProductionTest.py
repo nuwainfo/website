@@ -99,6 +99,12 @@ class ProductionTest(TestCase):
                     self.assertIsNone(edition.select_one('meta[name="robots"]'))
                     self.assertIn(canonical, locations)
 
+                    dialogs = edition.select('dialog#consultation-dialog')
+                    self.assertEqual(1, len(dialogs))
+                    self.assertFalse(dialogs[0].has_attr('open'))
+                    self.assertTrue(edition.select('a[href="#contact"][aria-haspopup="dialog"]'))
+                    self.assertFalse(edition.select('a[href$="/#contact"]'))
+
             fallback = BeautifulSoup((site / 'en/blog/fixture-article-1/index.html').read_text(encoding='utf-8'),
                                      'html.parser')
             self.assertEqual('https://www.nuwainfo.com/zh-hant/blog/fixture-article-1/',

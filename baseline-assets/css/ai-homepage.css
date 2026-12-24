@@ -97,9 +97,49 @@
     justify-content: center;
 }
 
-.ai-homepage .pricing-benefit,
-.ai-homepage .pricing-payment {
-    line-height: 1.65;
+.ai-homepage .ai-card-subtitle {
+    margin: 4px 0 10px;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.ai-homepage .ai-notes-link {
+    color: #1759a7;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.ai-homepage #pricing .pricing-tables-item-standard {
+    padding: 26px 28px;
+}
+
+.ai-homepage #pricing .main-pricing-content > * {
+    margin-bottom: 16px;
+}
+
+.ai-homepage #pricing .main-pricing-content > *:last-child {
+    margin-bottom: 0;
+}
+
+.ai-homepage #pricing .pricing-benefit {
+    line-height: 1.6;
+}
+
+.ai-homepage #pricing .pricing-notes {
+    margin: 18px 0 0;
+    padding: 12px 16px;
+    border-radius: 5px;
+    background: #e1f3ef;
+    color: #164f46;
+}
+
+.ai-homepage #pricing .pricing-notes p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.ai-homepage #pricing .pricing-notes p + p {
+    margin-top: 8px;
 }
 
 /* Keep side-by-side pricing cards aligned when the plan details differ in length. */
@@ -116,7 +156,7 @@
     }
 
     .ai-homepage #pricing .pricing-thumb {
-        width: 100px;
+        width: 90px;
     }
 
     .ai-homepage #pricing .main-pricing-content .crumina-button {

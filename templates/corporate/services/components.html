@@ -28,8 +28,8 @@
 </ul>
 {% endmacro %}
 
-{% macro button(label=tr('預約 30 分鐘免費諮詢'), href='/zh-hant/#contact', theme='dark', size='l') %}
-<a class="crumina-button button--{{ theme|e }} button--{{ size|e }}" href="{{ href|e }}">{{ label|e }}</a>
+{% macro button(label=tr('預約 30 分鐘免費諮詢'), href='#contact', theme='dark', size='l') %}
+<a class="crumina-button button--{{ theme|e }} button--{{ size|e }}" href="{{ href|e }}"{% if href == '#contact' %} aria-haspopup="dialog"{% endif %}>{{ label|e }}</a>
 {% endmacro %}
 
 {% macro destination(item) -%}

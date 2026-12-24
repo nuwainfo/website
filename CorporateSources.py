@@ -36,8 +36,9 @@ class CorporateSources:
 
         stylesheet = self.site / 'static/css/MyStyle.css'
         with stylesheet.open('a', encoding='utf-8') as stream:
-            css = (self.root / 'templates/blog-articles.css').read_text(encoding='utf-8')
-            stream.write('\n' + css)
+            for name in ('blog-articles.css', 'contact-dialog.css'):
+                css = (self.root / 'templates' / name).read_text(encoding='utf-8')
+                stream.write('\n' + css)
 
         self.styleVersion = self._stylesheetVersion(stylesheet)
         self.homepageStyleVersion = self._stylesheetVersion(self.site / 'static/css/ai-homepage.css')

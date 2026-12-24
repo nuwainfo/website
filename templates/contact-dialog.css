@@ -1,0 +1,117 @@
+/* The corporate consultation actions open a small, accessible native dialog. */
+html.nuwa-contact-open {
+    overflow: hidden;
+}
+
+.nuwa-contact-dialog:not([open]) {
+    display: none;
+}
+
+.nuwa-contact-dialog {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    width: min(430px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    overflow: auto;
+    margin: auto;
+    padding: 30px 28px 24px;
+    border: 0;
+    border-radius: 6px;
+    background: #fff;
+    color: #19252d;
+    box-shadow: 0 16px 42px rgba(0, 0, 0, .25);
+    font-size: 1rem;
+    line-height: 1.55;
+    text-align: left;
+}
+
+.nuwa-contact-dialog::backdrop {
+    background: rgba(25, 37, 45, .65);
+}
+
+.nuwa-contact-dialog #consultation-dialog-title {
+    margin: 0 20px 12px 0;
+    font-size: 1.35rem;
+    line-height: 1.4;
+}
+
+.nuwa-contact-dialog .heading-decoration {
+    margin: 0 0 20px;
+}
+
+.nuwa-contact-dialog-close {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    color: #19252d;
+    cursor: pointer;
+    font-size: 1.75rem;
+    line-height: 1;
+}
+
+.nuwa-contact-dialog .nuwa-contact-channels {
+    display: grid;
+    gap: 0;
+    margin: 18px 0;
+}
+
+.nuwa-contact-channels > div {
+    display: grid;
+    grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr);
+    gap: 10px;
+    align-items: center;
+    padding: 11px 0;
+    border-top: 1px solid #dce2e5;
+}
+
+.nuwa-contact-channels dt,
+.nuwa-contact-channels dd {
+    margin: 0;
+}
+
+.nuwa-contact-channels a {
+    color: #1759a7;
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+}
+
+.nuwa-contact-dialog :is(a, button):focus-visible {
+    outline: 2px solid #1759a7;
+    outline-offset: 3px;
+}
+
+.nuwa-contact-brochure {
+    margin: 0 0 18px;
+}
+
+.nuwa-contact-brochure a {
+    display: block;
+    border: 1px solid #1759a7;
+    border-radius: 4px;
+    padding: 10px 12px;
+    color: #1759a7;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+}
+
+.nuwa-contact-brochure a:hover {
+    background: #edf4fa;
+}
+
+.nuwa-contact-details {
+    padding-top: 10px;
+    border-top: 1px solid #dce2e5;
+    font-size: .875rem;
+}
+
+.nuwa-contact-details p {
+    margin: 0 0 8px;
+}
