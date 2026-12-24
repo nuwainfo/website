@@ -173,7 +173,7 @@ class PublicSiteTest(BrowserTestBase):
                     self.assertTrue(self.browser.execute_script(
                         'const hero = arguments[0], art = arguments[1], '
                         'title = hero.querySelector(".slider-content-title");'
-                        'return art.getBoundingClientRect().width <= 460.5 && '
+                        'return art.getBoundingClientRect().width <= 550.5 && '
                         'title.getBoundingClientRect().top - hero.getBoundingClientRect().top < 150;',
                         hero, art), 'A tall inactive illustration must not push the first headline down')
         finally:

@@ -113,8 +113,17 @@
         text-align: left;
     }
 
+    .ai-home-slider .bg-yellow-themes .slider-content-title {
+        text-wrap: balance;
+    }
+
     .ai-home-slider .bg-yellow-themes .slider-thumb {
+        margin-top: 0;
         text-align: center;
+    }
+
+    .ai-home-slider .bg-yellow-themes .slider-thumb img {
+        max-width: min(100%, 550px);
     }
 
     .ai-home-slider .main-slider-slides {
