@@ -3,6 +3,7 @@
         constructor(dialog) {
             this.dialog = dialog;
             this.opener = null;
+            this.position = null;
 
             document.addEventListener('click', event => this.openFrom(event));
             dialog.querySelector('[data-close-contact-dialog]').addEventListener('click', () => dialog.close());
@@ -19,8 +20,10 @@
 
             event.preventDefault();
             this.opener = opener;
+            this.position = {left: window.scrollX, top: window.scrollY, behavior: 'instant'};
             this.dialog.showModal();
             document.documentElement.classList.add('nuwa-contact-open');
+            window.scrollTo(this.position);
         }
 
         dismissBackdrop(event) {
@@ -39,7 +42,9 @@
             if (this.opener?.isConnected) {
                 this.opener.focus({preventScroll: true});
             }
+            window.scrollTo(this.position);
             this.opener = null;
+            this.position = null;
         }
     }
 

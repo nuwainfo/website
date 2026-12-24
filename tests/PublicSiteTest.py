@@ -103,12 +103,16 @@ class PublicSiteTest(BrowserTestBase):
 
     def _openConsultation(self, contact):
         self.browser.execute_script('arguments[0].scrollIntoView({block: "center", behavior: "instant"})', contact)
-        position = self.browser.execute_script('return Math.round(window.scrollY)')
         url = self.browser.current_url
+        self.browser.execute_script(
+            'arguments[0].addEventListener("click", event => '
+            'event.currentTarget.dataset.scrollBeforeDialog = String(Math.round(window.scrollY)), '
+            '{capture: true, once: true});', contact)
 
         self.wait.until(EC.element_to_be_clickable(contact)).click()
         dialog = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, '#consultation-dialog[open]')))
         self.assertEqual(url, self.browser.current_url)
+        position = int(contact.get_dom_attribute('data-scroll-before-dialog'))
         return dialog, position
 
     def _closeConsultation(self, dialog, opener, position, *, escape=False):
@@ -119,6 +123,8 @@ class PublicSiteTest(BrowserTestBase):
             dialog.find_element(By.CSS_SELECTOR, '[data-close-contact-dialog]').click()
 
         self.wait.until(EC.invisibility_of_element(dialog))
+        self.wait.until(lambda browser: browser.execute_script(
+            'return !document.documentElement.classList.contains("nuwa-contact-open");'))
         self.assertEqual(url, self.browser.current_url)
         self.assertLessEqual(abs(self.browser.execute_script('return Math.round(window.scrollY)') - position), 2)
         self.assertEqual(opener, self.browser.switch_to.active_element)
