@@ -1,0 +1,17 @@
+{% macro inlineCopy(copy) -%}
+    {%- if copy is string -%}
+        {{ copy|e }}
+    {%- else -%}
+        {%- for part in copy -%}
+            {%- if part is string -%}
+                {{ part|e }}
+            {%- else -%}
+                {%- if part.href is defined %}<a class="inline-copy-link" href="{{ part.href|e }}">{% endif -%}
+                {%- if part.strong|default(false) %}<strong>{% endif -%}
+                {{ part.text|e }}
+                {%- if part.strong|default(false) %}</strong>{% endif -%}
+                {%- if part.href is defined %}</a>{% endif -%}
+            {%- endif -%}
+        {%- endfor -%}
+    {%- endif -%}
+{%- endmacro %}
