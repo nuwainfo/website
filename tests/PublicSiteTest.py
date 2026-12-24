@@ -43,6 +43,16 @@ class PublicSiteTest(BrowserTestBase):
             details = card.find_element(By.CSS_SELECTOR, '.rate + p').text.splitlines()
             self.assertEqual(features, tuple(line.removeprefix('✓ ') for line in details[1:]))
 
+        self.wait.until(lambda browser: browser.execute_script(
+            'return [...document.querySelectorAll("#pricing .pricing-thumb img")].every(img => '
+            'img.complete && img.naturalWidth > 0 && img.getBoundingClientRect().width > 0);'))
+        self.wait.until(lambda browser: browser.execute_script(
+            'if (innerWidth < 992) return true;'
+            'const buttons = [...document.querySelectorAll("#pricing .main-pricing-content .crumina-button")];'
+            'const tops = buttons.map(button => button.getBoundingClientRect().top);'
+            'return Math.max(...tops) - Math.min(...tops) <= 1;'),
+            'The plan buttons should align on desktop despite different description lengths.')
+
         self.assertIn('每年有機會省下數萬元', cards[1].text)
         self.assertIn('驗收後再付尾款', cards[1].text)
         self.assertIn('每月費用低約 74%', cards[2].text)
