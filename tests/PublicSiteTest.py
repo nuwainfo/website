@@ -635,7 +635,9 @@ class PublicSiteTest(BrowserTestBase):
         self.assertEqual(6, len(self.browser.find_elements(By.CSS_SELECTOR, '#case-team .service-info-card')))
 
         brief, results = self.browser.find_elements(By.CSS_SELECTOR, '#case-review article')
-        self.assertIn('可以開始嗎', brief.text)
+        self.assertIn('Google 試算表、Trello、ERP', self.browser.find_element(By.ID, 'case-workflow').text)
+        self.assertIn('今天下午交給您看，可以開始嗎', brief.text)
+        self.assertIn('當天下午收到成果', results.text)
         self.assertIn('三篇社群貼文', results.text)
         cards = self.browser.find_elements(By.CSS_SELECTOR, '#case-board details')
         self.assertEqual(3, len(cards))
@@ -644,6 +646,7 @@ class PublicSiteTest(BrowserTestBase):
 
         order = self.browser.find_element(By.ID, 'case-order')
         self.assertIn('第一張訂單', order.text)
+        self.assertIn('備妥出貨文件', order.text)
         order.find_element(By.TAG_NAME, 'summary').click()
         self.assertIn('最後報價', order.text)
         self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, 'main .counter-value, main [data-percent]'))
