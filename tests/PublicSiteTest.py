@@ -429,7 +429,7 @@ class PublicSiteTest(BrowserTestBase):
 
             product = self.browser.find_element(By.CSS_SELECTOR, '.company-products a[href="https://fastfilelink.com/"]')
             names = {'zh-hant': 'FastFileLink（快檔連結）', 'en': 'FastFileLink',
-                     'zh-hans': 'FastFileLink（快档链接）'}
+                     'zh-hans': 'FastFileLink（快文链接）'}
             self.assertEqual(names[locale], product.text)
 
             for placeholder in ('8 800 567.890.11', 'info@topten.com', '795 South Park Avenue'):
