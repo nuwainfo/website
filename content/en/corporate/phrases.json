@@ -450,7 +450,6 @@
   "客戶來源｜廠長告訴業務，他從 Facebook 貼文找到官網選購指南。": "Source · The buyer told sales that the Facebook post led him to the guide.",
   "發布紀錄｜老闆核准的產品頁、現場照片、選購指南和三篇貼文。": "Publication history · Approved product page, site photos, guide and three posts.",
   "早上，老闆隨口交代 AI 秘書": "In the morning, the owner asks the AI secretary",
-  "公司已有管理工作的工具？女媧會依實際需求與系統權限，協助串接 Google 試算表、Trello、ERP 或公司自建的系統。": "Already managing tasks in Google Sheets, Trello, an ERP or an in-house system? Nuwa can help connect it based on your needs and access permissions.",
   "今天下午交給您看，可以開始嗎？」": "I’ll have the drafts ready this afternoon. Shall I get started?”",
   "中午｜打開工作看板": "Noon · A look at the task board",
   "文案編輯 · 下午交稿": "Copywriter · Due this afternoon",
@@ -458,7 +457,10 @@
   "第二次確認｜當天下午收到成果": "Second review · That afternoon",
   "當天下午，新機型的介紹和選購指南就上了官網。AI 團隊也排好三篇貼文，接下來幾天陸續發布，帶讀者回官網看完整內容。以下是貼文示意。": "That afternoon, the product page and guide go live. The team also schedules three posts to run over the next few days, each linking back to the website. Here are sample excerpts.",
   "成交紀錄｜秘書把到廠紀錄、最後報價和新訂單的工作卡連回這次推廣，日後從這裡就能查到。": "Sales history · The secretary linked the visit notes, final quote and new order card to this campaign for future reference.",
-  "訂單一進來，下一張工作卡就開好了": "A new order opens a new task card",
-  "AI 秘書依訂單自動建卡，列出分工。主管確認機型、數量和交期後，秘書就派工，AI 團隊接著填好訂購確認書、備妥出貨文件，並排好交貨提醒。": "The AI secretary creates a card from the order and proposes assignments. Once the manager confirms the model, quantity and delivery date, the secretary dispatches the work. The AI team fills out the order confirmation, prepares shipping documents and schedules delivery reminders.",
-  "業務核對文件的同時，秘書已把廠長這次問的「新產線怎麼選設備？」列為下一篇文章的題目。": "While sales checks the documents, the secretary adds the buyer’s question to the editorial plan. The next topic is how to choose equipment for a new production line."
+  "已有 Google 試算表、Trello、ERP 或自建系統？女媧可依需求與權限協助串接。還沒有合適的工具，我們也會幫您導入。": "Already using Google Sheets, Trello, an ERP or an in-house system? Nuwa can help connect it based on your needs and permissions. If you need a tool, we’ll help you choose one and set it up.",
+  "第一台還沒出貨，第二張訂單就來了。": "A second order arrives before the first unit ships.",
+  "第一張訂單一進來，AI 秘書自動開卡。主管點頭，秘書就派工，一組 AI 備妥出貨文件，另一組把廠長最在意的問題寫成一篇新文章。": "As soon as the first order comes in, the AI secretary creates a task card. Once the manager approves, one AI team prepares shipping paperwork while another writes a new article answering the plant manager’s biggest question.",
+  "〈工廠要多開一條產線，原來的空氣清淨設備還夠用嗎？〉": "Adding a production line? Can your existing air cleaners keep up?",
+  "文章經主管確認後上線。幾天後，另一家工廠打來：「你們寫的，正好就是我們碰到的問題。」業務帶著上次整理好的評估清單到現場，談成了第二筆生意。回程路上，他又交代秘書：「今天客戶問的那幾題，也幫我整理出來。」": "The manager approves the article and it goes live. Days later, another factory calls. “That’s exactly what we’re dealing with.” The rep takes the checklist from the first visit and wins the second order. On the way back, the rep asks the secretary to turn today’s questions into the next piece.",
+  "公司還是那五個人。以前忙著交貨，就沒空找客戶。現在，每做成一筆生意，都在替下一筆生意開路。": "Still the same five people. They used to put sales on hold to fulfill orders. Now every sale helps bring the next customer through the door."
 }

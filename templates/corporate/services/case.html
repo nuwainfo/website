@@ -42,10 +42,12 @@
                 </div>
             </div>
         </div>
-        <div class="mt-4" id="order-follow-up">
-            <h3 class="h5">{{ service.order.next_title|e }}</h3>
+        <div class="mt-5" id="order-follow-up">
+            {{ heading(service.order.next_title, '', 'mb-3') }}
             <p>{{ service.order.next_body|e }}</p>
-            <p class="mb-0"><strong>{{ service.order.closing|e }}</strong></p>
+            <p class="h5 my-3">{{ service.order.campaign|e }}</p>
+            <p>{{ service.order.response|e }}</p>
+            <p class="h5 mt-4 mb-0">{{ service.order.closing|e }}</p>
         </div>
     </div>
 </section>
