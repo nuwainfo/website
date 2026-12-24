@@ -57,6 +57,8 @@ class PublicSiteTest(BrowserTestBase):
         self.assertIn('每年有機會省下數萬元', cards[1].text)
         self.assertIn('每月費用低約 74%', cards[2].text)
         self.assertIn('以月薪 NT$50,000 為例', cards[2].text)
+        self.assertEqual('有機會省下數萬元', cards[1].find_element(By.CSS_SELECTOR, '.pricing-benefit strong').text)
+        self.assertEqual('每月費用低約 74%', cards[2].find_element(By.CSS_SELECTOR, '.pricing-benefit strong').text)
 
         notes = pricing.find_element(By.CSS_SELECTOR, '.pricing-notes')
         self.assertEqual('初始導入會事先約定成果與費用，分階段付款，驗收後再付尾款。',
@@ -166,8 +168,13 @@ class PublicSiteTest(BrowserTestBase):
     def testHomepageExplainsAssistantAndLinksDirectlyToPublication(self):
         self.browser.get(self.baseURL + '/zh-hant/')
         card = self.browser.find_element(By.XPATH, '//h3[text()="企業 AI 助理"]/..')
-        self.assertEqual('讓一個人，也能發揮一個團隊的力量。',
-                         card.find_element(By.CSS_SELECTOR, '.ai-card-subtitle').get_attribute('textContent'))
+        subtitle = card.find_element(By.CSS_SELECTOR, '.ai-card-subtitle')
+        self.assertEqual('讓一個人，也能發揮一個團隊的力量。', subtitle.get_attribute('textContent'))
+        self.assertEqual('400', subtitle.value_of_css_property('font-weight'))
+        self.assertEqual('inline', subtitle.value_of_css_property('display'))
+        paragraph = card.find_element(By.CSS_SELECTOR, 'p.info-box-text')
+        self.assertIn('讓一個人，也能發揮一個團隊的力量。 為您的公司建立', paragraph.get_attribute('textContent'))
+
         publication = self.browser.find_element(By.CSS_SELECTOR, '#company-notes a.ai-notes-link')
         self.assertEqual('獨立技術刊物 一人公司 × AI 團隊', publication.get_attribute('textContent'))
         self.assertEqual('https://company-notes.com/', publication.get_dom_attribute('href'))
@@ -690,6 +697,53 @@ class PublicSiteTest(BrowserTestBase):
         action.click()
         self.wait.until(EC.url_to_be(self.baseURL + '/zh-hant/service/ai-work-applications/'))
         self.assertEqual(4, len(self.browser.find_elements(By.CSS_SELECTOR, '#applications .info-box-title')))
+
+    def testServiceReaderCanEvaluateAIApplicationsAndPlatformOptions(self):
+        editions = (
+            ('zh-hant', '節省大量時間', '創造更多業務機會', '知識管理', 'AI 自動化團隊', '讓一個人，也能發揮一個團隊的力量。'),
+            ('en', 'Save time', 'Create more business opportunities', 'knowledge management', 'AI-powered automation teams',
+             'Give one person the power of a whole team.'),
+            ('zh-hans', '节省大量时间', '创造更多业务机会', '知识管理', 'AI 自动化团队', '让一个人，也能发挥一个团队的力量。'),
+        )
+        for locale, savings, marketing, knowledge, foundation, headline in editions:
+            with self.subTest(locale=locale):
+                service = self.baseURL + f'/{locale}/service/'
+                self.browser.get(service + 'ai-work-applications/')
+                points = self.wait.until(EC.visibility_of_element_located(
+                    (By.CSS_SELECTOR, 'main section .crumina-list')))
+                highlights = [item.text for item in points.find_elements(By.TAG_NAME, 'strong')]
+                self.assertEqual([savings, marketing], highlights)
+                for item in points.find_elements(By.TAG_NAME, 'strong'):
+                    copy = item.find_element(By.XPATH, '..')
+                    self.assertEqual('span', copy.tag_name)
+                    self.assertTrue(copy.text.startswith(item.text))
+                    self.assertEqual('inline', item.value_of_css_property('display'))
+
+                self.browser.get(service + 'it-infrastructure/')
+                cards = self.wait.until(EC.visibility_of_element_located((By.ID, 'infrastructure')))
+                self.assertIn(knowledge, cards.text)
+                self.assertIn('ERP', cards.text)
+                self.assertIn(foundation, cards.text)
+                self.assertRegex(cards.text, r'[（(]MCP[）)]')
+
+                self.browser.get(service + 'enterprise-ai-assistant/')
+                main = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, 'main.service-page')))
+                self.assertIn(headline, main.text)
+                for platform, url in (('Rakazo', 'https://rakazo.com/'), ('Grok Bot', 'https://grok.com/product/bot')):
+                    link = main.find_element(By.LINK_TEXT, platform)
+                    self.assertEqual(url, link.get_dom_attribute('href'))
+                    self.assertEqual(platform, link.find_element(By.TAG_NAME, 'strong').text)
+                research = main.find_element(By.CSS_SELECTOR, 'a[href="https://company-notes.com/blog/ai-team-platform-selection/"]')
+                self.assertTrue(research.is_displayed())
+
+                sections = main.find_elements(By.CSS_SELECTOR, 'section')
+                self.assertEqual('assistant-managed', sections[-1].get_dom_attribute('id'))
+                action = sections[-1].find_element(By.CSS_SELECTOR, 'a[aria-haspopup="dialog"]')
+                action.click()
+                self.wait.until(EC.visibility_of_element_located((By.ID, 'consultation-dialog')))
+                self.assertEqual(service + 'enterprise-ai-assistant/', self.browser.current_url)
+                action = self.browser.find_element(By.CSS_SELECTOR, '#consultation-dialog button')
+                action.click()
 
     def testReaderCanOpenLocalizedServicesWithoutBrokenImages(self):
         for locale, expected in (('zh-hant', '打造專屬於企業的 AI 助理'),

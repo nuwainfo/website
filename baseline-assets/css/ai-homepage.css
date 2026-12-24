@@ -98,12 +98,6 @@
     justify-content: center;
 }
 
-.ai-homepage .ai-card-subtitle {
-    margin: 4px 0 10px;
-    font-size: 1rem;
-    font-weight: 700;
-}
-
 .ai-homepage .ai-notes-link {
     color: #1759a7;
     text-decoration: underline;

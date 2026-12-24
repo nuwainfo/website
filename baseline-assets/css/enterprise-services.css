@@ -65,6 +65,12 @@
     font-size: .9rem;
 }
 
+.service-page .inline-copy-link {
+    color: #1759a7;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
 .service-page .service-more {
     display: flex;
     flex-wrap: wrap;

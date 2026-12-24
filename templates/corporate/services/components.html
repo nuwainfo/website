@@ -1,3 +1,5 @@
+{% from "inline-copy.html" import inlineCopy %}
+
 {% macro heading(title, body='', extra='') %}
 <header class="crumina-module crumina-heading {{ extra|e }}">
     <h2 class="heading-title">{{ title|e }}</h2>
@@ -7,7 +9,7 @@
 {% endmacro %}
 
 {% macro paragraphs(items, classes='') %}
-{% for item in items %}<p{% if classes %} class="{{ classes|e }}"{% endif %}>{{ item|e }}</p>{% endfor %}
+{% for item in items %}<p{% if classes %} class="{{ classes|e }}"{% endif %}>{{ inlineCopy(item) }}</p>{% endfor %}
 {% endmacro %}
 
 {% macro image(name, classes='') %}
@@ -23,7 +25,7 @@
 {% macro bullet(items) %}
 <ul class="crumina-list list--standard fill-red-themes">
     {% for item in items %}
-    <li><svg class="crumina-icon" aria-hidden="true" width="10" height="10"><use href="#icon-check"></use></svg>{{ item|e }}</li>
+    <li><svg class="crumina-icon" aria-hidden="true" width="10" height="10"><use href="#icon-check"></use></svg><span class="service-point-copy">{{ inlineCopy(item) }}</span></li>
     {% endfor %}
 </ul>
 {% endmacro %}
