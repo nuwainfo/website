@@ -99,13 +99,43 @@ html[data-site-locale="en"] .company-products .company-product-alias {
     display: none;
 }
 
-.nuwa-logos, .nuwa-projects {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.25rem;
+:is(#company-clients, #company-projects, #company-founder) { scroll-margin-top: 7rem; }
+.company-clients .container { position: relative; }
+.company-clients header { padding-right: 112px; }
+.nuwa-controls {
+    position: absolute;
+    right: 16px;
+    top: 0;
+    display: flex;
+    gap: .6rem;
+}
+.nuwa-controls[hidden] { display: none; }
+.nuwa-controls button {
+    border: 1px solid #dce1e4;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    background: white;
+    color: #22324a;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+}
+.nuwa-controls button:disabled { opacity: .4; cursor: default; }
+.nuwa-controls button:enabled:hover { background: #233450; color: white; }
+.nuwa-logos {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
     list-style: none;
+    padding: 0 0 .7rem;
     margin: 0;
-    padding: 0;
+    scrollbar-width: thin;
+    scrollbar-color: #8b9ba9 transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .nuwa-logos { scroll-behavior: smooth; }
 }
 .nuwa-logos li, .nuwa-projects article {
     background: #fff;
@@ -114,27 +144,44 @@ html[data-site-locale="en"] .company-products .company-product-alias {
     padding: 1.5rem;
 }
 .nuwa-logos li {
-    display: grid;
-    justify-items: center;
-    align-content: center;
+    flex: 0 0 calc((100% - 32px) / 3);
+    min-width: 0;
+    scroll-snap-align: start;
     text-align: center;
-    gap: 1rem;
-    color: #48566a;
-    font-size: .92rem;
-    line-height: 1.4;
+    font-size: .94rem;
+    color: #435369;
+    line-height: 1.5;
 }
-.nuwa-logos img {
-    width: 100%;
-    max-width: 260px;
-    height: 56px;
-    object-fit: contain;
+.nuwa-logos li div {
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #263451;
+    font-size: 1.23rem;
+    gap: .5rem;
+    margin-bottom: 1rem;
 }
-.nuwa-projects article {
-    border-top: 4px solid #21b5b3;
+.nuwa-logos img { max-width: 100%; max-height: 100%; width: auto; }
+.nuwa-projects {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 1.25rem;
 }
+.nuwa-projects article { border-top: 4px solid #21b5b3; }
 .nuwa-projects article:nth-child(2), .nuwa-projects article:nth-child(6) { border-top-color: #f2bb22; }
 .nuwa-projects article:nth-child(3), .nuwa-projects article:nth-child(4) { border-top-color: #ed4864; }
-.nuwa-projects h3 { font-size: 1.3rem; margin-bottom: .75rem; }
+.nuwa-project-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: 1rem;
+    min-height: 36px;
+}
+.nuwa-project-head img { width: auto; max-width: 35%; max-height: 36px; }
+.nuwa-project-head strong { font-size: .95rem; color: #48566a; white-space: nowrap; }
+.nuwa-projects h3 { font-size: 1.28rem; margin: 0; line-height: 1.35; text-wrap: balance; }
 .nuwa-projects p:last-child, .nuwa-bio p:last-child { margin-bottom: 0; }
 .nuwa-projects a, .nuwa-profile a { color: #1559a5; text-decoration: underline; text-underline-offset: .22em; }
 .nuwa-founder { background: #eef6fa; }
@@ -151,13 +198,32 @@ html[data-site-locale="en"] .company-products .company-product-alias {
 .nuwa-bio p + p { margin-top: .9rem; }
 .nuwa-projects p + a { display: inline-block; margin-top: .65rem; }
 .nuwa-bio h3 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.35; }
+.nuwa-credentials {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    padding: 1.25rem 0;
+    margin: 1.25rem 0;
+    border-block: 1px solid #cedfe9;
+}
+.nuwa-credentials h4 { font-size: 1.1rem; color: #1759a7; margin: 0 0 .55rem; }
+.nuwa-credentials ul { padding-left: 1.2rem; list-style: disc; margin: 0; }
+.nuwa-credentials li { line-height: 1.65; margin-top: .35rem; }
+.nuwa-credentials li::marker { color: #168180; }
+@media (max-width: 1199px) {
+    .nuwa-projects { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .nuwa-logos li { padding: 1.25rem 1rem; }
+}
 @media (max-width: 991px) {
-    .nuwa-logos, .nuwa-projects { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
-    .nuwa-logos li { padding: 1rem .65rem; }
+    .nuwa-logos li { flex-basis: calc((100% - 16px) / 2); }
+    .nuwa-founder .container { grid-template-columns: 1fr; }
 }
 @media (max-width: 767px) {
-    .nuwa-projects, .nuwa-founder .container { grid-template-columns: 1fr; }
-    .nuwa-logos li { align-content: start; gap: .6rem; font-size: .83rem; }
-    .nuwa-logos img { height: 42px; }
+    .nuwa-projects, .nuwa-credentials { grid-template-columns: 1fr; }
+    .nuwa-logos li { flex-basis: 88%; }
+    .nuwa-logos li div { font-size: 1.05rem; }
+    .company-clients header { padding-right: 0; }
+    .nuwa-controls { position: static; justify-content: flex-end; margin: 0 0 .85rem; }
+    .nuwa-projects article { padding: 1.15rem; }
     .nuwa-bio h3 { text-align: center; text-wrap: balance; }
 }

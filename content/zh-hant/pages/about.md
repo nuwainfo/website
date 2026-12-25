@@ -170,13 +170,19 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
             <div class="title-text-wrap"><h2 class="heading-title" id="company-clients">歷年服務客戶與合作機構</h2></div>
             <div class="heading-decoration"></div>
         </header>
-        <ul class="nuwa-logos">
-            <li><img loading="lazy" alt="" src="/assets/company/ncscre.svg"/><span>政大商學院信義不動產研究發展中心</span></li>
-            <li><img loading="lazy" alt="" src="/assets/company/ebizprise.png"/><span>聯合通商</span></li>
-            <li><img loading="lazy" alt="" src="/assets/company/caramelo.png"/><span>彩糖鑽工坊</span></li>
-            <li><img loading="lazy" alt="" src="/assets/company/sinotech.png"/><span>中興工程顧問社</span></li>
-            <li><img loading="lazy" alt="" src="/assets/company/esukhia.webp"/><span>Esukhia</span></li>
-            <li><img loading="lazy" alt="" src="/assets/company/evco.png"/><span>EVCo</span></li>
+        <div class="nuwa-controls" hidden>
+            <button type="button" aria-controls="client-list"><span class="sr-only">往前看合作機構</span><span aria-hidden="true">←</span></button>
+            <button type="button" aria-controls="client-list"><span class="sr-only">往後看合作機構</span><span aria-hidden="true">→</span></button>
+        </div>
+        <ul id="client-list" class="nuwa-logos" tabindex="0" aria-labelledby="company-clients">
+            <li><div><img loading="lazy" alt="" src="/assets/company/ncscre.svg"/><span class="sr-only">政大商學院信義不動產研究發展中心</span></div><span>不動產實價統計網站維運</span></li>
+            <li><div><img loading="lazy" alt="" src="/assets/company/ebizprise.png"/><span class="sr-only">聯合通商</span></div><span>銷售預測系統的統計模型</span></li>
+            <li><div><img loading="lazy" alt="" src="/assets/company/caramelo.png"/><span class="sr-only">彩糖鑽工坊</span></div><span>珠寶設計品牌・長期資訊服務</span></li>
+            <li><div><img loading="lazy" alt="" src="/assets/company/sinotech.png"/><span class="sr-only">中興工程顧問社</span></div><span>公共工程資訊系統・技術分包</span></li>
+            <li><div><img loading="lazy" alt="" src="/assets/company/esukhia.webp"/><span class="">Esukhia</span></div><span>國際藏文教育組織・藏文編輯器</span></li>
+            <li><div><img loading="lazy" alt="" src="/assets/company/evco.png"/><span class="">EVCo</span></div><span>新加坡電動車租賃・車隊自動化</span></li>
+            <li><div><strong>City Force Development Group</strong></div><span>美國矽谷・企業交易平台</span></li>
+            <li><div><strong>宏全資訊</strong></div><span>台灣資訊服務業・企業專案合作</span></li>
         </ul>
     </div>
 </section>
@@ -189,29 +195,29 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
         </header>
         <div class="nuwa-projects">
             <article>
-                <h3>不動產實價統計</h3>
-                <p>持續為政大商學院信義不動產研究發展中心的實價登錄統計分析網站提供技術服務，讓民眾查詢各地的成交資訊。</p>
+                <div class="nuwa-project-head"><h3>不動產實價統計</h3><img loading="lazy" alt="" src="/assets/company/ncscre.svg"/></div>
+                <p>同一區的房價，這幾年有什麼變化？政大信義中心將一筆筆實價登錄資料整理成可查詢的統計資訊。女媧持續提供網站技術服務，讓民眾能按地區和時間查閱成交行情。</p>
                 <a href="https://restat.ncscre.nccu.edu.tw/home/">查看實價登錄統計分析網站</a>
             </article>
             <article>
-                <h3>銷售預測模型</h3>
-                <p>為聯合通商開發 SFS 銷售預測系統的核心統計模型，並為台灣與天津兩地的團隊提供技術服務。</p>
+                <div class="nuwa-project-head"><h3>銷售預測模型</h3><img loading="lazy" alt="" src="/assets/company/ebizprise.png"/></div>
+                <p>下個月可能賣出多少商品？聯合通商的 SFS 銷售預測系統協助企業估算未來需求，作為備貨的參考。女媧負責開發預測所用的核心統計模型，並支援台灣與天津兩地的團隊。</p>
             </article>
             <article>
-                <h3>公共工程資訊系統</h3>
-                <p>擔任中興工程顧問社的技術分包團隊，參與臺北市政府大地工程處地質教學網及國道隧道維護管理系統的開發。</p>
+                <div class="nuwa-project-head"><h3>公共工程資訊系統</h3><img loading="lazy" alt="" src="/assets/company/sinotech.png"/></div>
+                <p>一個網站讓民眾認識腳下的地質，另一套系統供工程人員管理隧道維護工作。女媧擔任中興工程顧問社的技術分包團隊，參與臺北市政府大地工程處地質教學網與國道隧道維護管理系統的開發。</p>
             </article>
             <article>
-                <h3>藏文編輯器</h3>
-                <p>受藏文教育組織 Esukhia 委託，開發支援藏文編輯的軟體 Tibetan Editor，協助推動藏文讀寫教育。</p>
+                <div class="nuwa-project-head"><h3>藏文編輯器</h3><img loading="lazy" alt="" src="/assets/company/esukhia.webp"/></div>
+                <p>推動藏文讀寫教育，從老師和編輯能方便地編寫藏文教材開始。國際教育組織 Esukhia 委託女媧開發 Tibetan Editor，讓使用者能在電腦上撰寫、修改藏文內容。</p>
             </article>
             <article>
-                <h3>電動車營運自動化</h3>
-                <p>為新加坡電動車租賃公司 EVCo 建置營運與維護自動化系統，讓車隊日常管理和車輛維護能在同一套系統中處理。</p>
+                <div class="nuwa-project-head"><h3>電動車營運自動化</h3><img loading="lazy" alt="" src="/assets/company/evco.png"/></div>
+                <p>經營電動車租賃，除了安排車輛出租，還得配合每輛車的維護需求。女媧為新加坡 EVCo 建置自動化系統，讓營運與維護人員能在同一套系統裡管理車隊的日常工作。</p>
             </article>
             <article>
-                <h3>企業交易平台</h3>
-                <p>參與美國矽谷 City Force Development Group 的企業對企業交易平台開發，將 Instagram 與機器學習技術整合到平台中。</p>
+                <div class="nuwa-project-head"><h3>企業交易平台</h3><strong>City Force</strong></div>
+                <p>美國矽谷的 City Force Development Group 希望把社群平台上的資訊用在企業交易中。女媧參與企業對企業（B2B）交易平台的開發，將 Instagram 與機器學習技術整合到平台中。</p>
             </article>
         </div>
     </div>
@@ -226,9 +232,20 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
         </div>
         <div class="nuwa-bio">
             <h3>一位用 AI 經營公司的軟體工程師</h3>
-            <p>Bear 高中時曾在多項程式設計競賽中獲得冠、亞軍，獲選為中華民國資訊傑出青少年。畢業於國立政治大學資訊管理，從聯合通商的軟體工程師一路做到系統架構師，後來擔任宏全資訊技術長。</p>
-            <p>創業前，他也曾加入承包團隊，參與臺北縣政府預算系統的規劃與開發。2009 年創立女媧資訊後，過去任職的聯合通商與宏全資訊也陸續成為女媧的客戶。</p>
-            <p>自己當了老闆，他也遇到小公司熟悉的難題。忙著交付客戶的專案，誰來更新自家官網、推廣產品？如今，他帶著團隊在女媧實際使用 AI，從交辦工作、分派任務到審核成果，再把這些經驗帶進客戶的公司。</p>
+            <div class="nuwa-credentials">
+                <div><h4>經歷</h4><ul>
+                    <li>女媧資訊創辦人（2009 年至今）</li>
+                    <li>宏全資訊技術長</li>
+                    <li>聯合通商系統架構師、軟體工程師</li>
+                </ul></div>
+                <div><h4>學歷與榮譽</h4><ul>
+                    <li>國立政治大學資訊管理畢業</li>
+                    <li>中華民國資訊傑出青少年</li>
+                    <li>高中時期多次獲程式設計競賽冠、亞軍</li>
+                </ul></div>
+            </div>
+            <p>創業前，曾參與臺北縣政府預算系統的規劃與開發。創立女媧資訊後，過去任職的聯合通商與宏全資訊也先後成為客戶。</p>
+            <p>今天，他把女媧自己的工作交給 AI 團隊一起做。以這個官網為例，從整理文案、修改網頁到測試與部署，都有 AI 參與。每次改版，他先看預覽、提出修改意見，確認後才上線。</p>
         </div>
     </div>
 </section>

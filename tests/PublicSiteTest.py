@@ -429,6 +429,9 @@ class PublicSiteTest(BrowserTestBase):
             self.assertEqual(1, len(self.browser.find_elements(By.ID, 'right-menu')))
 
             self.assertEqual(6, len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-logos img')))
+            self.assertEqual(8, len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-logos li')))
+            self.assertEqual(5, len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-project-head img')))
+            self.assertEqual(6, len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-credentials li')))
             self.assertEqual(6, len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-projects article')))
             self.assertEqual('Bear Huang', self.browser.find_element(By.CSS_SELECTOR, '.nuwa-profile a').text)
             self.assertNotRegex(self.browser.page_source, '專利|专利|patented')
