@@ -223,7 +223,7 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
             </article>
             <article>
                 <div class="nuwa-project-head"><div><h3>公共工程資訊系統</h3><div class="nuwa-flags"><img loading="lazy" src="/assets/company/flag-tw.png" alt=""/><span class="sr-only">台灣</span></div></div><img loading="lazy" alt="" src="/assets/company/sinotech.png"/></div>
-                <p>女媧擔任中興工程顧問社的技術分包團隊，參與臺北市政府大地工程處地質教學網及國道隧道維護管理系統開發，涵蓋地質資訊數位化展示與交通基礎設施維護管理。</p>
+                <p>女媧與中興工程顧問社進行技術合作，參與臺北市政府大地工程處地質教學網及國道隧道維護管理系統開發，涵蓋地質資訊數位化展示與交通基礎設施維護管理。</p>
             </article>
             <article>
                 <div class="nuwa-project-head"><div><h3>藏文童書編輯器</h3><div class="nuwa-flags"><img loading="lazy" src="/assets/company/flag-ca.png" alt=""/><span class="sr-only">加拿大</span><img loading="lazy" src="/assets/company/flag-fr.png" alt=""/><span class="sr-only">法國</span></div></div><img loading="lazy" alt="" src="/assets/company/esukhia.webp"/></div>
