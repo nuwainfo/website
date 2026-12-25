@@ -162,7 +162,7 @@ html[data-site-locale="en"] .company-products .company-product-alias {
     align-self: center;
 }
 .nuwa-logos li div {
-    height: 58px;
+    min-height: 58px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -171,7 +171,7 @@ html[data-site-locale="en"] .company-products .company-product-alias {
     gap: .5rem;
     margin-bottom: 1rem;
 }
-.nuwa-logos img { min-width: 0; max-width: 100%; max-height: 100%; width: auto; object-fit: contain; }
+.nuwa-logos img { min-width: 0; max-width: 100%; max-height: 58px; width: auto; object-fit: contain; }
 .nuwa-projects {
     display: grid;
     grid-template-columns: repeat(3, minmax(0,1fr));
@@ -180,6 +180,7 @@ html[data-site-locale="en"] .company-products .company-product-alias {
 .nuwa-projects article { border-top: 4px solid #21b5b3; }
 .nuwa-projects article:nth-child(2), .nuwa-projects article:nth-child(6) { border-top-color: #f2bb22; }
 .nuwa-projects article:nth-child(3), .nuwa-projects article:nth-child(4) { border-top-color: #ed4864; }
+.nuwa-projects .nuwa-auction { grid-column: 1 / -1; }
 .nuwa-project-head {
     display: flex;
     justify-content: space-between;

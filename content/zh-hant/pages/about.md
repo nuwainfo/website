@@ -185,6 +185,17 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
                 <li><div><strong>City Force Development Group</strong></div><span>美國矽谷・私募股權與房地產開發公司</span></li>
                 <li><div><strong>宏全資訊</strong></div><span>台灣・資訊服務公司</span></li>
                 <li><div><strong>上海威時商務諮詢</strong></div><span>上海・商務諮詢公司</span></li>
+                <li><div><strong>智昕資訊</strong></div><span>台灣・資訊服務公司</span></li>
+                <li><div><strong>核桃運算</strong></div><span>台灣・大數據分析軟體公司</span></li>
+                <li><div><strong>巨盟管理顧問</strong></div><span>台灣・企業管理顧問公司</span></li>
+                <li><div><strong>中華經絡養生研究學會</strong></div><span>台灣・經絡與養生研究團體</span></li>
+                <li><div><strong>京典珠寶設計</strong></div><span>台灣・珠寶設計公司</span></li>
+                <li><div><strong>齊可有限公司</strong></div><span>台灣・客製化印刷業者</span></li>
+                <li><div><strong>英網數位科技</strong></div><span>台灣・數位科技公司</span></li>
+                <li><div><strong>振中資訊</strong></div><span>台灣・資訊服務公司</span></li>
+                <li><div><strong>丞喜生活科技</strong></div><span>台灣・個人清潔與保養用品業者</span></li>
+                <li><div><strong>鈺富國際</strong></div><span>台灣・國際貿易公司</span></li>
+                <li><div><strong>布魯諾國際商務工作室</strong></div><span>台灣・國際商務服務業</span></li>
             </ul>
         </div>
     </div>
@@ -221,6 +232,10 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
             <article>
                 <div class="nuwa-project-head"><h3>企業交易平台</h3><strong>City Force</strong></div>
                 <p>美國矽谷的 City Force Development Group 希望把社群平台上的資訊用在企業交易中。女媧參與企業對企業（B2B）交易平台的開發，將 Instagram 與機器學習技術整合到平台中。</p>
+            </article>
+            <article class="nuwa-auction">
+                <div class="nuwa-project-head"><h3>歐盟賽鴿拍賣網</h3><strong>智昕資訊</strong></div>
+                <p>一場賽鴿拍賣搬到線上，買家就能從不同地方查看拍賣中的賽鴿、參與競標。女媧為智昕資訊建置歐盟賽鴿拍賣網，至今持續提供技術服務。</p>
             </article>
         </div>
     </div>
