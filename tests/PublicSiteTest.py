@@ -709,11 +709,17 @@ class PublicSiteTest(BrowserTestBase):
         self.browser.get(self.baseURL + '/zh-hant/service/ai-team-automation/')
         stages = self.wait.until(EC.presence_of_all_elements_located(
             (By.CSS_SELECTOR, '#team-operations h3')))
-        self.assertEqual(['開口交代想做的事', '您確認分工', 'AI 團隊分頭製作', '您看過成品再發布'],
+        self.assertEqual(['您說明目標', '您確認分工', 'AI 團隊分頭執行', '您驗收成果'],
                          [stage.text for stage in stages])
 
         workflow = self.browser.find_element(By.ID, 'team-operations').text
-        self.assertIn('雙機拍攝', workflow)
+        examples = self.browser.find_elements(By.CSS_SELECTOR, '#team-operations small.service-example')
+        self.assertEqual(4, len(examples))
+        self.assertIn('攝影工作室', examples[0].text)
+        self.assertIn('雙機拍攝', examples[2].text)
+        for example in examples:
+            workflow = workflow.replace(example.text, '')
+        self.assertNotRegex(workflow, '尾牙|攝影|拍攝')
         self.assertNotIn('詢價', workflow)
         assist = self.browser.find_element(By.LINK_TEXT, '認識企業 AI 助理')
         self.assertEqual('/zh-hant/service/enterprise-ai-assistant/', assist.get_dom_attribute('href'))

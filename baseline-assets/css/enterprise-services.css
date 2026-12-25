@@ -125,6 +125,26 @@
     color: #263451;
 }
 
+.service-page .service-operation {
+    display: flex;
+    flex-direction: column;
+}
+
+.service-page .service-operation .service-example {
+    display: block;
+    margin-top: auto;
+    padding-top: .75rem;
+    border-top: 1px solid #d8dfea;
+    font-size: .875rem;
+    line-height: 1.65;
+    color: #4a5e72;
+}
+
+.service-page .service-example strong {
+    margin-right: .35rem;
+    color: #24456d;
+}
+
 .service-page .service-operation > :last-child {
     margin-bottom: 0;
 }
