@@ -118,8 +118,8 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 <div class="row align-items-center">
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mb-4 mb-md-0">
 <div class="time company-timeline-year">2019</div>
-<h3>從臺灣走向海外專案</h3>
-<p>從臺灣拓展至海外，陸續參與美國矽谷的 Zeely 家居設計電商平台、上海的房地產資產代幣化專案，以及新加坡的電動車營運與維護系統。</p>
+<h3>從台灣走向海外專案</h3>
+<p>從台灣拓展至海外，陸續參與美國矽谷的 Zeely 家居設計電商平台、上海的房地產資產代幣化專案，以及新加坡的電動車營運與維護系統。</p>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
 <a href="../../static/img/demo-content/icons/09-story-company.svg">
@@ -183,8 +183,8 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
                 <li><div><img loading="lazy" alt="" src="/assets/company/caramelo.png"/><span class="sr-only">彩糖鑽工坊</span></div><span>京典珠寶設計旗下品牌</span></li>
                 <li><div><img loading="lazy" alt="" src="/assets/company/evco.png"/><span class="sr-only">EVCo</span></div><span>新加坡・電動商用車租賃公司</span></li>
                 <li><div><strong>City Force Development Group</strong></div><span>美國矽谷・私募股權與房地產開發公司</span></li>
-                <li><div><strong>宏全資訊</strong></div><span>輸入法軟體公司・大新倉頡</span></li>
-                <li><div><strong>上海威時商務諮詢</strong></div><span>上海・越洋財富跨境房地產投資平台</span></li>
+                <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/eztyping.webp"/><strong>宏全資訊</strong></div><span>輸入法軟體公司・大新倉頡</span></li>
+                <li><div class="nuwa-mark"><img loading="lazy" alt="Wealth Migrate" class="nuwa-wealth" src="/assets/company/wealth-migrate.png"/><strong>上海威時商務諮詢</strong></div><span>越洋財富・跨境房地產投資平台</span></li>
                 <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/europigeon.png"/><strong>智昕資訊</strong></div><span>資訊服務公司</span></li>
                 <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/bigobject.png"/><strong>核桃運算</strong></div><span>大數據分析軟體公司</span></li>
                 <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/a21.webp"/><strong>巨盟管理顧問</strong></div><span>企業管理顧問公司</span></li>
@@ -195,6 +195,9 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
                 <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/meet-pure.jpg"/><strong>丞喜生活科技</strong></div><span>個人清潔與保養用品業者</span></li>
                 <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/yui-fu.jpg"/><strong>鈺富國際</strong></div><span>國際貿易公司</span></li>
                 <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/bibc.jpg"/><strong>布魯諾國際商務工作室</strong></div><span>國際商務服務業</span></li>
+                <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/jiayu.jpg"/><strong>加鈺空間設計</strong></div><span>室內設計與裝修</span></li>
+                <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/chis.png"/><strong>綺飾有限公司</strong></div><span>手作飾品與童裝品牌・前版官網建置</span></li>
+                <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/rola.webp"/><strong>Rola FlowerCake</strong></div><span>韓式裱花蛋糕</span></li>
             </ul>
         </div>
     </div>
@@ -414,7 +417,7 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
                     <li>高中時期多次獲程式設計競賽冠、亞軍</li>
                 </ul></div>
             </div>
-            <p>創業前，曾參與臺北縣政府預算系統的規劃與開發。創立女媧資訊後，過去任職的聯合通商與宏全資訊也先後成為客戶。</p>
+            <p>創業前，他曾參與臺北縣政府預算系統的規劃與開發。女媧成立後，他曾任職的聯合通商與宏全資訊先後成為客戶。當年在聯合通商帶領他的主管，後來創辦了核桃運算，也選擇與女媧合作。</p>
             <p>他在女媧推動營運自動化。以您正在看的官網為例，AI 協助編寫文案、修改程式，系統自動完成測試、產生預覽，審核通過後自動發布。整個網站不必支付伺服器租金。</p>
             <p>他的願景是讓台灣每一家企業都能用上這樣的技術。即使只有幾位同事，也能把日常工作自動化，騰出人力開發新產品、開拓新市場。</p>
         </div>

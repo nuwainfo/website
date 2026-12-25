@@ -242,7 +242,8 @@ html[data-site-locale="en"] .company-products .company-product-alias {
 }
 
 .nuwa-logos .nuwa-mark img { max-width: 52%; }
-.nuwa-logos .nuwa-mark strong { font-size: 1rem; min-width: 42%; text-wrap: balance; }
+.nuwa-logos .nuwa-mark strong { font-size: 1rem; min-width: 42%; text-wrap: balance; overflow-wrap: anywhere; }
+.nuwa-logos .nuwa-wealth { background: #142c42; border-radius: 4px; padding: 6px; }
 .nuwa-logos .nuwa-mark img[src$=".jpg"] { max-height: 68px; }
 #company-notes { scroll-margin-top: 7rem; }
 .heading-text a.nuwa-journal {

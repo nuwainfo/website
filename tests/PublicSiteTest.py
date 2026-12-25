@@ -313,7 +313,7 @@ class PublicSiteTest(BrowserTestBase):
                          [milestone.get_property('textContent').strip() for milestone in milestones])
 
         currentYear = (By.CSS_SELECTOR, '.gallery-top .swiper-slide-active .time')
-        for year, topic in (('2019', '從臺灣走向海外專案'), ('2027', '成為中小企業的外部 AI 資訊團隊')):
+        for year, topic in (('2019', '從台灣走向海外專案'), ('2027', '成為中小企業的外部 AI 資訊團隊')):
             self.wait.until(lambda browser: browser.execute_script(
                 "return !document.querySelector('.gallery-top').swiper.animating"))
             self.wait.until(EC.element_to_be_clickable((By.LINK_TEXT, year))).click()
@@ -428,8 +428,8 @@ class PublicSiteTest(BrowserTestBase):
             self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, 'h1.page-title')))
             self.assertEqual(1, len(self.browser.find_elements(By.ID, 'right-menu')))
 
-            self.assertGreaterEqual(len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-logos img')), 14)
-            self.assertGreaterEqual(len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-logos li')), 19)
+            self.assertGreaterEqual(len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-logos img')), 19)
+            self.assertGreaterEqual(len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-logos li')), 22)
             self.assertEqual(5, len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-project-head > img')))
             self.assertEqual(8, len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-flags img')))
             self.assertEqual(6, len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-credentials li')))
