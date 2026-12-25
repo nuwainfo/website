@@ -183,11 +183,13 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
                 <li><div><img loading="lazy" alt="" src="/assets/company/caramelo.png"/><span class="sr-only">彩糖鑽工坊</span></div><span>京典珠寶設計旗下品牌</span></li>
                 <li><div><img loading="lazy" alt="" src="/assets/company/evco.png"/><span class="sr-only">EVCo</span></div><span>新加坡・電動商用車租賃公司</span></li>
                 <li><div><strong>City Force Development Group</strong></div><span>美國矽谷・私募股權與房地產開發公司</span></li>
-                <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/eztyping.webp"/><strong>宏全資訊</strong></div><span>輸入法軟體公司・大新倉頡</span></li>
+                <li><div><img loading="lazy" alt="" src="/assets/company/iii.svg"/><span class="sr-only">資策會（財團法人資訊工業策進會）</span></div><span>資訊產業研究與推廣機構</span></li>
                 <li><div class="nuwa-mark"><img loading="lazy" alt="Wealth Migrate" class="nuwa-wealth" src="/assets/company/wealth-migrate.png"/><strong>上海威時商務諮詢</strong></div><span>越洋財富・跨境房地產投資平台</span></li>
-                <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/europigeon.png"/><strong>智昕資訊</strong></div><span>資訊服務公司</span></li>
+                <li><div><img loading="lazy" alt="" src="/assets/company/itri.svg"/><span class="sr-only">工研院（財團法人工業技術研究院）</span></div><span>產業技術研發機構</span></li>
                 <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/bigobject.png"/><strong>核桃運算</strong></div><span>大數據分析軟體公司</span></li>
                 <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/a21.webp"/><strong>巨盟管理顧問</strong></div><span>企業管理顧問公司</span></li>
+                <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/eztyping.webp"/><strong>宏全資訊</strong></div><span>輸入法軟體公司・大新倉頡</span></li>
+                <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/europigeon.png"/><strong>智昕資訊</strong></div><span>資訊服務公司</span></li>
                 <li><div><strong>中華經絡養生研究學會</strong></div><span>經絡與養生研究團體</span></li>
                 <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/chic.jpg"/><strong>齊可有限公司</strong></div><span>客製化印刷業者</span></li>
                 <li><div><strong>英網數位科技</strong></div><span>數位科技公司</span></li>

@@ -428,8 +428,8 @@ class PublicSiteTest(BrowserTestBase):
             self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, 'h1.page-title')))
             self.assertEqual(1, len(self.browser.find_elements(By.ID, 'right-menu')))
 
-            self.assertGreaterEqual(len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-logos img')), 19)
-            self.assertGreaterEqual(len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-logos li')), 22)
+            self.assertGreaterEqual(len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-logos img')), 21)
+            self.assertGreaterEqual(len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-logos li')), 24)
             self.assertEqual(5, len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-project-head > img')))
             self.assertEqual(8, len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-flags img')))
             self.assertEqual(6, len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-credentials li')))
