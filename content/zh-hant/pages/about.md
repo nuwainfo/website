@@ -196,7 +196,7 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
                 <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/yui-fu.jpg"/><strong>鈺富國際</strong></div><span>國際貿易公司</span></li>
                 <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/bibc.jpg"/><strong>布魯諾國際商務工作室</strong></div><span>國際商務服務業</span></li>
                 <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/jiayu.jpg"/><strong>加鈺空間設計</strong></div><span>室內設計與裝修</span></li>
-                <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/chis.png"/><strong>綺飾有限公司</strong></div><span>手作飾品與童裝品牌・前版官網建置</span></li>
+                <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/chis.png"/><strong>綺飾有限公司</strong></div><span>手作飾品與童裝品牌</span></li>
                 <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/rola.webp"/><strong>Rola FlowerCake</strong></div><span>韓式裱花蛋糕</span></li>
             </ul>
         </div>
