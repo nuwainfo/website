@@ -10,9 +10,8 @@
         next.disabled = list.scrollLeft >= end - 1;
     }
     function move(direction) {
-        const step = list.children[1].offsetLeft - list.children[0].offsetLeft;
-        const count = Math.max(1, Math.floor((list.clientWidth + 1) / step + .1));
-        list.scrollBy({left: direction * count * step});
+        const gap = parseFloat(getComputedStyle(list).columnGap);
+        list.scrollBy({left: direction * (list.clientWidth + gap)});
     }
     prev.addEventListener('click', () => move(-1));
     next.addEventListener('click', () => move(1));

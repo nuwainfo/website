@@ -170,20 +170,23 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
             <div class="title-text-wrap"><h2 class="heading-title" id="company-clients">歷年服務客戶與合作機構</h2></div>
             <div class="heading-decoration"></div>
         </header>
-        <div class="nuwa-controls" hidden>
-            <button type="button" aria-controls="client-list"><span class="sr-only">往前看合作機構</span><span aria-hidden="true">←</span></button>
-            <button type="button" aria-controls="client-list"><span class="sr-only">往後看合作機構</span><span aria-hidden="true">→</span></button>
+        <div class="nuwa-gallery">
+            <div class="nuwa-controls" hidden>
+                <button type="button" aria-controls="client-list"><span class="sr-only">往前看合作機構</span><span aria-hidden="true">←</span></button>
+                <button type="button" aria-controls="client-list"><span class="sr-only">往後看合作機構</span><span aria-hidden="true">→</span></button>
+            </div>
+            <ul id="client-list" class="nuwa-logos" tabindex="0" aria-labelledby="company-clients">
+                <li><div><img loading="lazy" alt="" src="/assets/company/ncscre.svg"/><span class="sr-only">政大商學院信義不動產研究發展中心</span></div><span>台灣・大學不動產研究中心</span></li>
+                <li><div><img loading="lazy" alt="" src="/assets/company/sinotech.png"/><span class="sr-only">中興工程顧問社</span></div><span>台灣・工程技術研究機構</span></li>
+                <li><div><img loading="lazy" alt="" src="/assets/company/ebizprise.png"/><span class="sr-only">聯合通商</span></div><span>台灣・企業管理軟體公司</span></li>
+                <li><div><img loading="lazy" alt="" src="/assets/company/esukhia.webp"/><span>Esukhia</span></div><span>國際非營利組織・藏語文與佛學教育</span></li>
+                <li><div><img loading="lazy" alt="" src="/assets/company/caramelo.png"/><span class="sr-only">彩糖鑽工坊</span></div><span>台灣・珠寶設計品牌</span></li>
+                <li><div><img loading="lazy" alt="" src="/assets/company/evco.png"/><span class="sr-only">EVCo</span></div><span>新加坡・電動商用車租賃公司</span></li>
+                <li><div><strong>City Force Development Group</strong></div><span>美國矽谷・私募股權與房地產開發公司</span></li>
+                <li><div><strong>宏全資訊</strong></div><span>台灣・資訊服務公司</span></li>
+                <li><div><strong>上海威時商務諮詢</strong></div><span>上海・商務諮詢公司</span></li>
+            </ul>
         </div>
-        <ul id="client-list" class="nuwa-logos" tabindex="0" aria-labelledby="company-clients">
-            <li><div><img loading="lazy" alt="" src="/assets/company/ncscre.svg"/><span class="sr-only">政大商學院信義不動產研究發展中心</span></div><span>不動產實價統計網站維運</span></li>
-            <li><div><img loading="lazy" alt="" src="/assets/company/ebizprise.png"/><span class="sr-only">聯合通商</span></div><span>銷售預測系統的統計模型</span></li>
-            <li><div><img loading="lazy" alt="" src="/assets/company/caramelo.png"/><span class="sr-only">彩糖鑽工坊</span></div><span>珠寶設計品牌・長期資訊服務</span></li>
-            <li><div><img loading="lazy" alt="" src="/assets/company/sinotech.png"/><span class="sr-only">中興工程顧問社</span></div><span>公共工程資訊系統・技術分包</span></li>
-            <li><div><img loading="lazy" alt="" src="/assets/company/esukhia.webp"/><span class="">Esukhia</span></div><span>國際藏文教育組織・藏文編輯器</span></li>
-            <li><div><img loading="lazy" alt="" src="/assets/company/evco.png"/><span class="">EVCo</span></div><span>新加坡電動車租賃・車隊自動化</span></li>
-            <li><div><strong>City Force Development Group</strong></div><span>美國矽谷・企業交易平台</span></li>
-            <li><div><strong>宏全資訊</strong></div><span>台灣資訊服務業・企業專案合作</span></li>
-        </ul>
     </div>
 </section>
 
@@ -219,33 +222,6 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
                 <div class="nuwa-project-head"><h3>企業交易平台</h3><strong>City Force</strong></div>
                 <p>美國矽谷的 City Force Development Group 希望把社群平台上的資訊用在企業交易中。女媧參與企業對企業（B2B）交易平台的開發，將 Instagram 與機器學習技術整合到平台中。</p>
             </article>
-        </div>
-    </div>
-</section>
-
-<section class="medium-padding nuwa-founder" aria-labelledby="company-founder">
-    <div class="container">
-        <div class="nuwa-profile">
-            <img loading="lazy" src="/assets/company/bear-huang.png" alt="" width="144" height="144"/>
-            <h2 id="company-founder">認識創辦人</h2>
-            <a href="https://github.com/bear0330">Bear Huang</a>
-        </div>
-        <div class="nuwa-bio">
-            <h3>一位用 AI 經營公司的軟體工程師</h3>
-            <div class="nuwa-credentials">
-                <div><h4>經歷</h4><ul>
-                    <li>女媧資訊創辦人（2009 年至今）</li>
-                    <li>宏全資訊技術長</li>
-                    <li>聯合通商系統架構師、軟體工程師</li>
-                </ul></div>
-                <div><h4>學歷與榮譽</h4><ul>
-                    <li>國立政治大學資訊管理畢業</li>
-                    <li>中華民國資訊傑出青少年</li>
-                    <li>高中時期多次獲程式設計競賽冠、亞軍</li>
-                </ul></div>
-            </div>
-            <p>創業前，曾參與臺北縣政府預算系統的規劃與開發。創立女媧資訊後，過去任職的聯合通商與宏全資訊也先後成為客戶。</p>
-            <p>今天，他把女媧自己的工作交給 AI 團隊一起做。以這個官網為例，從整理文案、修改網頁到測試與部署，都有 AI 參與。每次改版，他先看預覽、提出修改意見，確認後才上線。</p>
         </div>
     </div>
 </section>
@@ -405,6 +381,33 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 </div>
 </div>
 </div>
+</section>
+
+<section class="medium-padding nuwa-founder" aria-labelledby="company-founder">
+    <div class="container">
+        <div class="nuwa-profile">
+            <img loading="lazy" src="/assets/company/bear-huang.png" alt="" width="144" height="144"/>
+            <h2 id="company-founder">認識創辦人</h2>
+            <a href="https://github.com/bear0330">Bear Huang</a>
+        </div>
+        <div class="nuwa-bio">
+            <h3>一位用 AI 經營公司的軟體工程師</h3>
+            <div class="nuwa-credentials">
+                <div><h4>經歷</h4><ul>
+                    <li>女媧資訊創辦人（2009 年至今）</li>
+                    <li>宏全資訊技術長</li>
+                    <li>聯合通商系統架構師、軟體工程師</li>
+                </ul></div>
+                <div><h4>學歷與榮譽</h4><ul>
+                    <li>國立政治大學資訊管理畢業</li>
+                    <li>中華民國資訊傑出青少年</li>
+                    <li>高中時期多次獲程式設計競賽冠、亞軍</li>
+                </ul></div>
+            </div>
+            <p>創業前，曾參與臺北縣政府預算系統的規劃與開發。創立女媧資訊後，過去任職的聯合通商與宏全資訊也先後成為客戶。</p>
+            <p>今天，他把女媧自己的工作交給 AI 團隊一起做。以這個官網為例，從整理文案、修改網頁到測試與部署，都有 AI 參與。每次改版，他先看預覽、提出修改意見，確認後才上線。</p>
+        </div>
+    </div>
 </section>
 
 <section class="large-padding">
