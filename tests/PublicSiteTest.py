@@ -709,9 +709,12 @@ class PublicSiteTest(BrowserTestBase):
         self.browser.get(self.baseURL + '/zh-hant/service/ai-team-automation/')
         stages = self.wait.until(EC.presence_of_all_elements_located(
             (By.CSS_SELECTOR, '#team-operations h3')))
-        self.assertEqual(['接收工作', '查找資料', '執行與交接', '人員確認'],
+        self.assertEqual(['開口交代想做的事', '您確認分工', 'AI 團隊分頭製作', '您看過成品再發布'],
                          [stage.text for stage in stages])
 
+        workflow = self.browser.find_element(By.ID, 'team-operations').text
+        self.assertIn('雙機拍攝', workflow)
+        self.assertNotIn('詢價', workflow)
         assist = self.browser.find_element(By.LINK_TEXT, '認識企業 AI 助理')
         self.assertEqual('/zh-hant/service/enterprise-ai-assistant/', assist.get_dom_attribute('href'))
         self.wait.until(EC.element_to_be_clickable((By.LINK_TEXT, '查看 AI 行銷流程'))).click()
