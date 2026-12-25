@@ -39,6 +39,7 @@
 <script src="/ajax.googleapis.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
 {% endif %}<!--Workaround for fixing Django CMS issues-->
 <script src="/static/js/FixTemplate.js"></script>
+{% if variant == 2 %}<script defer src="/static/js/company-clients.js"></script>{% endif %}
 <meta content="The template was modified by Nuwainfo.com" name="comment"/>
 <meta content="{% if home is defined %}{{ home.page_description|e }}{% elif service is defined %}{{ service.description|e }}{% elif page_description is defined %}{{ page_description|e }}{% endif %}" name="description"/>
 {% if home is defined %}<meta property="og:type" content="website"/>

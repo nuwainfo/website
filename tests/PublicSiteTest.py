@@ -313,7 +313,7 @@ class PublicSiteTest(BrowserTestBase):
                          [milestone.get_property('textContent').strip() for milestone in milestones])
 
         currentYear = (By.CSS_SELECTOR, '.gallery-top .swiper-slide-active .time')
-        for year, topic in (('2019', '從臺灣走向海外專案'), ('2027', '成為中小企業的外部 AI 資訊團隊')):
+        for year, topic in (('2019', '從台灣走向海外專案'), ('2027', '成為中小企業的外部 AI 資訊團隊')):
             self.wait.until(lambda browser: browser.execute_script(
                 "return !document.querySelector('.gallery-top').swiper.animating"))
             self.wait.until(EC.element_to_be_clickable((By.LINK_TEXT, year))).click()
@@ -324,8 +324,9 @@ class PublicSiteTest(BrowserTestBase):
             self.assertEqual(topic, heading.text)
 
         headings = self.browser.find_elements(By.CSS_SELECTOR, '.main-content-wrapper h2')
-        self.assertEqual(['始於 2009 年的技術探索', '為什麼叫女媧？', '從技術研發到企業應用',
-                          'AI 讓小公司擁有更多可能', '我們自己也用 AI 經營公司'],
+        self.assertEqual(['始於 2009 年的技術探索', '歷年服務客戶與合作機構', '跨越產業與國界的專案經驗',
+                          '為什麼叫女媧？', '從技術研發到企業應用',
+                          'AI 讓小公司擁有更多可能', '認識創辦人', '我們自己也用 AI 經營公司'],
                          [heading.get_property('textContent').strip() for heading in headings])
         stones = self.browser.find_elements(By.CSS_SELECTOR, '.company-stones li h4')
         self.assertEqual(['資訊基礎建設', '系統整合', 'AI 與自動化', '知識與專業', '維運與演進'],
@@ -334,7 +335,7 @@ class PublicSiteTest(BrowserTestBase):
         for label, expected in (
             ('FastFileLink（快檔連結）', 'https://fastfilelink.com/'),
             ('MailTrigger', 'https://www.mailtrigger.app/'),
-            ('Company Notes', 'https://company-notes.com/'),
+            ('獨立技術刊物 一人公司 × AI 團隊', 'https://company-notes.com/'),
         ):
             link = self.browser.find_element(By.LINK_TEXT, label)
             self.assertEqual(expected, link.get_dom_attribute('href'))
@@ -427,6 +428,14 @@ class PublicSiteTest(BrowserTestBase):
             self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, 'h1.page-title')))
             self.assertEqual(1, len(self.browser.find_elements(By.ID, 'right-menu')))
 
+            self.assertGreaterEqual(len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-logos img')), 21)
+            self.assertGreaterEqual(len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-logos li')), 24)
+            self.assertEqual(5, len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-project-head > img')))
+            self.assertEqual(8, len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-flags img')))
+            self.assertEqual(6, len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-credentials li')))
+            self.assertEqual(6, len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-projects article')))
+            self.assertEqual('Bear Huang', self.browser.find_element(By.CSS_SELECTOR, '.nuwa-profile a').text)
+            self.assertNotRegex(self.browser.page_source, '專利|专利|patented')
             product = self.browser.find_element(By.CSS_SELECTOR, '.company-products a[href="https://fastfilelink.com/"]')
             names = {'zh-hant': 'FastFileLink（快檔連結）', 'en': 'FastFileLink',
                      'zh-hans': 'FastFileLink（快文链接）'}
