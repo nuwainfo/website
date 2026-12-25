@@ -239,3 +239,15 @@ html[data-site-locale="en"] .company-products .company-product-alias {
     .nuwa-projects article { padding: 1.15rem; }
     .nuwa-bio h3 { text-align: center; text-wrap: balance; }
 }
+
+.nuwa-logos .nuwa-mark img { max-width: 52%; }
+.nuwa-logos .nuwa-mark strong { font-size: 1rem; flex-shrink: 0; }
+.nuwa-logos .nuwa-mark img[src$=".jpg"] { max-height: 68px; }
+#company-notes { scroll-margin-top: 7rem; }
+.heading-text a.nuwa-journal {
+    color: #1559a5;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+.heading-text a.nuwa-journal:hover, .heading-text a.nuwa-journal:focus { color: #083563; }

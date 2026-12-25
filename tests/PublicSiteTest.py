@@ -335,7 +335,7 @@ class PublicSiteTest(BrowserTestBase):
         for label, expected in (
             ('FastFileLink（快檔連結）', 'https://fastfilelink.com/'),
             ('MailTrigger', 'https://www.mailtrigger.app/'),
-            ('Company Notes', 'https://company-notes.com/'),
+            ('獨立技術刊物 一人公司 × AI 團隊', 'https://company-notes.com/'),
         ):
             link = self.browser.find_element(By.LINK_TEXT, label)
             self.assertEqual(expected, link.get_dom_attribute('href'))
@@ -428,9 +428,9 @@ class PublicSiteTest(BrowserTestBase):
             self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, 'h1.page-title')))
             self.assertEqual(1, len(self.browser.find_elements(By.ID, 'right-menu')))
 
-            self.assertEqual(6, len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-logos img')))
-            self.assertGreaterEqual(len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-logos li')), 20)
-            self.assertEqual(5, len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-project-head img')))
+            self.assertGreaterEqual(len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-logos img')), 10)
+            self.assertGreaterEqual(len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-logos li')), 19)
+            self.assertEqual(6, len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-project-head img')))
             self.assertEqual(6, len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-credentials li')))
             self.assertEqual(7, len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-projects article')))
             self.assertEqual('Bear Huang', self.browser.find_element(By.CSS_SELECTOR, '.nuwa-profile a').text)
