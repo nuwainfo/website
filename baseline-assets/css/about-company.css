@@ -180,7 +180,8 @@ html[data-site-locale="en"] .company-products .company-product-alias {
 .nuwa-projects article { border-top: 4px solid #21b5b3; }
 .nuwa-projects article:nth-child(2), .nuwa-projects article:nth-child(6) { border-top-color: #f2bb22; }
 .nuwa-projects article:nth-child(3), .nuwa-projects article:nth-child(4) { border-top-color: #ed4864; }
-.nuwa-projects .nuwa-auction { grid-column: 1 / -1; }
+.nuwa-flags { display: flex; gap: 6px; align-items: center; margin-top: .45rem; }
+.nuwa-project-head .nuwa-flags img { height: 13px; max-width: none; box-shadow: 0 0 0 1px #142c4220; }
 .nuwa-project-head {
     display: flex;
     justify-content: space-between;
@@ -189,7 +190,7 @@ html[data-site-locale="en"] .company-products .company-product-alias {
     margin-bottom: 1rem;
     min-height: 36px;
 }
-.nuwa-project-head img { width: auto; max-width: 35%; max-height: 36px; }
+.nuwa-project-head > img { width: auto; max-width: 35%; max-height: 36px; }
 .nuwa-project-head strong { font-size: .95rem; color: #48566a; white-space: nowrap; }
 .nuwa-projects h3 { font-size: 1.28rem; margin: 0; line-height: 1.35; text-wrap: balance; }
 .nuwa-projects p:last-child, .nuwa-bio p:last-child { margin-bottom: 0; }
@@ -241,7 +242,7 @@ html[data-site-locale="en"] .company-products .company-product-alias {
 }
 
 .nuwa-logos .nuwa-mark img { max-width: 52%; }
-.nuwa-logos .nuwa-mark strong { font-size: 1rem; flex-shrink: 0; }
+.nuwa-logos .nuwa-mark strong { font-size: 1rem; min-width: 42%; text-wrap: balance; }
 .nuwa-logos .nuwa-mark img[src$=".jpg"] { max-height: 68px; }
 #company-notes { scroll-margin-top: 7rem; }
 .heading-text a.nuwa-journal {

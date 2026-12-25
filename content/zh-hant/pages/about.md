@@ -183,18 +183,18 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
                 <li><div><img loading="lazy" alt="" src="/assets/company/caramelo.png"/><span class="sr-only">彩糖鑽工坊</span></div><span>京典珠寶設計旗下品牌</span></li>
                 <li><div><img loading="lazy" alt="" src="/assets/company/evco.png"/><span class="sr-only">EVCo</span></div><span>新加坡・電動商用車租賃公司</span></li>
                 <li><div><strong>City Force Development Group</strong></div><span>美國矽谷・私募股權與房地產開發公司</span></li>
-                <li><div><strong>宏全資訊</strong></div><span>資訊服務公司</span></li>
-                <li><div><strong>上海威時商務諮詢</strong></div><span>上海・商務諮詢公司</span></li>
+                <li><div><strong>宏全資訊</strong></div><span>輸入法軟體公司・大新倉頡</span></li>
+                <li><div><strong>上海威時商務諮詢</strong></div><span>上海・越洋財富跨境房地產投資平台</span></li>
                 <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/europigeon.png"/><strong>智昕資訊</strong></div><span>資訊服務公司</span></li>
                 <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/bigobject.png"/><strong>核桃運算</strong></div><span>大數據分析軟體公司</span></li>
-                <li><div><strong>巨盟管理顧問</strong></div><span>企業管理顧問公司</span></li>
+                <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/a21.webp"/><strong>巨盟管理顧問</strong></div><span>企業管理顧問公司</span></li>
                 <li><div><strong>中華經絡養生研究學會</strong></div><span>經絡與養生研究團體</span></li>
-                <li><div><strong>齊可有限公司</strong></div><span>客製化印刷業者</span></li>
+                <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/chic.jpg"/><strong>齊可有限公司</strong></div><span>客製化印刷業者</span></li>
                 <li><div><strong>英網數位科技</strong></div><span>數位科技公司</span></li>
-                <li><div><strong>振中資訊</strong></div><span>資訊服務公司</span></li>
+                <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/aidem.gif"/><strong>振中資訊</strong></div><span>資訊服務公司</span></li>
                 <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/meet-pure.jpg"/><strong>丞喜生活科技</strong></div><span>個人清潔與保養用品業者</span></li>
                 <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/yui-fu.jpg"/><strong>鈺富國際</strong></div><span>國際貿易公司</span></li>
-                <li><div><strong>布魯諾國際商務工作室</strong></div><span>國際商務服務業</span></li>
+                <li><div class="nuwa-mark"><img loading="lazy" alt="" src="/assets/company/bibc.jpg"/><strong>布魯諾國際商務工作室</strong></div><span>國際商務服務業</span></li>
             </ul>
         </div>
     </div>
@@ -208,33 +208,29 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
         </header>
         <div class="nuwa-projects">
             <article>
-                <div class="nuwa-project-head"><h3>不動產大數據分析</h3><img loading="lazy" alt="" src="/assets/company/ncscre.svg"/></div>
+                <div class="nuwa-project-head"><div><h3>不動產大數據分析</h3><div class="nuwa-flags"><img loading="lazy" src="/assets/company/flag-tw.png" alt=""/><span class="sr-only">台灣</span></div></div><img loading="lazy" alt="" src="/assets/company/ncscre.svg"/></div>
                 <p>女媧為政大信義不動產研究發展中心開發及維運實價登錄統計分析網站，整合數百萬筆實價登錄資料，依地區與期間彙整統計指標，支援跨區域房價比較與長期趨勢分析。</p>
                 <a href="https://restat.ncscre.nccu.edu.tw/home/">查看實價登錄統計分析網站</a>
             </article>
             <article>
-                <div class="nuwa-project-head"><h3>SFS 銷售預測模型</h3><img loading="lazy" alt="" src="/assets/company/ebizprise.png"/></div>
+                <div class="nuwa-project-head"><div><h3>SFS 銷售預測模型</h3><div class="nuwa-flags"><img loading="lazy" src="/assets/company/flag-tw.png" alt=""/><span class="sr-only">台灣</span><img loading="lazy" src="/assets/company/flag-cn.png" alt=""/><span class="sr-only">中國大陸</span></div></div><img loading="lazy" alt="" src="/assets/company/ebizprise.png"/></div>
                 <p>女媧負責聯合通商 SFS 銷售預測系統的核心統計與預測模型開發。系統依歷史銷售趨勢與季節性推薦適用模型，分析促銷等事件對銷量的影響，支援企業滾動式需求預測。</p>
             </article>
             <article>
-                <div class="nuwa-project-head"><h3>公共工程資訊系統</h3><img loading="lazy" alt="" src="/assets/company/sinotech.png"/></div>
+                <div class="nuwa-project-head"><div><h3>公共工程資訊系統</h3><div class="nuwa-flags"><img loading="lazy" src="/assets/company/flag-tw.png" alt=""/><span class="sr-only">台灣</span></div></div><img loading="lazy" alt="" src="/assets/company/sinotech.png"/></div>
                 <p>女媧擔任中興工程顧問社的技術分包團隊，參與臺北市政府大地工程處地質教學網及國道隧道維護管理系統開發，涵蓋地質資訊數位化展示與交通基礎設施維護管理。</p>
             </article>
             <article>
-                <div class="nuwa-project-head"><h3>藏文童書編輯器</h3><img loading="lazy" alt="" src="/assets/company/esukhia.webp"/></div>
+                <div class="nuwa-project-head"><div><h3>藏文童書編輯器</h3><div class="nuwa-flags"><img loading="lazy" src="/assets/company/flag-ca.png" alt=""/><span class="sr-only">加拿大</span><img loading="lazy" src="/assets/company/flag-fr.png" alt=""/><span class="sr-only">法國</span></div></div><img loading="lazy" alt="" src="/assets/company/esukhia.webp"/></div>
                 <p>女媧與 Esukhia 法國團隊合作開發藏文童書編輯器 Tibetan Editor，將自然語言處理（NLP）技術導入藏文文本編輯，支援兒童讀物製作，以提升西藏兒童的藏文識字率為目標。</p>
             </article>
             <article>
-                <div class="nuwa-project-head"><h3>電動車營運自動化</h3><img loading="lazy" alt="" src="/assets/company/evco.png"/></div>
+                <div class="nuwa-project-head"><div><h3>電動車營運自動化</h3><div class="nuwa-flags"><img loading="lazy" src="/assets/company/flag-sg.png" alt=""/><span class="sr-only">新加坡</span></div></div><img loading="lazy" alt="" src="/assets/company/evco.png"/></div>
                 <p>女媧為新加坡電動商用車租賃公司 EVCo 建置車隊營運與維護自動化系統，整合車輛租賃與維護作業，供營運及維修團隊協調車輛調度與保養安排。</p>
             </article>
             <article>
-                <div class="nuwa-project-head"><h3>Zeely 家居設計電商</h3><strong>City Force</strong></div>
-                <p>女媧參與 City Force 的 Zeely 平台開發，整合 Instagram 資料與機器學習技術。Zeely IQ 依產品標籤分析潛在客群的興趣、地區與活躍度，協助設計師在上架前評估需求，再依買家投票與客製訂單協調製造商生產。</p>
-            </article>
-            <article class="nuwa-auction">
-                <div class="nuwa-project-head"><h3>歐盟賽鴿拍賣網</h3><img loading="lazy" alt="" src="/assets/company/europigeon.png"/></div>
-                <p>女媧為智昕資訊建置歐盟賽鴿拍賣網，整合拍賣場次、賽鴿資料展示與線上競標流程，並持續提供平台技術維運服務。</p>
+                <div class="nuwa-project-head"><div><h3>Zeely 家居設計電商</h3><div class="nuwa-flags"><img loading="lazy" src="/assets/company/flag-us.png" alt=""/><span class="sr-only">美國</span></div></div><strong>City Force</strong></div>
+                <p>女媧參與美國矽谷 City Force 的 Zeely 家居設計電商平台開發，整合 Instagram 資料與機器學習技術。Zeely IQ 分析客群興趣、地區與活躍度，協助設計師在上架前評估需求，再依買家投票與客製訂單協調製造商生產。</p>
             </article>
         </div>
     </div>
@@ -409,7 +405,7 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
             <div class="nuwa-credentials">
                 <div><h4>經歷</h4><ul>
                     <li>女媧資訊創辦人（2009 年至今）</li>
-                    <li>宏全資訊技術長</li>
+                    <li>宏全資訊技術長、大新倉頡輸入法開發者</li>
                     <li>聯合通商系統架構師、軟體工程師</li>
                 </ul></div>
                 <div><h4>學歷與榮譽</h4><ul>
@@ -419,7 +415,8 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
                 </ul></div>
             </div>
             <p>創業前，曾參與臺北縣政府預算系統的規劃與開發。創立女媧資訊後，過去任職的聯合通商與宏全資訊也先後成為客戶。</p>
-            <p>今天，他把女媧自己的工作交給 AI 團隊一起做。以這個官網為例，從整理文案、修改網頁到測試與部署，都有 AI 參與。每次改版，他先看預覽、提出修改意見，確認後才上線。</p>
+            <p>他在女媧推動營運自動化。以您正在看的官網為例，AI 協助編寫文案、修改程式，系統自動完成測試、產生預覽，審核通過後自動發布。整個網站不必支付伺服器租金。</p>
+            <p>他的願景是讓台灣每一家企業都能用上這樣的技術。即使只有幾位同事，也能把日常工作自動化，騰出人力開發新產品、開拓新市場。</p>
         </div>
     </div>
 </section>
