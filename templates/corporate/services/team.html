@@ -2,7 +2,7 @@
 
 <section class="large-padding" id="team-operations">
     <div class="container">
-        {{ heading(tr('一件詢價，AI 和同事怎麼分工？'), tr('從收到客戶訊息到後續追蹤，看看四個步驟誰做什麼。'), 'mb-4') }}
+        {{ heading(tr('交代一件事，AI 團隊怎麼分工？'), tr('您只要跟自己的 AI 秘書說想完成什麼。開始前，您確認分工；完成後，您驗收成果。'), 'mb-4') }}
         <ol class="row service-operations">
             {% for item in service.operations %}
             <li class="col-lg-6 col-md-6 col-sm-12 mb-4">
@@ -10,6 +10,7 @@
                     <p class="service-stage">{{ item.stage|e }}</p>
                     <h3 class="h5">{{ item.title|e }}</h3>
                     <p>{{ item.body|e }}</p>
+                    <small class="service-example"><strong>{{ tr('情境示意')|e }}</strong> {{ item.example|e }}</small>
                 </div>
             </li>
             {% endfor %}
