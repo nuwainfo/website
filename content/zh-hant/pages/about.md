@@ -404,7 +404,7 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
             <a href="https://github.com/bear0330">Bear Huang</a>
         </div>
         <div class="nuwa-bio">
-            <h3>一位用 AI 經營公司的軟體工程師</h3>
+            <h3>一位用 AI 經營公司的系統架構師</h3>
             <div class="nuwa-credentials">
                 <div><h4>經歷</h4><ul>
                     <li>女媧資訊創辦人（2009 年至今）</li>
