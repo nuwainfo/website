@@ -82,7 +82,7 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
 <div class="time company-timeline-year">2009</div>
 <h3>女媧資訊成立</h3>
-<p>以機器學習與資料探勘起家，研發具專利技術的網頁追蹤系統。創立之初通過資策會 Web 2.0 創新服務大募集決選，獲經濟部與資策會培育，同年取得微軟 BizSpark 計畫資格。早期產品包括追蛙與網路資料擷取工具 Web 2 Data（W2D）。</p>
+<p>以機器學習與資料探勘起家，自主研發網頁追蹤系統。創立之初通過資策會 Web 2.0 創新服務大募集決選，獲經濟部與資策會培育，同年取得微軟 BizSpark 計畫資格。早期產品包括追蛙與網路資料擷取工具 Web 2 Data（W2D）。</p>
 </div>
 </div>
 </div>
@@ -119,7 +119,7 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mb-4 mb-md-0">
 <div class="time company-timeline-year">2019</div>
 <h3>從臺灣走向海外專案</h3>
-<p>為新加坡 EVCO 建置電動車營運與維護自動化系統；在美國矽谷參與整合 Instagram 與機器學習的 B2B 交易平台；在中國大陸參與房地產區塊鏈應用。</p>
+<p>從臺灣拓展至海外，陸續參與美國矽谷的企業交易平台、上海的房地產資產代幣化專案，以及新加坡的電動車營運與維護系統。</p>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
 <a href="../../static/img/demo-content/icons/09-story-company.svg">
@@ -162,6 +162,75 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 </div>
 </div>
 </div>
+</section>
+
+<section class="medium-padding bg-grey-theme company-clients" aria-labelledby="company-clients">
+    <div class="container">
+        <header class="crumina-module crumina-heading mb-4">
+            <div class="title-text-wrap"><h2 class="heading-title" id="company-clients">歷年服務客戶與合作機構</h2></div>
+            <div class="heading-decoration"></div>
+        </header>
+        <ul class="nuwa-logos">
+            <li><img loading="lazy" alt="" src="/assets/company/ncscre.svg"/><span>政大商學院信義不動產研究發展中心</span></li>
+            <li><img loading="lazy" alt="" src="/assets/company/ebizprise.png"/><span>聯合通商</span></li>
+            <li><img loading="lazy" alt="" src="/assets/company/caramelo.png"/><span>彩糖鑽工坊</span></li>
+            <li><img loading="lazy" alt="" src="/assets/company/sinotech.png"/><span>中興工程顧問社</span></li>
+            <li><img loading="lazy" alt="" src="/assets/company/esukhia.webp"/><span>Esukhia</span></li>
+            <li><img loading="lazy" alt="" src="/assets/company/evco.png"/><span>EVCo</span></li>
+        </ul>
+    </div>
+</section>
+
+<section class="medium-padding" aria-labelledby="company-projects">
+    <div class="container">
+        <header class="crumina-module crumina-heading mb-4">
+            <div class="title-text-wrap"><h2 class="heading-title" id="company-projects">跨越產業與國界的專案經驗</h2></div>
+            <div class="heading-decoration"></div>
+        </header>
+        <div class="nuwa-projects">
+            <article>
+                <h3>不動產實價統計</h3>
+                <p>持續為政大商學院信義不動產研究發展中心的實價登錄統計分析網站提供技術服務，讓民眾查詢各地的成交資訊。</p>
+                <a href="https://restat.ncscre.nccu.edu.tw/home/">查看實價登錄統計分析網站</a>
+            </article>
+            <article>
+                <h3>銷售預測模型</h3>
+                <p>為聯合通商開發 SFS 銷售預測系統的核心統計模型，並為台灣與天津兩地的團隊提供技術服務。</p>
+            </article>
+            <article>
+                <h3>公共工程資訊系統</h3>
+                <p>擔任中興工程顧問社的技術分包團隊，參與臺北市政府大地工程處地質教學網及國道隧道維護管理系統的開發。</p>
+            </article>
+            <article>
+                <h3>藏文編輯器</h3>
+                <p>受藏文教育組織 Esukhia 委託，開發支援藏文編輯的軟體 Tibetan Editor，協助推動藏文讀寫教育。</p>
+            </article>
+            <article>
+                <h3>電動車營運自動化</h3>
+                <p>為新加坡電動車租賃公司 EVCo 建置營運與維護自動化系統，讓車隊日常管理和車輛維護能在同一套系統中處理。</p>
+            </article>
+            <article>
+                <h3>企業交易平台</h3>
+                <p>參與美國矽谷 City Force Development Group 的企業對企業交易平台開發，將 Instagram 與機器學習技術整合到平台中。</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="medium-padding nuwa-founder" aria-labelledby="company-founder">
+    <div class="container">
+        <div class="nuwa-profile">
+            <img loading="lazy" src="/assets/company/bear-huang.png" alt="" width="144" height="144"/>
+            <h2 id="company-founder">認識創辦人</h2>
+            <a href="https://github.com/bear0330">Bear Huang</a>
+        </div>
+        <div class="nuwa-bio">
+            <h3>一位用 AI 經營公司的軟體工程師</h3>
+            <p>Bear 高中時曾在多項程式設計競賽中獲得冠、亞軍，獲選為中華民國資訊傑出青少年。畢業於國立政治大學資訊管理，從聯合通商的軟體工程師一路做到系統架構師，後來擔任宏全資訊技術長。</p>
+            <p>創業前，他也曾加入承包團隊，參與臺北縣政府預算系統的規劃與開發。2009 年創立女媧資訊後，過去任職的聯合通商與宏全資訊也陸續成為女媧的客戶。</p>
+            <p>自己當了老闆，他也遇到小公司熟悉的難題。忙著交付客戶的專案，誰來更新自家官網、推廣產品？如今，他帶著團隊在女媧實際使用 AI，從交辦工作、分派任務到審核成果，再把這些經驗帶進客戶的公司。</p>
+        </div>
+    </div>
 </section>
 
 <section class="medium-padding bg-grey-theme company-brand" aria-labelledby="company-name">

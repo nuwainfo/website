@@ -98,3 +98,66 @@
 html[data-site-locale="en"] .company-products .company-product-alias {
     display: none;
 }
+
+.nuwa-logos, .nuwa-projects {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.nuwa-logos li, .nuwa-projects article {
+    background: #fff;
+    border: 1px solid #e5e8ec;
+    border-radius: 10px;
+    padding: 1.5rem;
+}
+.nuwa-logos li {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    text-align: center;
+    gap: 1rem;
+    color: #48566a;
+    font-size: .92rem;
+    line-height: 1.4;
+}
+.nuwa-logos img {
+    width: 100%;
+    max-width: 260px;
+    height: 56px;
+    object-fit: contain;
+}
+.nuwa-projects article {
+    border-top: 4px solid #21b5b3;
+}
+.nuwa-projects article:nth-child(2), .nuwa-projects article:nth-child(6) { border-top-color: #f2bb22; }
+.nuwa-projects article:nth-child(3), .nuwa-projects article:nth-child(4) { border-top-color: #ed4864; }
+.nuwa-projects h3 { font-size: 1.3rem; margin-bottom: .75rem; }
+.nuwa-projects p:last-child, .nuwa-bio p:last-child { margin-bottom: 0; }
+.nuwa-projects a, .nuwa-profile a { color: #1559a5; text-decoration: underline; text-underline-offset: .22em; }
+.nuwa-founder { background: #eef6fa; }
+.nuwa-founder .container {
+    display: grid;
+    grid-template-columns: 1fr 3fr;
+    align-items: center;
+    gap: 2rem;
+}
+.nuwa-profile { text-align: center; }
+.nuwa-profile img { border-radius: 50%; border: 5px solid white; }
+.nuwa-profile h2 { font-size: 1.5rem; margin: 1rem 0 .4rem; }
+.nuwa-profile a { font-weight: 700; }
+.nuwa-bio p + p { margin-top: .9rem; }
+.nuwa-projects p + a { display: inline-block; margin-top: .65rem; }
+.nuwa-bio h3 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.35; }
+@media (max-width: 991px) {
+    .nuwa-logos, .nuwa-projects { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+    .nuwa-logos li { padding: 1rem .65rem; }
+}
+@media (max-width: 767px) {
+    .nuwa-projects, .nuwa-founder .container { grid-template-columns: 1fr; }
+    .nuwa-logos li { align-content: start; gap: .6rem; font-size: .83rem; }
+    .nuwa-logos img { height: 42px; }
+    .nuwa-bio h3 { text-align: center; text-wrap: balance; }
+}

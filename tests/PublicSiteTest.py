@@ -324,7 +324,8 @@ class PublicSiteTest(BrowserTestBase):
             self.assertEqual(topic, heading.text)
 
         headings = self.browser.find_elements(By.CSS_SELECTOR, '.main-content-wrapper h2')
-        self.assertEqual(['始於 2009 年的技術探索', '為什麼叫女媧？', '從技術研發到企業應用',
+        self.assertEqual(['始於 2009 年的技術探索', '歷年服務客戶與合作機構', '跨越產業與國界的專案經驗',
+                          '認識創辦人', '為什麼叫女媧？', '從技術研發到企業應用',
                           'AI 讓小公司擁有更多可能', '我們自己也用 AI 經營公司'],
                          [heading.get_property('textContent').strip() for heading in headings])
         stones = self.browser.find_elements(By.CSS_SELECTOR, '.company-stones li h4')
@@ -427,6 +428,10 @@ class PublicSiteTest(BrowserTestBase):
             self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, 'h1.page-title')))
             self.assertEqual(1, len(self.browser.find_elements(By.ID, 'right-menu')))
 
+            self.assertEqual(6, len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-logos img')))
+            self.assertEqual(6, len(self.browser.find_elements(By.CSS_SELECTOR, '.nuwa-projects article')))
+            self.assertEqual('Bear Huang', self.browser.find_element(By.CSS_SELECTOR, '.nuwa-profile a').text)
+            self.assertNotRegex(self.browser.page_source, '專利|专利|patented')
             product = self.browser.find_element(By.CSS_SELECTOR, '.company-products a[href="https://fastfilelink.com/"]')
             names = {'zh-hant': 'FastFileLink（快檔連結）', 'en': 'FastFileLink',
                      'zh-hans': 'FastFileLink（快文链接）'}
