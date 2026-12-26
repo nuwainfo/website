@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="570" height="390" viewBox="0 0 570 390">
+    <title>File delivery and mail-triggered workflows</title>
+    <g fill="none" stroke="#eef0eb" stroke-width="3">
+        <path d="M20 210h77m-42 12h42m391-82h62m-47 12h47M68 317h80m287 14h81"/>
+        <circle cx="153" cy="63" r="7"/><circle cx="160" cy="69" r="5" fill="#eef0eb"/>
+        <path d="M109 115v10m-5-5h10m371 147v10m-5-5h10"/>
+    </g>
+    <circle cx="285" cy="203" r="114" fill="#ffc600"/>
+    <path d="M179 147q-34 86 39 149m107 22q76-27 86-100M390 117q-30-38-75-42" fill="none" stroke="#192b3a" stroke-width="3" stroke-dasharray="5 7"/>
+    <g stroke="#192b3a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M156 115h82l24 24v112H156z" fill="#fff"/>
+        <path d="M238 115v24h24" fill="#fbd67b"/>
+        <path d="M170 159h77m-77 15h77m-77 15h50" fill="none"/>
+        <path d="M144 215h40l13 13h83v47H144z" fill="#21bec3"/>
+        <path d="M162 247h89" stroke="#fff"/>
+        <path d="M309 152h126v82H309z" fill="#fff"/>
+        <path d="m309 154 63 48 63-48m-126 78 45-44m81 44-45-44" fill="none"/>
+        <path d="M288 174h21m-7-8 8 8-8 8" fill="none"/>
+        <path d="M264 159h23q9 0 9 9v4" fill="none" stroke-dasharray="4 6"/>
+        <circle cx="433" cy="151" r="15" fill="#ff3553" stroke="#fff"/>
+        <path d="m436 142-8 9h7l-4 9" fill="none" stroke="#fff"/>
+        <path d="M372 234v23q0 13-17 13h-39m-29 6h-22m22 0 11 11m-11-11 11-11m18 5v13" fill="none"/>
+        <rect x="299" y="283" width="35" height="30" rx="5" fill="#fff"/>
+        <rect x="344" y="283" width="35" height="30" rx="5" fill="#fff"/>
+        <path d="M334 298h10m-34 0 5 5 8-12m33 7h10m-5-5v10" stroke="#21bec3" fill="none"/>
+    </g>
+    <g fill="none" stroke="#192b3a" stroke-width="3">
+        <path d="M120 179H91m28-81v12m-6-6h12m332 76h35m-17-6v12"/>
+        <circle cx="462" cy="286" r="6"/>
+    </g>
+</svg>

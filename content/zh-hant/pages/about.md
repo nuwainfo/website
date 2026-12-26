@@ -76,7 +76,7 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 <div class="row align-items-center">
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mb-4 mb-md-0">
 <a href="../../static/img/demo-content/icons/09-story-company.svg">
-<img alt="Case" loading="lazy" src="../../static/img/demo-content/icons/09-story-company.svg"/>
+<img alt="公司發展歷程插圖" loading="lazy" src="../../static/img/demo-content/icons/09-story-company.svg"/>
 </a>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
@@ -94,8 +94,8 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 <p>持續研發自主產品，並承接企業軟體開發，代表專案包括 SFS 銷售預測系統的核心統計模型，以及整合自然語言處理技術的藏文童書編輯器。</p>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
-<a href="../../static/img/demo-content/icons/09-story-company.svg">
-<img alt="Case" loading="lazy" src="../../static/img/demo-content/icons/09-story-company.svg"/>
+<a href="/assets/company/timeline-2013.svg">
+<img alt="企業軟體開發與資料模型插圖" loading="lazy" src="/assets/company/timeline-2013.svg"/>
 </a>
 </div>
 </div>
@@ -103,8 +103,8 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 <div class="swiper-slide">
 <div class="row align-items-center">
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mb-4 mb-md-0">
-<a href="../../static/img/demo-content/icons/09-story-company.svg">
-<img alt="Case" loading="lazy" src="../../static/img/demo-content/icons/09-story-company.svg"/>
+<a href="/assets/company/timeline-2015.svg">
+<img alt="網站、電子商務與數位行銷插圖" loading="lazy" src="/assets/company/timeline-2015.svg"/>
 </a>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
@@ -122,8 +122,8 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 <p>從台灣拓展至海外，陸續參與美國矽谷的 Zeely 家居設計電商平台、上海的房地產資產代幣化專案，以及新加坡的電動車營運與維護系統。</p>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
-<a href="../../static/img/demo-content/icons/09-story-company.svg">
-<img alt="Case" loading="lazy" src="../../static/img/demo-content/icons/09-story-company.svg"/>
+<a href="/assets/company/timeline-2019.svg">
+<img alt="海外專案與全球合作插圖" loading="lazy" src="/assets/company/timeline-2019.svg"/>
 </a>
 </div>
 </div>
@@ -131,8 +131,8 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 <div class="swiper-slide">
 <div class="row align-items-center">
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mb-4 mb-md-0">
-<a href="../../static/img/demo-content/icons/09-story-company.svg">
-<img alt="Case" loading="lazy" src="../../static/img/demo-content/icons/09-story-company.svg"/>
+<a href="/assets/company/timeline-2024.svg">
+<img alt="檔案交付、郵件與流程自動化插圖" loading="lazy" src="/assets/company/timeline-2024.svg"/>
 </a>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
@@ -150,8 +150,8 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 <p>以 FastFileLink 交付檔案、以 MailTrigger 串起通知和流程，再用女媧 Agent Relay 在 AI 助理間交接任務。這是我們在自家公司實踐 AI 協作所累積的能力，下一步是帶到更多中小企業。</p>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
-<a href="../../static/img/demo-content/icons/09-story-company.svg">
-<img alt="Case" loading="lazy" src="../../static/img/demo-content/icons/09-story-company.svg"/>
+<a href="/assets/company/timeline-2027.svg">
+<img alt="人員與 AI 助理協作插圖" loading="lazy" src="/assets/company/timeline-2027.svg"/>
 </a>
 </div>
 </div>

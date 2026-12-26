@@ -36,8 +36,8 @@ class Reader {
         this.assets = new StaticAssets();
     }
 
-    open(path) {
-        return this.worker.fetch(new Request('https://preview.example' + path), {ASSETS: this.assets});
+    open(path, headers = {}) {
+        return this.worker.fetch(new Request('https://preview.example' + path, {headers}), {ASSETS: this.assets});
     }
 }
 
@@ -119,4 +119,61 @@ test('Old service URLs open the corresponding current page in one redirect', asy
             }
         }
     }
+});
+
+test('A visitor entering the root sees the selected or preferred browser language without caching the choice', async () => {
+    const reader = await Reader.create();
+    const cases = [
+        ['zh-TW', '', 'zh-hant'],
+        ['zh-HK', '', 'zh-hant'],
+        ['zh-Hant-CN', '', 'zh-hant'],
+        ['zh-CN', '', 'zh-hans'],
+        ['zh-SG', '', 'zh-hans'],
+        ['zh-Hans', '', 'zh-hans'],
+        ['en-US', '', 'en'],
+        ['fr-FR, zh-CN;q=0.8, en;q=0.7', '', 'zh-hans'],
+        ['zh-TW;q=0.4, en;q=0.8', '', 'en'],
+        ['zh-CN;q=0, en;q=0.8', '', 'en'],
+        ['ja-JP', '', 'en'],
+        ['', '', 'zh-hant'],
+        ['en-US', 'nuwa-language=zh-hant', 'zh-hant'],
+        ['zh-TW', 'other=1; nuwa-language=en', 'en'],
+        ['en-US', 'nuwa-language=zh-hans', 'zh-hans'],
+        ['en-US', 'nuwa-language=unknown', 'en'],
+    ];
+
+    for (const [language, cookie, expected] of cases) {
+        const response = await reader.open('/?utm_source=language', {
+            'Accept-Language': language, Cookie: cookie,
+        });
+        assert.equal(response.status, 302, language + ' ' + cookie);
+        const target = new URL(response.headers.get('Location'));
+        assert.equal(target.pathname, '/' + expected + '/');
+        assert.equal(target.search, '?utm_source=language');
+        assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
+        assert.equal(response.headers.get('Vary'), 'Accept-Language, Cookie');
+        assert.equal(response.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+
+        const page = await reader.open(target.pathname, {'Accept-Language': language, Cookie: cookie});
+        assert.equal(page.status, 200);
+        assert.match(await page.text(), new RegExp('data-site-locale="' + expected + '"'));
+    }
+});
+
+test('A language-specific URL, a legacy link, and an asset are not automatically translated', async () => {
+    const reader = await Reader.create();
+    const headers = {'Accept-Language': 'zh-CN', Cookie: 'nuwa-language=en'};
+
+    for (const locale of ['zh-hant', 'en', 'zh-hans']) {
+        const page = await reader.open('/' + locale + '/service/', headers);
+        assert.equal(page.status, 200);
+        assert.equal(page.headers.get('Location'), null);
+        assert.match(await page.text(), new RegExp('data-site-locale="' + locale + '"'));
+    }
+
+    const alias = await reader.open('/service/?ref=old', headers);
+    assert.equal(alias.status, 301);
+    assert.equal(alias.headers.get('Location'), 'https://preview.example/zh-hant/service/?ref=old');
+    assert.equal((await reader.open('/static/js/locale-switcher.js', headers)).status, 200);
+    assert.equal((await reader.open('/this-route-does-not-exist/', headers)).status, 404);
 });

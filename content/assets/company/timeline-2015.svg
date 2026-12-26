@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="570" height="390" viewBox="0 0 570 390">
+    <title>Digital marketing and IT services</title>
+    <g fill="none" stroke="#eef0eb" stroke-width="3">
+        <path d="M19 223h75m-39 12h39m391-98h65m-48 12h48M72 316h72m288 17h80"/>
+        <circle cx="145" cy="70" r="7"/><circle cx="152" cy="75" r="5" fill="#eef0eb"/>
+        <path d="M107 119v10m-5-5h10m369 137v10m-5-5h10"/>
+    </g>
+    <circle cx="285" cy="203" r="114" fill="#ffc600"/>
+    <path d="M180 147q-33 91 52 154m93 16q74-30 88-94M395 127q-22-38-69-48" fill="none" stroke="#192b3a" stroke-width="3" stroke-dasharray="5 7"/>
+    <g stroke="#192b3a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M151 108h239v166H151z" fill="#fff"/>
+        <path d="M151 108h239v28H151z" fill="#21bec3"/>
+        <path d="M164 122h11m10 0h11m10 0h11" stroke="#fff"/>
+        <path d="M171 159h130v94H171z" fill="#fbd67b"/>
+        <path d="M171 159h130v22l-13 10-13-10-13 10-13-10-13 10-13-10-13 10-13-10-13 10-13-10z" fill="#ff3553"/>
+        <path d="M188 199h36v54h-36z" fill="#fff"/>
+        <path d="M237 199h49v30h-49z" fill="#fff"/>
+        <path d="M237 215h49m-24-16v30" fill="none"/>
+        <path d="M319 198v-43m0 43h52" fill="none"/>
+        <path d="m325 186 16-11 11 4 18-20m-13 0h13v13" fill="none" stroke="#21bec3"/>
+        <path d="M319 213h51m-51 11h32" fill="none" stroke="#192b3a"/>
+        <path d="M323 230h112v73H323z" fill="#fff"/>
+        <path d="m323 232 56 43 56-43m-112 69 38-37m74 37-38-37" fill="none"/>
+        <circle cx="435" cy="229" r="13" fill="#ff3553" stroke="#fff"/>
+        <path d="M429 229h12m-6-6v12" stroke="#fff" fill="none"/>
+        <path d="M235 274v24m74-24v24m-96 0h122" fill="none"/>
+    </g>
+    <g fill="none" stroke="#192b3a" stroke-width="3">
+        <path d="M123 173H88m31-75v12m-6-6h12m332 51h29m-14-6v12"/>
+        <circle cx="464" cy="101" r="6"/>
+    </g>
+</svg>

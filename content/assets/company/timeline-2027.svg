@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="570" height="390" viewBox="0 0 570 390">
+    <title>AI assistants and people working as a team</title>
+    <g fill="none" stroke="#eef0eb" stroke-width="3">
+        <path d="M20 211h76m-42 12h42m392-83h62m-48 12h48M70 317h75m288 15h83"/>
+        <circle cx="154" cy="65" r="7"/><circle cx="161" cy="71" r="5" fill="#eef0eb"/>
+        <path d="M108 115v10m-5-5h10m371 147v10m-5-5h10"/>
+    </g>
+    <circle cx="285" cy="203" r="114" fill="#ffc600"/>
+    <path d="M181 148q-36 86 40 149m108 21q68-25 86-86M391 119q-29-39-75-45" fill="none" stroke="#192b3a" stroke-width="3" stroke-dasharray="5 7"/>
+    <g fill="none" stroke="#192b3a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M258 145v-22h-58m5-6-6 6 6 6M314 145v-22h56m-6-6 6 6-6 6M258 242v33h-58m5-6-6 6 6 6M314 242v33h56m-6-6 6 6-6 6"/>
+        <rect x="222" y="142" width="126" height="98" rx="16" fill="#fff"/>
+        <path d="M222 168h-11v44h11m126-44h11v44h-11M285 142v-18" fill="none"/>
+        <circle cx="285" cy="120" r="6" fill="#ff3553"/>
+        <rect x="238" y="156" width="94" height="55" rx="12" fill="#21bec3" stroke="none"/>
+        <circle cx="263" cy="183" r="7" fill="#fff" stroke="none"/>
+        <circle cx="307" cy="183" r="7" fill="#fff" stroke="none"/>
+        <path d="M266 224h38" stroke="#192b3a"/>
+        <circle cx="171" cy="123" r="29" fill="#fff"/>
+        <circle cx="171" cy="115" r="9" fill="#21bec3" stroke="none"/>
+        <path d="M155 139q1-14 16-14t16 14" fill="#21bec3" stroke="none"/>
+        <circle cx="399" cy="123" r="29" fill="#fff"/>
+        <path d="M384 117h30v17h-30z" fill="#21bec3" stroke="none"/>
+        <path d="M399 117v-6m-10 14h3m14 0h3" stroke="#192b3a"/>
+        <circle cx="399" cy="108" r="3" fill="#ff3553" stroke="none"/>
+        <circle cx="171" cy="275" r="29" fill="#fff"/>
+        <path d="M156 269h30v17h-30z" fill="#21bec3" stroke="none"/>
+        <path d="M171 269v-6m-10 14h3m14 0h3" stroke="#192b3a"/>
+        <circle cx="171" cy="260" r="3" fill="#ff3553" stroke="none"/>
+        <circle cx="399" cy="275" r="29" fill="#fff"/>
+        <path d="M385 263h28v24h-28z" fill="#fbd67b" stroke="none"/>
+        <path d="m391 275 5 5 11-12" stroke="#192b3a"/>
+        <circle cx="285" cy="273" r="13" fill="#ff3553" stroke="none"/>
+        <path d="m282 263-6 11h8l-2 8 11-13h-8z" fill="#fff" stroke="none"/>
+    </g>
+    <g fill="none" stroke="#192b3a" stroke-width="3">
+        <path d="M120 190H90m26-88v12m-6-6h12m332 76h35m-17-6v12"/>
+        <circle cx="462" cy="286" r="6"/>
+    </g>
+</svg>

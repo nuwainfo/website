@@ -250,7 +250,7 @@ class CoreFlowTest(BrowserTestBase):
         self.wait.until(EC.url_contains('/en/blog/category/AI/'))
 
         self.browser.get(self.baseURL + '/zh-hant/blog/search/?q=' + quote_plus(title))
-        self.assertEqual(1, len(self.browser.find_elements(By.CSS_SELECTOR, 'script[src="/static/js/locale-switcher.js"]')),
+        self.assertEqual(1, len(self.browser.find_elements(By.CSS_SELECTOR, 'script[src^="/static/js/locale-switcher.js"]')),
                          'The search page must load the locale switcher script once')
 
         with urlopen(self.baseURL + '/zh-hant/blog/search/index.json', timeout=10) as response:
