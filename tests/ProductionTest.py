@@ -37,10 +37,15 @@ class ProductionTest(TestCase):
 
             homepageStylesheet = site / 'static/css/ai-homepage.css'
             homepageVersion = hashlib.sha256(homepageStylesheet.read_bytes()).hexdigest()[:12]
+            switcher = site / 'static/js/locale-switcher.js'
+            switcherVersion = hashlib.sha256(switcher.read_bytes()).hexdigest()[:12]
             for locale in ('zh-hant', 'en', 'zh-hans'):
                 page = BeautifulSoup((site / locale / 'index.html').read_text(encoding='utf-8'), 'html.parser')
                 self.assertTrue(page.select_one(f'link[href="/static/css/ai-homepage.css?v={homepageVersion}"]'),
                                 f'{locale} returning readers must receive the current homepage stylesheet')
+                script = page.select_one(f'script[src="/static/js/locale-switcher.js?v={switcherVersion}"]')
+                self.assertIsNotNone(script, 'Returning readers must receive the current language switcher')
+                self.assertEqual('nuwa-language', script['data-language-cookie'])
 
                 meta = {tag['property']: tag['content'] for tag in page.select('meta[property^="og:"]')}
                 self.assertEqual(page.title.text, meta['og:title'])
