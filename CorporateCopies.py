@@ -14,6 +14,11 @@ class LocaleCopy:
     _HAN = re.compile(r'[\u3400-\u9fff]')
     _ABOUT_IMAGE_DESCRIPTIONS = {
         '09-story-company.svg': '公司發展歷程插圖',
+        'timeline-2013.svg': '企業軟體開發與資料模型插圖',
+        'timeline-2015.svg': '網站、電子商務與數位行銷插圖',
+        'timeline-2019.svg': '海外專案與全球合作插圖',
+        'timeline-2024.svg': '檔案交付、郵件與流程自動化插圖',
+        'timeline-2027.svg': '人員與 AI 助理協作插圖',
         '10-we-work.svg': '自主產品與企業應用插圖',
         '11-our-vision.svg': '象徵未來方向的燈塔插圖',
         'icon31.svg': '',

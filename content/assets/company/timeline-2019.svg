@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="570" height="390" viewBox="0 0 570 390">
+    <title>International projects</title>
+    <g fill="none" stroke="#eef0eb" stroke-width="3">
+        <path d="M22 203h77m-44 12h44m390-79h62m-43 12h43M69 315h73m291 16h83"/>
+        <circle cx="152" cy="65" r="7"/><circle cx="159" cy="71" r="5" fill="#eef0eb"/>
+        <path d="M111 113v10m-5-5h10m363 148v10m-5-5h10"/>
+    </g>
+    <circle cx="285" cy="203" r="114" fill="#ffc600"/>
+    <g stroke="#192b3a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="285" cy="203" r="100" fill="#fbd67b"/>
+        <g fill="none">
+            <ellipse cx="285" cy="203" rx="54" ry="100"/>
+            <path d="M285 103v200M186 203h198"/>
+            <path d="M204 147q81 33 162 0m-162 112q81-33 162 0"/>
+        </g>
+        <path d="M205 157l18-22 25-8 15 12-13 15 8 12-18 15-8 21-16-3-12-17z" fill="#21bec3"/>
+        <path d="M234 211l19 3 17 18-8 26-16 16-8-20-14-20z" fill="#21bec3"/>
+        <path d="M300 150l20-16 32 9 17 23-17 17-19-5-9 14-20-3-11-17z" fill="#21bec3"/>
+        <path d="m309 204 22 4 16 18-12 28-15 8-11-26-11-16z" fill="#21bec3"/>
+        <path d="m359 247 14-7 10 13-10 12-17-4z" fill="#21bec3"/>
+        <path d="M159 211q62-126 171-103t86 127" fill="none" stroke-dasharray="6 7"/>
+        <path d="M159 211q103 87 255 24" fill="none" stroke-dasharray="6 7"/>
+        <path d="M173 183q0-15-15-15t-15 15q0 12 15 31 15-19 15-31z" fill="#ff3553"/>
+        <circle cx="158" cy="183" r="5.5" fill="#fff" stroke="none"/>
+        <path d="M345 91q0-15-15-15t-15 15q0 12 15 31 15-19 15-31z" fill="#ff3553"/>
+        <circle cx="330" cy="91" r="5.5" fill="#fff" stroke="none"/>
+        <path d="M431 217q0-15-15-15t-15 15q0 12 15 31 15-19 15-31z" fill="#ff3553"/>
+        <circle cx="416" cy="217" r="5.5" fill="#fff" stroke="none"/>
+        <path d="M248 323h74m-37-20v20" fill="none"/>
+    </g>
+    <g fill="none" stroke="#192b3a" stroke-width="3">
+        <path d="M131 253H97m-6-99v12m-6-6h12m357-44h35m-17-6v12"/>
+        <circle cx="461" cy="284" r="6"/>
+    </g>
+</svg>
