@@ -3,6 +3,7 @@
 import argparse
 from pathlib import Path
 import sys
+import subprocess
 import unittest
 
 
@@ -49,5 +50,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Run a complete Nuwa website acceptance suite')
     parser.add_argument('--editorial', action='store_true', help='Test the optional editorial renderer')
     args = parser.parse_args()
+    if not args.editorial:
+        subprocess.run([sys.executable, '-m', 'tools.audit_static_assets'], check=True)
+
     modules = AcceptanceSuites.EDITORIAL if args.editorial else AcceptanceSuites.SNAPSHOT
     sys.exit(0 if AcceptanceSuites.run(modules) else 1)
