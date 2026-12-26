@@ -10,17 +10,13 @@ class NuwaSiteConfig(SiteConfig):
     def __init__(self, root: Path, *, preview=False):
         data = json.loads((root / 'data/site-locales.json').read_text(encoding='utf-8'))
         locales = [LocaleConfig(locale['key'], locale['prefix'], locale['language'],
-                                locale['description']) for locale in data['locales']]
-        self.defaultLocale = data['default_locale']
+                                locale['description'], label=locale['label']) for locale in data['locales']]
         self.languagePreferenceCookie = data['language_preference_cookie']
-        self.localeLabels = {locale['key']: locale['label'] for locale in data['locales']}
         self.languageMenuLabels = {locale['key']: locale['menu_label']
                                    for locale in data['locales']}
 
         siteURL = data['preview_site_url'] if preview else data['site_url']
-        super().__init__(data['site_name'], siteURL, locales)
-        if self.defaultLocale not in self.locales:
-            raise ValueError('Invalid default locale')
+        super().__init__(data['site_name'], siteURL, locales, defaultLocale=data['default_locale'])
 
     def localeForPath(self, path):
         prefix = path.lstrip('/').split('/', 1)[0]

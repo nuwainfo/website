@@ -1,7 +1,6 @@
 """Publish only public canonical routes and a sitemap for the production website."""
 
 from urllib.parse import quote, urljoin
-from xml.etree import ElementTree
 
 from nuwa_cms import Sitemap
 
@@ -64,9 +63,7 @@ class ProductionMetadata:
 
     def write(self):
         reviewRoutes = self._reviewRoutes()
-        ElementTree.register_namespace('', Sitemap.NAMESPACE)
-        sitemap = ElementTree.Element(f'{{{Sitemap.NAMESPACE}}}urlset')
-        locations = set()
+        locations = []
 
         for locale in self.config.locales.values():
             for page in self._publicPages(locale):
@@ -93,12 +90,6 @@ class ProductionMetadata:
                 HTMLDocument.write(page, document)
 
                 if indexable:
-                    if canonical in locations:
-                        raise ValueError(f'Duplicate public sitemap URL: {canonical}')
+                    locations.append(canonical)
 
-                    locations.add(canonical)
-                    entry = ElementTree.SubElement(sitemap, f'{{{Sitemap.NAMESPACE}}}url')
-                    ElementTree.SubElement(entry, f'{{{Sitemap.NAMESPACE}}}loc').text = canonical
-
-        ElementTree.ElementTree(sitemap).write(self.site / 'sitemap.xml',
-                                               encoding='utf-8', xml_declaration=True)
+        Sitemap.write(self.site, locations)

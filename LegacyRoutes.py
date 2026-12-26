@@ -3,6 +3,8 @@
 import json
 from urllib.parse import quote, unquote, urljoin, urlsplit
 
+from nuwa_cms import LanguagePreference
+
 
 class LegacyRoutes:
     ORIGIN = 'https://www.nuwainfo.com'
@@ -123,16 +125,18 @@ class LegacyRoutes:
         redirects.update({'/' + source: default.path + self.policy.redirects[source]
                           for source in self.policy.rootAliases})
 
+        languages = LanguagePreference(self.config)
         data = json.dumps({'pages': self.listingPages, 'listingPaths': sorted(self.listingPaths),
                            'retired': retired, 'redirects': redirects,
                            'canonicalHost': urlsplit(self.config.siteURL).hostname,
                            'aliases': self.aliases,
                            'localePrefixes': [locale.prefix for locale in self.config.locales.values()],
                            'localePaths': {locale.key: locale.path for locale in self.config.locales.values()},
-                           'defaultLocale': self.config.defaultLocale,
+                           'languagePreference': languages.settings,
                            'languageCookie': self.config.languagePreferenceCookie},
                           ensure_ascii=True, sort_keys=True)
 
         (self.site / '_worker.js').write_text(
-            template.replace('/* ROUTE_TABLE */ null', data)
+            template.replace('/* LANGUAGE_PREFERENCE */', languages.source)
+            .replace('/* ROUTE_TABLE */ null', data)
             .replace('/* PRODUCTION */ false', json.dumps(production)), encoding='utf-8')
