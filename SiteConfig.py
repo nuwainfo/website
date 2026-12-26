@@ -12,6 +12,7 @@ class NuwaSiteConfig(SiteConfig):
         locales = [LocaleConfig(locale['key'], locale['prefix'], locale['language'],
                                 locale['description']) for locale in data['locales']]
         self.defaultLocale = data['default_locale']
+        self.languagePreferenceCookie = data['language_preference_cookie']
         self.localeLabels = {locale['key']: locale['label'] for locale in data['locales']}
         self.languageMenuLabels = {locale['key']: locale['menu_label']
                                    for locale in data['locales']}

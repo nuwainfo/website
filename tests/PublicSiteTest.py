@@ -548,15 +548,25 @@ class PublicSiteTest(BrowserTestBase):
 
     def testReaderCanChooseLanguageWithoutLosingThePage(self):
         self.browser.get(self.baseURL + '/zh-hant/')
-        self._switchLocale('en')
-        self.assertEqual('/en/', urlsplit(self.browser.current_url).path)
+        self.browser.delete_cookie('nuwa-language')
+        try:
+            self._switchLocale('en')
+            self.assertEqual('/en/', urlsplit(self.browser.current_url).path)
+            self.assertEqual('en', self.browser.get_cookie('nuwa-language')['value'])
 
-        self.browser.get(self.baseURL + '/en/service/implementation-case/?ref=locale#details')
-        self._switchLocale('zh-hans')
-        location = urlsplit(self.browser.current_url)
-        self.assertEqual('/zh-hans/service/implementation-case/', location.path)
-        self.assertEqual('ref=locale', location.query)
-        self.assertEqual('details', location.fragment)
+            self.browser.get(self.baseURL + '/zh-hant/')
+            self.assertEqual('/zh-hant/', urlsplit(self.browser.current_url).path)
+            self.assertEqual('en', self.browser.get_cookie('nuwa-language')['value'])
+
+            self.browser.get(self.baseURL + '/en/service/implementation-case/?ref=locale#details')
+            self._switchLocale('zh-hans')
+            location = urlsplit(self.browser.current_url)
+            self.assertEqual('/zh-hans/service/implementation-case/', location.path)
+            self.assertEqual('ref=locale', location.query)
+            self.assertEqual('details', location.fragment)
+            self.assertEqual('zh-hans', self.browser.get_cookie('nuwa-language')['value'])
+        finally:
+            self.browser.delete_cookie('nuwa-language')
 
     def testReaderCanFindTheLocalizedLineLinkInTheSharedContactBar(self):
         for route, label in (

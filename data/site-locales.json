@@ -28,5 +28,6 @@
     }
   ],
   "preview_site_url": "https://website-1w3.pages.dev/",
-  "default_locale": "zh-hant"
+  "default_locale": "zh-hant",
+  "language_preference_cookie": "nuwa-language"
 }
