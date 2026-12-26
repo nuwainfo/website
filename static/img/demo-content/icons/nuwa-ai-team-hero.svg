@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1170" height="405.96" viewBox="0 0 1170 405.96" role="img" aria-labelledby="title desc">
+  <title id="title">小型企業與 AI 團隊成就更多</title>
+  <desc id="desc">AI 智慧核心連結日常工作與資訊系統，智慧工作畫面與完成徽章象徵成功，右側代表工作完成、時間節省與企業成長。</desc>
+  <defs>
+    <style>
+      .l{fill:none;stroke:#1b2c38;stroke-width:2.8;stroke-linejoin:round;stroke-linecap:round}
+      .s{fill:none;stroke:#1b2c38;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+      .d{fill:none;stroke:#1b2c38;stroke-width:2.7;stroke-dasharray:3 9;stroke-linecap:round;stroke-linejoin:round}
+      .w{fill:#fff;stroke:#1b2c38;stroke-width:2.8;stroke-linejoin:round}
+      .t{fill:#27c7cd;stroke:#1b2c38;stroke-width:2.8;stroke-linejoin:round}
+      .y{fill:#ffcb05;stroke:#1b2c38;stroke-width:2.8;stroke-linejoin:round}
+      .g{fill:#949fac;stroke:#1b2c38;stroke-width:2.8;stroke-linejoin:round}
+      .n{fill:#1b2c38}
+    </style>
+    <g id="plus" class="s"><path d="M-7 0H7M0-7V7"/></g>
+    <g id="check" class="l"><path d="m-8 0 6 6L10-8"/></g>
+    <g id="spark"><path d="M0-13C2-5 5-2 13 0 5 2 2 5 0 13-2 5-5 2-13 0-5-2-2-5 0-13z" fill="#ffcb05"/></g>
+  </defs>
+
+  <!-- Work tools connected through a shared intelligence core. -->
+  <path d="M112 111v24q0 13 13 13h51m72-55v46m0 106v28q0 11 11 11h22m-103-71H103q-12 0-12 12v49" class="l"/>
+  <path d="M60 215a140 140 0 0 1 279-12" class="d"/>
+  <path d="M161 77a139 139 0 0 1 106 2" fill="none" stroke="#27c7cd" stroke-width="11"/>
+  <circle cx="57" cy="216" r="4" fill="#ffcb05"/>
+  <circle cx="338" cy="205" r="4" fill="#ffcb05"/>
+
+  <!-- Mail / communication. -->
+  <rect x="66" y="72" width="91" height="64" rx="4" class="w"/>
+  <path d="m67 74 45 35 44-35M67 133l29-27m60 27-27-27" class="s"/>
+  <path d="m67 74 45 35 44-35" fill="none" stroke="#27c7cd" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Document / daily tasks. -->
+  <path d="M233 46h39l20 20v67h-59z" class="w"/>
+  <path d="M272 46v21h20M246 82h31m-31 12h31m-31 12h22" class="s"/>
+  <rect x="239" y="55" width="20" height="9" fill="#ffcb05"/>
+  <!-- AI hub, explicitly identified without a mascot. -->
+  <rect x="178" y="139" width="137" height="129" rx="16" fill="#27c7cd"/>
+  <path d="M178 153v-14h14m106 0h17v17m0 94v18h-17m-102 0h-18v-16" class="l"/>
+  <g class="l">
+    <path d="M199 139v-10m20 10v-10m20 10v-10m20 10v-10m20 10v-10m20 10v-10M199 268v10m20-10v10m20-10v10m20-10v10m20-10v10m20-10v10"/>
+    <path d="M178 159h-10m10 20h-10m10 20h-10m10 20h-10m10 20h-10m147-80h10m-10 20h10m-10 20h10m-10 20h10m-10 20h10"/>
+  </g>
+  <rect x="192" y="153" width="109" height="101" rx="10" class="w"/>
+  <path d="M206 232v-63h81v63" fill="none" stroke="#949fac" stroke-width="1.6" stroke-dasharray="2 5"/>
+  <path d="M216 224l17-45 17 45m-28-15h22m21-30v45m-7-45h14m-14 45h14" fill="none" stroke="#1b2c38" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="197" cy="158" r="3" fill="#ffcb05"/>
+  <circle cx="296" cy="249" r="3" fill="#ffcb05"/>
+  <!-- System integration / workflow. -->
+  <rect x="51" y="260" width="97" height="78" rx="5" class="w"/>
+  <rect x="65" y="274" width="25" height="18" rx="2" fill="#27c7cd" stroke="#1b2c38" stroke-width="2.2"/>
+  <rect x="108" y="274" width="25" height="18" rx="2" fill="#ffcb05" stroke="#1b2c38" stroke-width="2.2"/>
+  <rect x="86" y="310" width="25" height="18" rx="2" fill="#fff" stroke="#1b2c38" stroke-width="2.2"/>
+  <path d="M77 292v10h44v-10m-22 10v8" class="s"/>
+  <circle cx="289" cy="310" r="26" class="y"/>
+  <path d="m278 311 7 7 15-17" class="l"/>
+  <use href="#plus" x="46" y="153"/>
+  <rect x="160" y="309" width="16" height="16" class="d"/>
+  <rect x="166" y="315" width="11" height="11" fill="#ffcb05"/>
+  <path d="M315 201h45q21 0 21 21v28q0 21 21 21h28" fill="none" stroke="#27c7cd" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M315 201h45q21 0 21 21v28q0 21 21 21h28" class="d"/>
+  <path d="m417 263 13 8-13 8" class="l"/>
+
+  <!-- A successful project, shown as work completed on one laptop. -->
+  <path d="M435 229a150 150 0 0 1 300 0" fill="none" stroke="#27c7cd" stroke-width="13" stroke-linecap="round"/>
+  <path d="M435 229a150 150 0 0 1 300 0" class="d"/>
+  <path d="M445 315a151 151 0 0 0 280 0" fill="none" stroke="#949fac" stroke-width="2.7" stroke-dasharray="3 9"/>
+  <rect x="454" y="146" width="262" height="172" rx="9" class="w"/>
+  <rect x="466" y="158" width="238" height="148" rx="3" fill="#fff" stroke="#1b2c38" stroke-width="2.8"/>
+  <path d="M466 179h238" class="l"/>
+  <circle cx="477" cy="168" r="2.6" class="n"/>
+  <circle cx="486" cy="168" r="2.6" class="n"/>
+  <circle cx="495" cy="168" r="2.6" class="n"/>
+  <path d="M482 197h85m-85 12h63" class="s"/>
+  <!-- Three simultaneous work streams: documentation, scheduling and communication. -->
+  <g transform="translate(485 224)">
+    <rect width="60" height="60" rx="4" fill="#f1f2ec" stroke="#1b2c38" stroke-width="2.5"/>
+    <path d="M14 12h25l8 8v24H14z" class="w"/>
+    <path d="M39 12v9h8M20 28h20m-20 7h16" class="s"/>
+    <circle cx="49" cy="49" r="9" fill="#27c7cd" stroke="#1b2c38" stroke-width="2"/>
+    <use href="#check" transform="translate(49 49) scale(.52)"/>
+  </g>
+  <g transform="translate(555 224)">
+    <rect width="60" height="60" rx="4" fill="#f1f2ec" stroke="#1b2c38" stroke-width="2.5"/>
+    <rect x="12" y="14" width="36" height="30" rx="2" class="w"/>
+    <path d="M12 23h36m-29-13v9m22-9v9" class="s"/>
+    <rect x="18" y="29" width="6" height="6" fill="#27c7cd"/>
+    <rect x="29" y="29" width="6" height="6" fill="#ffcb05"/>
+    <circle cx="49" cy="49" r="9" fill="#27c7cd" stroke="#1b2c38" stroke-width="2"/>
+    <use href="#check" transform="translate(49 49) scale(.52)"/>
+  </g>
+  <g transform="translate(625 224)">
+    <rect width="60" height="60" rx="4" fill="#f1f2ec" stroke="#1b2c38" stroke-width="2.5"/>
+    <path d="M12 15h36v25H30l-8 8v-8H12z" class="w"/>
+    <path d="M20 24h20m-20 8h14" class="s"/>
+    <circle cx="49" cy="49" r="9" fill="#27c7cd" stroke="#1b2c38" stroke-width="2"/>
+    <use href="#check" transform="translate(49 49) scale(.52)"/>
+  </g>
+  <path d="M435 318h300v13q0 7-7 7H442q-7 0-7-7z" class="g"/>
+  <path d="M559 318h52v6h-52z" fill="#fff"/>
+  <path d="M476 338h218" class="l"/>
+
+  <!-- Completion badge: a clear, celebratory focal point without a figure or mascot. -->
+  <path d="M585 56l14 11 18-3 9 16 17 6-2 18 11 15-11 15 2 18-17 6-9 16-18-3-14 11-14-11-18 3-9-16-17-6 2-18-11-15 11-15-2-18 17-6 9-16 18 3z" fill="#ffcb05" stroke="#1b2c38" stroke-width="2.8" stroke-linejoin="round"/>
+  <circle cx="585" cy="119" r="42" class="w"/>
+  <circle cx="585" cy="119" r="33" fill="#ffcb05"/>
+  <path d="m567 119 13 13 25-28" fill="none" stroke="#1b2c38" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M566 38l-13-17m32 11V13m19 25 12-17" fill="none" stroke="#ffcb05" stroke-width="5" stroke-linecap="round"/>
+  <use href="#spark" x="469" y="101"/>
+  <use href="#spark" x="700" y="95"/>
+  <use href="#plus" x="426" y="160"/>
+  <use href="#plus" x="739" y="157"/>
+  <rect x="495" y="52" width="12" height="12" fill="#949fac"/>
+  <circle cx="672" cy="59" r="4" fill="#27c7cd"/>
+  <path d="M733 270h29q21 0 21-21v-23q0-21 21-21h38" fill="none" stroke="#ffcb05" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M733 270h29q21 0 21-21v-23q0-21 21-21h38" class="d"/>
+  <path d="m828 197 14 8-14 8" class="l"/>
+
+  <!-- More completed work, more time, and new business opportunity. -->
+  <path d="M887 314a134 134 0 1 1 220-103" class="d"/>
+  <path d="M1015 73a133 133 0 0 1 91 78" fill="none" stroke="#27c7cd" stroke-width="12" stroke-linecap="round"/>
+  <rect x="857" y="122" width="150" height="185" rx="5" class="g"/>
+  <path d="M866 111h139v183H846V131z" class="w"/>
+  <path d="M866 111v20h-20" class="l"/>
+  <path d="M876 142h93" stroke="#27c7cd" stroke-width="6" stroke-linecap="round"/>
+  <g transform="translate(876 174)">
+    <rect x="-11" y="-11" width="22" height="22" rx="2" class="t"/>
+    <use href="#check" transform="scale(.76)"/>
+    <path d="M25-5h72m-72 12h47" class="s"/>
+  </g>
+  <g transform="translate(876 211)">
+    <rect x="-11" y="-11" width="22" height="22" rx="2" class="y"/>
+    <use href="#check" transform="scale(.76)"/>
+    <path d="M25-5h60m-60 12h42" class="s"/>
+  </g>
+  <g transform="translate(876 248)">
+    <rect x="-11" y="-11" width="22" height="22" rx="2" class="t"/>
+    <use href="#check" transform="scale(.76)"/>
+    <path d="M25-5h68m-68 12h54" class="s"/>
+  </g>
+  <rect x="972" y="65" width="147" height="108" rx="5" class="w"/>
+  <path d="M972 84h147m-131 73v-59m0 59h115" class="l"/>
+  <circle cx="983" cy="74.5" r="2.6" fill="#1b2c38"/>
+  <circle cx="992" cy="74.5" r="2.6" fill="#1b2c38"/>
+  <circle cx="1001" cy="74.5" r="2.6" fill="#1b2c38"/>
+  <path d="M1000 151v-17h16v17m10 0v-27h16v27m10 0v-42h16v42m10 0v-52h16v52" fill="#27c7cd"/>
+  <path d="m1001 123 28-15 22 1 42-20" class="l"/>
+  <path d="M1081 89h12v12" class="l"/>
+  <circle cx="1064" cy="264" r="49" class="y"/>
+  <circle cx="1064" cy="264" r="35" class="w"/>
+  <path d="M1064 239v25l17 10m-17-39v3m-29 26h3m26 29v-3m29-26h-3M1055 215v-11h18v11" class="l"/>
+  <path d="M1100 229l9-9" class="l"/>
+  <use href="#plus" x="1125" y="206"/>
+  <rect x="826" y="88" width="15" height="15" fill="#ffcb05"/>
+  <rect x="811" y="308" width="23" height="23" class="d"/>
+  <rect x="818" y="315" width="15" height="15" fill="#27c7cd"/>
+  <circle cx="1135" cy="170" r="4" fill="#ffcb05"/>
+</svg>

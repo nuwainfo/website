@@ -89,7 +89,7 @@ class PublicSiteTest(BrowserTestBase):
                          self.browser.find_element(By.CSS_SELECTOR, '.swiper-slide-active .ai-hero-copy').text)
 
         slides = (
-            ('01-slide.svg', '小公司也能用更少的人力，成就更多的事。', '#contact'),
+            ('nuwa-ai-team-hero.svg', '小公司也能用更少的人力，成就更多的事。', '#contact'),
             ('02-slide.svg', 'AI 可以幫我的公司做什麼？', '/zh-hant/service/ai-work-applications/'),
             ('03-slide.svg', '為您的企業打好 AI 時代的資訊基礎。', '/zh-hant/service/it-infrastructure/'),
             ('18-smm-details.svg', '一直想做的事，終於做到了！', '/zh-hant/service/ai-work-applications/'),
@@ -272,6 +272,10 @@ class PublicSiteTest(BrowserTestBase):
             'width': 390, 'height': 844, 'deviceScaleFactor': 1, 'mobile': True})
         try:
             self.browser.get(self.baseURL + '/zh-hant/')
+            image = self.wait.until(EC.presence_of_element_located((By.CSS_SELECTOR,
+                '.ai-home-slider .swiper-slide-active img[src$="/nuwa-ai-team-hero.svg"]')))
+            self.wait.until(lambda browser: image.get_property('complete') and image.get_property('naturalWidth') > 0)
+
             contact = self.wait.until(EC.element_to_be_clickable(
                 (By.CSS_SELECTOR, '.ai-home-slider .swiper-slide-active a[href="#contact"]')))
             dialog, position = self._openConsultation(contact)
@@ -862,6 +866,10 @@ class PublicSiteTest(BrowserTestBase):
                 (By.CSS_SELECTOR, '.swiper-slide-active .slider-content-title')))
             self.assertEqual(headline, title.text)
             self.assertEqual(language, self.browser.find_element(By.TAG_NAME, 'html').get_dom_attribute('lang'))
+
+            image = self.wait.until(EC.presence_of_element_located((By.CSS_SELECTOR,
+                '.ai-home-slider .swiper-slide-active img[src$="/nuwa-ai-team-hero.svg"]')))
+            self.wait.until(lambda browser: image.get_property('complete') and image.get_property('naturalWidth') > 0)
 
             nav = self.browser.find_element(By.CSS_SELECTOR, '.main-slider-slides')
             if nav.is_displayed():
