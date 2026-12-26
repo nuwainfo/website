@@ -29,7 +29,8 @@ flowchart TD
 | `content/` | 文章、可編輯頁面及新文章圖片。內容路徑見[文章發布指南](content-authoring.md)。 |
 | `templates/corporate/` | 正式官網共用頁首、頁尾、文件版型，以及文章、列表、卡片、分頁、搜尋與相容轉址範本。 |
 | `content/corporate/` | 既有內容片段、歷史文章目錄與列表、以及相容頁面路由記錄；不含組裝好的 HTML 文件。 |
-| `resources/legacy-media/`、`.assets/`、`baseline-assets/`、`vendor/roboto/` | 只包含現有網站資源、授權版型、CSS／JS 與字型；完整來源說明見[範本、資料與資源維護](source-import.md)。 |
+| `static/`、`baseline-assets/`、`vendor/roboto/` | 已公開網站和編輯預覽所需的靜態樣式、腳本、圖片及字型；建置直接複製，正式版再套用補充資源與樣式。 |
+| `resources/legacy-media/` | 歷史文章所需媒體；完整來源說明見[範本、資料與資源維護](source-import.md)。 |
 | `build.py`、`CorporateRenderer.py`、`CorporatePages.py` | 單一建置入口、官網渲染器及共用頁面元件。 |
 | `BlogCatalog.py`、`BlogDiscovery.py`、`BlogSidebar.py`、`BlogSearch.py` | 整合文章並建立列表、分類、標籤、導覽及搜尋。 |
 | `data/legacy-routes.json`、`LegacyRoutes.py`、`PublicPolicy.py`、`hosting/` | 既有網址和分頁對照；每次建置再依目前文章及公開政策產生轉址及執行設定。 |
@@ -43,13 +44,14 @@ flowchart TD
 - **同一個正式入口**：`python build.py` 與 `python build.py --production` 使用同一個網站產生流程；只有索引和部署設定不同。供編輯測試的 `--mode editorial` 保留獨立內容及版型，透過同一入口建置，不是正式網站的替代路線。
 - **範本與內容**：共用頁首、頁尾和外殼從範本產生。歷史文章正文、舊路由及仍能開啟的舊分頁保留既有內容資料；新文章、列表與搜尋不從已產出的舊頁擷取版型。
 - **共用頁尾**：官方網站有頁尾的各語系公司頁、文章、分類、標籤、列表及搜尋都由 `templates/corporate/footer.html` 和 `content/corporate/site-brand.json` 產生。服務與應用的頁尾連結指向同語系首頁區段；編輯預覽、轉址和獨立錯誤頁不套用這個頁尾。
+- **靜態資源**：網站必要資源按原網址隨版本保存於 `static/`，建置直接複製，不再還原版型資源包。正式版仍疊加 `baseline-assets/` 及既有字型，編輯預覽維持自己的資源行為。
 - **當次發布**：以目前的文章及 Markdown 修改、圖片和分類資料建立網站。語系導覽、側欄、分頁、搜尋、RSS、索引和路由政策仍按本次資料更新。HTML 處理只負責當次發布與相容輸出，不再還原或清理整站 HTML 壓縮檔。
 - **範圍**：本次不翻修 TopTen，也不保證改善任何既有畫面或互動問題。現有版型的可見差異需另案處理。
 
 ## 長期維護規則
 
 - 保持已發布文章的網址及日期；保留既有公開網址的路由與轉址。文章語言及發布規則以[文章發布指南](content-authoring.md)為準。
-- 保留既有頁面版型和獲授權資源；內容調整經審查後發布。資料及授權套件存放在私人 repository；不把版型原始壓縮檔放進網站輸出。
+- 保留既有頁面版型和獲授權資源；內容調整經審查後發布。只保留既有網站需要的已發布資源及授權聲明，不把完整版型原始壓縮檔放進網站專案或輸出。
 - 網站樣式、圖片與腳本須能從各層網址載入；不存在的資源回傳 404。
 - 文章列表、分類、標籤、搜尋及 RSS 使用同一份文章資料。發文、修改和下架後都要核對讀者能看到的結果。
 - 公司網站、商店、郵件與其他服務的依賴各自管理；更動基礎設施前，依[舊系統與服務依賴](legacy-system-audit.md)確認影響範圍。

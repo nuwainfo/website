@@ -10,7 +10,6 @@ import os,re,shutil,yaml,html
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 import mistune
 from nuwa_cms import MarkdownDocument, Pagination, Renderer
-from LicensedAssets import LicensedAssets
 from NuwaArticleCatalog import NuwaArticleCatalog
 ROOT=Path(__file__).resolve().parent
 LOCALES={'zh-hant':'','en':'en','zh-hans':'zh-hans'}
@@ -86,8 +85,6 @@ class EditorialRenderer(Renderer):
 
     def prepare(self):
         NuwaArticleCatalog.validateSources(self.root, LOCALES)
-
-        LicensedAssets(self.root).ensure()
 
     def _renderStaticPages(self, site):
         for locale,prefix in LOCALES.items():

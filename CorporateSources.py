@@ -6,7 +6,6 @@ from pathlib import Path
 import re
 
 from LegacyRoutes import LegacyRoutes
-from LicensedAssets import LicensedAssets
 from CorporateMedia import CorporateMedia
 from CorporatePages import CorporatePages
 
@@ -27,7 +26,6 @@ class CorporateSources:
         self.homepageStyleVersion = None
 
     def _installAssets(self):
-        LicensedAssets(self.root).extract(self.site)
         self.output.copyAssets(self.root / 'static', Path('static'))
         count = self.media.install(self.site)
         self.output.copyAssets(self.root / 'baseline-assets', Path('static'))
