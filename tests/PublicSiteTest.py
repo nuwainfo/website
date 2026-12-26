@@ -340,6 +340,56 @@ class PublicSiteTest(BrowserTestBase):
             link = self.browser.find_element(By.LINK_TEXT, label)
             self.assertEqual(expected, link.get_dom_attribute('href'))
 
+    def testReaderCanSeeDistinctMilestoneIllustrationsOnDesktopAndMobile(self):
+        illustrations = (
+            ('2009', '/static/img/demo-content/icons/09-story-company.svg'),
+            ('2013', '/assets/company/timeline-2013.svg'),
+            ('2015', '/assets/company/timeline-2015.svg'),
+            ('2019', '/assets/company/timeline-2019.svg'),
+            ('2024', '/assets/company/timeline-2024.svg'),
+            ('2027', '/assets/company/timeline-2027.svg'),
+        )
+        for width in (1373, 390):
+            self.browser.execute_cdp_cmd('Emulation.setDeviceMetricsOverride', {
+                'width': width, 'height': 844, 'deviceScaleFactor': 1, 'mobile': width == 390})
+            try:
+                for locale in ('zh-hant', 'en', 'zh-hans'):
+                    with self.subTest(locale=locale, width=width):
+                        self.browser.get(self.baseURL + f'/{locale}/about_us/')
+                        self.wait.until(lambda browser: browser.execute_script(
+                            "return Boolean(document.querySelector('.gallery-top').swiper "
+                            "&& document.querySelector('.gallery-thumbs').swiper)"))
+                        rail = self.browser.find_element(By.CSS_SELECTOR, '.company-timeline .gallery-thumbs')
+
+                        for index, (year, path) in enumerate(illustrations):
+                            self.wait.until(lambda browser: browser.execute_script(
+                                "return !document.querySelector('.gallery-top').swiper.animating"))
+                            if width == 390:
+                                self.browser.execute_script('arguments[0].swiper.slideTo(arguments[1], 0)', rail, index)
+
+                            button = rail.find_element(By.LINK_TEXT, year)
+                            self.browser.execute_script('arguments[0].scrollIntoView({block: "center", inline: "nearest"})', button)
+                            self.wait.until(EC.element_to_be_clickable(button)).click()
+                            self.wait.until(EC.text_to_be_present_in_element(
+                                (By.CSS_SELECTOR, '.gallery-top .swiper-slide-active .company-timeline-year'), year))
+                            self.wait.until(lambda browser: browser.execute_script(
+                                "return !document.querySelector('.gallery-top').swiper.animating"))
+
+                            image = self.browser.find_element(By.CSS_SELECTOR, '.gallery-top .swiper-slide-active img')
+                            self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', image)
+                            self.wait.until(lambda browser: image.get_property('complete')
+                                            and image.get_property('naturalWidth') > 0)
+                            self.assertEqual(path, urlsplit(image.get_attribute('src')).path)
+                            self.assertTrue(image.get_attribute('alt').strip())
+                            self.assertEqual(path, urlsplit(image.find_element(By.XPATH, '..').get_attribute('href')).path)
+
+                            self.assertTrue(self.browser.execute_script(
+                                'const box = arguments[0].getBoundingClientRect();'
+                                'return box.width > 0 && box.height > 0 && box.left >= -1 && box.right <= innerWidth + 1;',
+                                image))
+            finally:
+                self.browser.execute_cdp_cmd('Emulation.clearDeviceMetricsOverride', {})
+
     def testAboutReaderCanScanTheAlignedBrandStoryAndReachTheProducts(self):
         self.browser.get(self.baseURL + '/zh-hant/about_us/#company-name')
         story = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, '.company-brand')))

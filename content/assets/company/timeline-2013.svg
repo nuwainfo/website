@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="570" height="390" viewBox="0 0 570 390">
+    <title>Enterprise software research</title>
+    <g fill="none" stroke="#eef0eb" stroke-width="3">
+        <path d="M20 205h76m-36 12h36m392-74h62m-48 12h48M72 315h72m290 16h80"/>
+        <circle cx="155" cy="64" r="7"/><circle cx="162" cy="70" r="5" fill="#eef0eb"/>
+        <path d="M112 112v10m-5-5h10m348 151v10m-5-5h10"/>
+    </g>
+    <circle cx="285" cy="203" r="114" fill="#ffc600"/>
+    <path d="M181 153q-35 84 44 148m113 14q76-33 78-111M388 117q-43-45-90-43" fill="none" stroke="#192b3a" stroke-width="3" stroke-dasharray="5 7"/>
+    <g stroke="#192b3a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M161 97h232v151H161z" fill="#fff"/>
+        <path d="M161 97h232v27H161z" fill="#21bec3"/>
+        <path d="M173 111h10m10 0h10m10 0h10" stroke="#fff"/>
+        <path d="M186 226v-82m0 82h176" fill="none"/>
+        <path d="M203 205h22v21h-22z" fill="#fbd67b" stroke="none"/>
+        <path d="M236 185h22v41h-22z" fill="#fbd67b" stroke="none"/>
+        <path d="M269 194h22v32h-22z" fill="#fbd67b" stroke="none"/>
+        <path d="M302 157h22v69h-22z" fill="#fbd67b" stroke="none"/>
+        <path d="M335 141h22v85h-22z" fill="#fbd67b" stroke="none"/>
+        <path d="m206 187 41-25 32 11 36-32 30-12" fill="none"/>
+        <circle cx="247" cy="162" r="5" fill="#ff3553"/>
+        <circle cx="315" cy="141" r="5" fill="#ff3553"/>
+        <path d="M246 248v24m61-24v24m-85 0h109" fill="none"/>
+        <path d="M288 229q34-16 72 3 37-19 74-3v79q-40-13-74 5-35-18-72-5z" fill="#fff"/>
+        <path d="M360 232v81" fill="none"/>
+        <path d="M301 245q19-5 45 4m-45 10q22-5 45 5m27-15q24-9 48-4m-48 17q27-7 48-4" fill="none" stroke="#21bec3"/>
+        <path d="M403 228v35l-10-7-10 7v-35" fill="#ff3553" stroke="none"/>
+    </g>
+    <g fill="none" stroke="#192b3a" stroke-width="3">
+        <path d="M131 155h-36m18-56v13m-6-6h12m350 89h35m-13-7v14"/>
+        <circle cx="460" cy="91" r="6"/>
+    </g>
+</svg>
