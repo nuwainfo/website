@@ -1,0 +1,105 @@
+/* font-family settings. */
+:root {
+  --font-family-body: Roboto, 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  --h-family-body: Roboto, 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+}
+/* end of font-family settings. */
+
+.backgroundWhite {
+  background: white;
+}
+
+.priceTotal {
+    position: relative;
+    width: 100%;
+    padding-right: 15px;
+    padding-left: 15px;
+    float: None;
+    margin: auto !important;
+
+}
+
+.cartTotalFont {
+    color: #1B2C38;
+    font-size: 33.576px;
+    margin: 0px 0px 20px;
+    text-align: center;
+    font-weight: 400 !important;
+}
+
+.productTitleFont {
+    font-size: 20px;
+}
+
+a:hover {
+    color: #27c7cd;
+    text-decoration: none;
+}
+
+padding40px {
+    padding: 40px;
+}
+
+.crumina-icon:hover {
+    fill: var(--primary-accent-color);
+}
+
+.post-details-content p {
+    margin-bottom: 0px;
+    margin: 0px;
+}
+
+a:has(img) {
+    display: block;
+}
+
+/* article info list */
+
+ul.article-info {
+    padding-inline-start: 0px;
+    margin-bottom: 5px;
+}
+
+ul.article-info > li {
+  display: inline-block;
+  padding: 5px 5px;
+}
+
+.postTag {
+    color: #39739d;
+    background-color: #E1ECF4;
+    border-color: transparent;
+    font-size: 12px;
+    position: relative;
+    display: inline-block;
+    padding: .4em .5em;
+    margin: 2px 2px 2px 0;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    text-align: center;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: 0;
+    transition: all .15s ease-in-out;
+}
+
+.postCategory {
+    color: #f99d70;
+    background-color: #f4e1e1;
+    border-color: transparent;
+    font-size: 12px;
+    position: relative;
+    display: inline-block;
+    padding: .4em .5em;
+    margin: 2px 2px 2px 0;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    text-align: center;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: 0;
+    transition: all .15s ease-in-out;
+}
+

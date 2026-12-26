@@ -8,7 +8,8 @@
 | `templates/corporate/` Blog、轉址元件 | 文章、卡片、列表、鄰文連結、分頁、搜尋和舊網址相容頁面。 |
 | `content/corporate/homepage.json`、`templates/corporate/homepage*.html` | 官網首頁文字、輪播與合作方式；沿用 TopTen 插畫，與舊服務頁分開維護。 |
 | `content/corporate/` | 分批的 JSON Lines 路由、歷史正文及片段、既有分類及標籤對照。歷史正文不是從 Markdown 重新推算；保留與現行網站相同的富文字、媒體、日期和旁欄。 |
-| `resources/legacy-media/`、`.assets/` | 資源分割包及授權版型（保留既有 Git 內容）。媒體包有獨立驗證資訊，不含 HTML 頁面壓縮檔。 |
+| `static/` | 官網及編輯預覽所需的靜態資源：既有文章封面、樣式、腳本、插畫及圖示。建置直接複製至 `site/static/`，不需解壓縮版型資源；保留原網址及檔案內容。 |
+| `resources/legacy-media/` | 歷史文章媒體分割包，有獨立驗證資訊，不含 HTML 頁面壓縮檔。 |
 | `baseline-assets/`、`vendor/roboto/` | 既有 CSS／JS 修補後檔案、字型及原有授權。 |
 | `data/legacy-routes.json`、`data/public-route-policy.json` | 舊網址、既有分頁與公開政策來源。 |
 | `data/markdown-baseline.json` | 辨識既有歷史文章和企業 Markdown 有無修訂；一般發文不必更新。 |
@@ -17,6 +18,6 @@
 
 ## 來源與回查
 
-階段 1.2 的已驗證來源保留在 [Git 歷史](https://github.com/nuwainfo/website/tree/cbfae6889e103e4d69f861a9f3c66dce171f8d4e)。原始擷取與授權資料仍受私人 repository 存取及原授權限制；正式輸出不包含來源包、分割檔、JSON Lines 原始內容或授權版型原始包。
+`static/` 只保存既有網站、編輯預覽以及其遞迴依賴所需的已發布資源；不保存原版型完整下載包、未使用的示範頁面資源或開發原始套件。原版型和所引用元件仍遵循各自授權，保留既有檔內授權聲明。正式輸出不包含來源包、分割檔、JSON Lines 原始內容或授權版型原始包。
 
 依 [測試指南](../TESTING.md) 從乾淨 checkout 建置。比對歷史來源與候選輸出時，分開驗證預覽、正式模式及重導向；部署流程見[部署與還原](cutover-checklist.md)。

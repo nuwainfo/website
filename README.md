@@ -22,7 +22,7 @@ Markdown 是用純文字寫文章的格式。GitHub 是保存內容與程式碼�
 
 ## First-time setup
 
-本機建置需要 Python 3.12 以上、支援 SHA-256 的 Git、Node.js 22 以上，以及執行瀏覽器驗收所需的 Chrome。GitHub 帳號需要讀取本私人 repository 和安裝 [Nuwa CMS](https://github.com/nuwainfo/nuwa-cms) 依賴的權限。Nuwa CMS 是共用的 Python 發布套件，負責讀取文章、檢查資料和產生訂閱內容。
+本機建置需要 Python 3.12 以上、支援 SHA-256 的 Git、Node.js 22 以上，以及執行瀏覽器驗收所需的 Chrome。取得原始碼後，安裝 [Nuwa CMS](https://github.com/nuwainfo/nuwa-cms) 等依賴即可建置；網站使用的靜態資源已隨專案版本保存，不需要解開版型資源包。Nuwa CMS 是共用的 Python 發布套件，負責讀取文章、檢查資料和產生訂閱內容。
 
 在專案根目錄執行：
 
