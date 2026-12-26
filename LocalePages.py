@@ -1,5 +1,6 @@
 """Generate locale-specific routes and finalize page navigation."""
 
+import hashlib
 import shutil
 from urllib.parse import quote, unquote, urljoin, urlsplit, urlunsplit
 
@@ -26,12 +27,13 @@ class PageNavigation:
 
     SCRIPT_SRC = '/static/js/locale-switcher.js'
 
-    def __init__(self, site, routes, sidebar, social, *, plannedRoutes=(), articleRoutes=None):
+    def __init__(self, site, routes, sidebar, social, *, switcherScript, plannedRoutes=(), articleRoutes=None):
         self.site = site
         self.routes = routes
         self.config = routes.config
         self.sidebar = sidebar
         self.social = social
+        self.switcherScript = switcherScript
         self.plannedRoutes = frozenset(unquote(route) for route in plannedRoutes)
         self.articleRoutes = {key: frozenset(unquote(route) for route in routes)
                               for key, routes in (articleRoutes or {}).items()}
@@ -125,8 +127,9 @@ class PageNavigation:
 
         switcher.append(menu)
 
-        if document.select_one(f'script[src="{self.SCRIPT_SRC}"]') is None:
-            script = document.new_tag('script', src=self.SCRIPT_SRC, defer=True)
+        if document.select_one(f'script[src="{self.switcherScript}"]') is None:
+            script = document.new_tag('script', src=self.switcherScript, defer=True, attrs={
+                'data-language-cookie': self.config.languagePreferenceCookie})
             document.body.append(script)
 
     def applyDocument(self, document, relative, locale):
@@ -174,10 +177,16 @@ class LocalePages:
                 shutil.copyfile(page, target)
                 self.fallbackPaths.add(target.relative_to(self.site).as_posix())
 
-    def applyNavigation(self, navigation, *, skipPaths=frozenset()):
+    def installSwitcher(self):
+        source = (self.root / 'hosting/locale-switcher.js').read_bytes()
         script = self.site / PageNavigation.SCRIPT_SRC.lstrip('/')
-        shutil.copyfile(self.root / 'hosting/locale-switcher.js', script)
+        script.parent.mkdir(parents=True, exist_ok=True)
+        script.write_bytes(source)
 
+        version = hashlib.sha256(source).hexdigest()[:12]
+        return f'{PageNavigation.SCRIPT_SRC}?v={version}'
+
+    def applyNavigation(self, navigation, *, skipPaths=frozenset()):
         for locale in self.config.locales.values():
             for page in (self.site / locale.prefix).rglob('*.html'):
                 if not page.is_file():

@@ -127,7 +127,10 @@ class LegacyRoutes:
                            'retired': retired, 'redirects': redirects,
                            'canonicalHost': urlsplit(self.config.siteURL).hostname,
                            'aliases': self.aliases,
-                           'localePrefixes': [locale.prefix for locale in self.config.locales.values()]},
+                           'localePrefixes': [locale.prefix for locale in self.config.locales.values()],
+                           'localePaths': {locale.key: locale.path for locale in self.config.locales.values()},
+                           'defaultLocale': self.config.defaultLocale,
+                           'languageCookie': self.config.languagePreferenceCookie},
                           ensure_ascii=True, sort_keys=True)
 
         (self.site / '_worker.js').write_text(
