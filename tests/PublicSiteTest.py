@@ -34,6 +34,8 @@ class PublicSiteTest(BrowserTestBase):
             ('NT$12,800／月', ('AI 與資訊專業諮詢', '系統維運與使用支援', '持續改善與導入新應用')),
         )
         self.assertEqual(len(offers), len(cards))
+        self.assertEqual('專屬資訊專家與 AI 團隊', cards[2].find_element(By.CSS_SELECTOR, '.pricing-title').get_attribute('textContent').strip())
+        self.assertIn('專人持續維運，讓更多工作由 AI 自動完成。', cards[2].get_attribute('textContent'))
 
         for card, (price, features) in zip(cards, offers, strict=True):
             self.browser.execute_script('arguments[0].scrollIntoView({block: "center"})', card)
@@ -83,17 +85,17 @@ class PublicSiteTest(BrowserTestBase):
         subtitle = '.swiper-slide-active .ai-hero-subtitle strong'
         self.assertEqual('小公司也能用更少的人力，成就更多的事。',
                          self.browser.find_element(By.CSS_SELECTOR, headline).text)
-        self.assertEqual('以遠低於聘請專業人才的成本，擁有自己的外部 AI 資訊團隊。',
+        self.assertEqual('以遠低於聘請專業人才的成本，擁有自己的資訊專家與 AI 團隊。',
                          self.browser.find_element(By.CSS_SELECTOR, subtitle).text)
-        self.assertEqual('從資訊規劃、系統建置到 AI 導入與持續改善，一步步打造一家善用 AI 的公司。',
+        self.assertEqual('女媧的資訊專家為您串接現有系統，打造並持續改善您的 AI 團隊，讓 AI 接手每天忙不完的工作。',
                          self.browser.find_element(By.CSS_SELECTOR, '.swiper-slide-active .ai-hero-copy').text)
 
         slides = (
             ('nuwa-ai-team-hero.svg', '小公司也能用更少的人力，成就更多的事。', '#contact'),
             ('02-slide.svg', 'AI 可以幫我的公司做什麼？', '/zh-hant/service/ai-work-applications/'),
             ('03-slide.svg', '為您的企業打好 AI 時代的資訊基礎。', '/zh-hant/service/it-infrastructure/'),
-            ('18-smm-details.svg', '一直想做的事，終於做到了！', '/zh-hant/service/ai-work-applications/'),
-            ('05-slide.svg', '您負責經營公司，我們負責讓 AI 為您工作。', '#pricing'),
+            ('18-smm-details.svg', '一直想做的事，AI 幫您做到了！', '/zh-hant/service/ai-work-applications/'),
+            ('05-slide.svg', '您專心經營公司，我們讓 AI 為您工作。', '#pricing'),
         )
         for tab, (art, title, destination) in zip(tabs, slides, strict=True):
             self.assertTrue(tab.text.strip())
@@ -317,7 +319,7 @@ class PublicSiteTest(BrowserTestBase):
                          [milestone.get_property('textContent').strip() for milestone in milestones])
 
         currentYear = (By.CSS_SELECTOR, '.gallery-top .swiper-slide-active .time')
-        for year, topic in (('2019', '從台灣走向海外專案'), ('2027', '成為中小企業的外部 AI 資訊團隊')):
+        for year, topic in (('2019', '從台灣走向海外專案'), ('2027', '讓中小企業擁有自己的資訊專家與 AI 團隊')):
             self.wait.until(lambda browser: browser.execute_script(
                 "return !document.querySelector('.gallery-top').swiper.animating"))
             self.wait.until(EC.element_to_be_clickable((By.LINK_TEXT, year))).click()
