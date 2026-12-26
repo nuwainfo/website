@@ -116,6 +116,10 @@
     margin-bottom: 0;
 }
 
+.ai-homepage #pricing .rate + p {
+    text-wrap: balance;
+}
+
 .ai-homepage #pricing .pricing-benefit {
     line-height: 1.6;
 }

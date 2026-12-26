@@ -146,7 +146,7 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 <div class="row align-items-center">
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12 mb-4 mb-md-0">
 <div class="time company-timeline-year">2027</div>
-<h3>成為中小企業的外部 AI 資訊團隊</h3>
+<h3>讓中小企業擁有自己的資訊專家與 AI 團隊</h3>
 <p>以 FastFileLink 交付檔案、以 MailTrigger 串起通知和流程，再用女媧 Agent Relay 在 AI 助理間交接任務。這是我們在自家公司實踐 AI 協作所累積的能力，下一步是帶到更多中小企業。</p>
 </div>
 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
@@ -382,7 +382,7 @@ source: HTTrack.zip - www.nuwainfo.com captured on 2026-10-31
 <!-- CRUMINA HEADING TEXT -->
 <div class="heading-text company-copy-stack">
 <p data-end="982" data-start="59">隨著 AI 技術的快速發展，我們看見了一個前所未有的機會。即使是一家規模很小的公司，也有機會透過先進的資訊技術，擁有過去只有大型企業才能負擔的專業能力與生產力。</p>
-<p data-end="1992" data-start="1521">女媧資訊致力於成為中小企業的外部 AI 資訊團隊，以遠低於聘請專業人才的成本，提供持續性的資訊顧問、基礎建設、系統整合、AI 助理導入、工作流程改善及技術維運服務。</p>
+<p data-end="1992" data-start="1521">女媧資訊致力於讓中小企業擁有自己的資訊專家與 AI 團隊，以遠低於聘請專業人才的成本，提供持續性的資訊顧問、基礎建設、系統整合、AI 助理導入、工作流程改善及技術維運服務。</p>
 <p data-end="2807" data-start="2361">我們期望透過科技的力量，讓更多中小企業擁有持續成長的能力，提升競爭力，並為台灣的產業升級貢獻一份力量。</p>
 <p data-end="2844" data-start="2809"><strong data-end="2844" data-start="2809">小公司也能用更少的人力，成就更多的事。</strong></p>
 </div>
