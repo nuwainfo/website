@@ -9,7 +9,7 @@ from collections import defaultdict
 import os,re,shutil,yaml,html
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 import mistune
-from nuwa_cms import MarkdownDocument, Pagination, Renderer
+from nuwa_cms import MarkdownDocument, Pagination, Renderer, RobotsFile
 from NuwaArticleCatalog import NuwaArticleCatalog
 ROOT=Path(__file__).resolve().parent
 LOCALES={'zh-hant':'','en':'en','zh-hans':'zh-hans'}
@@ -162,5 +162,5 @@ class EditorialRenderer(Renderer):
     def writeHostingFiles(self, output):
         site = output.directory
 
-        (site/'robots.txt').write_text('User-agent: *\nDisallow: /\n',encoding='utf-8')
+        RobotsFile.writePrivate(site)
         (site/'_headers').write_text('/*\n  X-Robots-Tag: noindex, nofollow\n  X-Content-Type-Options: nosniff\n',encoding='utf-8')

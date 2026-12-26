@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 from pathlib import Path
+from urllib.parse import urljoin
 
-from nuwa_cms import Renderer
+from nuwa_cms import Renderer, RobotsFile, Sitemap
 
 from BlogCatalog import BlogCatalog
 from BlogTemplates import BlogTemplates
@@ -89,7 +90,8 @@ class CorporateRenderer(Renderer):
     def publishMetadata(self, output):
         SitePublishing(self.root, output.directory, self.blogCatalog, preview=not self.production).writeFeeds()
         if self.production:
-            analytics = PublicAnalytics(self.root, self.routes.config)
+            analytics = PublicAnalytics.read(self.root, self.routes.config)
+            analytics.install(output.directory)
             ProductionMetadata(output.directory, self.routes, self.blogCatalog,
                                self.localePages.fallbackPaths, analytics,
                                translatedCorporateRoutes=self.translatedCorporateRoutes).write()
@@ -105,14 +107,14 @@ class CorporateRenderer(Renderer):
             encoding='utf-8',
         )
 
-        robots = 'User-agent: *\nDisallow: /\n'
-        headers = '/*\n  X-Robots-Tag: noindex, nofollow\n'
         if self.production:
             config = NuwaSiteConfig(self.root)
-            robots = f'User-agent: *\nAllow: /\nSitemap: {config.siteURL}sitemap.xml\n'
+            RobotsFile.writePublic(site, [urljoin(config.siteURL, Sitemap.FILENAME)])
             headers = '/*\n  X-Content-Type-Options: nosniff\n'
+        else:
+            RobotsFile.writePrivate(site)
+            headers = '/*\n  X-Robots-Tag: noindex, nofollow\n'
 
-        (site / 'robots.txt').write_text(robots, encoding='utf8')
         (site / '_headers').write_text(headers, encoding='utf8')
         (site / '_redirects').write_text('# Legacy public routes are handled by the Pages worker.\n', encoding='utf8')
         self.routes.writeWorker(self.root, production=self.production)

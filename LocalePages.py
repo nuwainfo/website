@@ -122,7 +122,7 @@ class PageNavigation:
                 link['data-preserve-location'] = ''
             if choice.key == locale.key:
                 link['aria-current'] = 'true'
-            link.string = self.config.localeLabels[choice.key]
+            link.string = choice.label
             menu.append(link)
 
         switcher.append(menu)

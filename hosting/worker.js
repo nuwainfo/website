@@ -1,61 +1,12 @@
 const routeTable = /* ROUTE_TABLE */ null;
 const production = /* PRODUCTION */ false;
 
-class LocalePreference {
-    static choose(headers) {
-        const saved = this._savedLocale(headers.get('Cookie') || '');
-        if (Object.hasOwn(routeTable.localePaths, saved)) {
-            return saved;
-        }
+/* LANGUAGE_PREFERENCE */
 
-        return this._browserLocale(headers.get('Accept-Language'));
-    }
-
-    static _savedLocale(cookie) {
-        for (const entry of cookie.split(';')) {
-            const [name, ...value] = entry.trim().split('=');
-            if (name === routeTable.languageCookie) {
-                return value.join('=').trim();
-            }
-        }
-
-        return null;
-    }
-
-    static _browserLocale(header) {
-        if (!header) {
-            return routeTable.defaultLocale;
-        }
-
-        const languages = header.split(',').map(entry => {
-            const [tag, ...parameters] = entry.split(';');
-            const quality = parameters.find(parameter => /^\s*q\s*=/i.test(parameter));
-            return {
-                tag: tag.trim().toLowerCase().replace(/_/g, '-'),
-                weight: quality === undefined ? 1 : Number(quality.split('=')[1]),
-            };
-        }).filter(language => language.tag && language.weight > 0 && language.weight <= 1)
-            .sort((left, right) => right.weight - left.weight);
-
-        for (const language of languages) {
-            if (/^zh-(?:cn|sg|hans)(?:-|$)/.test(language.tag)) {
-                return 'zh-hans';
-            }
-
-            if (/^zh(?:-|$)/.test(language.tag)) {
-                return 'zh-hant';
-            }
-
-            if (/^en(?:-|$)/.test(language.tag)) {
-                return 'en';
-            }
-        }
-
-        return languages.some(language => language.tag !== '*') ? 'en' : routeTable.defaultLocale;
-    }
-
+class LanguageEntrance {
     static redirect(request, url) {
-        const locale = this.choose(request.headers);
+        const preference = new LanguagePreference(routeTable.languagePreference);
+        const locale = preference.chooseFromHeaders(request.headers, routeTable.languageCookie);
         const target = new URL(url);
         target.pathname = routeTable.localePaths[locale];
 
@@ -76,7 +27,7 @@ class PublicRouter {
         const url = new URL(request.url);
         const path = decodeURIComponent(url.pathname);
         if (path === '/') {
-            return LocalePreference.redirect(request, url);
+            return LanguageEntrance.redirect(request, url);
         }
 
         const legacyLocale = path.startsWith('/zh/');

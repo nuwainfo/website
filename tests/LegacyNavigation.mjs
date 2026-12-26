@@ -129,6 +129,7 @@ test('A visitor entering the root sees the selected or preferred browser languag
         ['zh-Hant-CN', '', 'zh-hant'],
         ['zh-CN', '', 'zh-hans'],
         ['zh-SG', '', 'zh-hans'],
+        ['zh-MY', '', 'zh-hans'],
         ['zh-Hans', '', 'zh-hans'],
         ['en-US', '', 'en'],
         ['fr-FR, zh-CN;q=0.8, en;q=0.7', '', 'zh-hans'],

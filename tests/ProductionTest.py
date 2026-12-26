@@ -59,7 +59,7 @@ class ProductionTest(TestCase):
                 self.assertEqual((root / 'content/assets' / brochure.name).read_bytes(), brochure.read_bytes())
                 self.assertNotIn('rtl.min.css', str(page.head))
 
-            analytics = PublicAnalytics(fixture, NuwaSiteConfig(fixture))
+            analytics = PublicAnalytics.read(fixture, NuwaSiteConfig(fixture))
             for locale in ('zh-hant', 'en', 'zh-hans'):
                 for route in ('index.html', 'service/implementation-case/index.html', 'blog/index.html',
                               'blog/search/index.html'):
