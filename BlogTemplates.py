@@ -59,9 +59,10 @@ class BlogTemplates:
 
     def listing(self, group, cards, pagination, label, locale):
         layout = self.listings.get(group, self.listings['blog/'])
-        title = f'{label} | Nuwa Information' if label else None
+        title = f'{label} | Nuwa Information'
+        heading = label if group not in self.listings else None
         html = self.pages.render('listing.html', listing=layout, page={**layout['layout'], 'lang': locale.language},
-                                 label=label, page_title=title, cards=cards, pages=pagination,
+                                 label=heading, page_title=title, cards=cards, pages=pagination,
                                  site_locale=locale.key)
         # The composed template contains spacing previously emitted by separate DOM nodes.
         html = self._LAYOUT_SPACING.sub(lambda region: region[1] + f'<!--nuwa-layout-space:{len(region[2])}-->', html)

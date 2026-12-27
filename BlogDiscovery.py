@@ -4,6 +4,7 @@ from copy import deepcopy
 from math import ceil
 from urllib.parse import quote
 
+from ArticlePresentation import ArticlePresentation
 from HTMLDocument import HTMLDocument
 
 
@@ -122,7 +123,7 @@ class BlogDiscovery:
 
     def _renderListings(self, locale, view):
         for group, entries in view.groups().items():
-            label = self.catalog.labels[group] if group not in self.templates.listings else None
+            label = self.catalog.labels[group] if group != 'blog/' else 'Blog'
             total = max(1, ceil(len(entries) / self.PAGE_SIZE))
 
             for number in range(1, total + 1):
@@ -143,6 +144,9 @@ class BlogDiscovery:
         for index, entry in enumerate(ordered):
             path = self.site / locale.prefix / entry.article.route / 'index.html'
             document = HTMLDocument.read(path)
+            if entry.historical:
+                ArticlePresentation.apply(document, entry.article)
+
             nav = document.select_one('.post-pagination')
             if nav is not None:
                 nav.clear()

@@ -138,68 +138,7 @@
 <span></span>
 </div>
 </div>
-{% if home is defined or page.service is defined or page.company_contact_drawer|default(false) or site_locale != 'zh-hant' %}{% include 'company-right-menu.html' %}{% else %}<div class="widget w-info">
-{% if variant in (1, 2,) %}{% else %}<a class="site-logo" href="/">
-<img alt="logo" src="/static/img/demo-content/logo/logo-dark.svg" width="70"/>
-<div class="logo-text">
-<div class="logo-title">
-<span class="weight-black">TOP</span>
-                      TEN
-                    </div>
-<div class="logo-sub-title">Cool HTML Template</div>
-</div>
-</a>
-{% endif %}<!--FixCMS:cmsboilerplatetagstart=14_blog-p-6-->
-{% if variant in (1, 2,) %}<p class="widget-text"></p>
-{% else %}<p class="widget-text">Investigationes demonstraverunt lectores legere me lius quod ii legunt saepius est etiam processus dynamicus vestibulum enim.</p>
-{% endif %}<!--FixCMS:cmsboilerplatetagend=14_blog-p-6-->
-</div>
-
-<div class="widget w-contacts">
-{% if variant in (1, 2,) %}<h4 class="widget-title"></h4>
-{% else %}<h4 class="widget-title">Get In Touch</h4>
-{% endif %}<!--FixCMS:cmsboilerplatetagstart=14_blog-p-7-->
-{% if variant in (1, 2,) %}<p class="contacts-text"></p>
-{% else %}<p class="contacts-text">Lorem ipsum dolor sit amet, duis metus ligula amet in purus, vitae donec vestibulum enim.</p>
-{% endif %}<!--FixCMS:cmsboilerplatetagend=14_blog-p-7-->
-<div class="contact-item">
-{% if variant in (1, 2,) %}{% else %}<a href="/static/img/demo-content/icons/icon1.png">
-<img alt="phone" class="crumina-icon" loading="lazy" src="/static/img/demo-content/icons/icon1.png"/>
-</a>
-{% endif %}<div class="content">
-{% if variant in (1, 2,) %}{% else %}<a class="title" href="#">8 800 567.890.11</a>
-{% endif %}<!--FixCMS:cmsboilerplatetagstart=14_blog-p-8-->
-{% if variant in (1, 2,) %}<p class="sub-title"></p>
-{% else %}<p class="sub-title"><span data-business-days>Mon-Fri</span> 9am-6pm</p>
-{% endif %}<!--FixCMS:cmsboilerplatetagend=14_blog-p-8-->
-</div>
-</div>
-<div class="contact-item">
-{% if variant in (1, 2,) %}{% else %}<a href="/static/img/demo-content/icons/icon2.png">
-<img alt="mail" class="crumina-icon" loading="lazy" src="/static/img/demo-content/icons/icon2.png"/>
-</a>
-{% endif %}<div class="content">
-{% if variant in (1, 2,) %}{% else %}<a class="title" href="#">info@topten.com</a>
-{% endif %}<!--FixCMS:cmsboilerplatetagstart=14_blog-p-9-->
-{% if variant in (1, 2,) %}<p class="sub-title"></p>
-{% else %}<p class="sub-title">online support</p>
-{% endif %}<!--FixCMS:cmsboilerplatetagend=14_blog-p-9-->
-</div>
-</div>
-<div class="contact-item">
-{% if variant in (1, 2,) %}{% else %}<a href="/static/img/demo-content/icons/icon3.png">
-<img alt="location" class="crumina-icon" loading="lazy" src="/static/img/demo-content/icons/icon3.png"/>
-</a>
-{% endif %}<div class="content">
-{% if variant in (1, 2,) %}{% else %}<a class="title" href="#">Melbourne, Australia</a>
-{% endif %}<!--FixCMS:cmsboilerplatetagstart=14_blog-p-10-->
-{% if variant in (1, 2,) %}<p class="sub-title"></p>
-{% else %}<p class="sub-title">795 South Park Avenue</p>
-{% endif %}<!--FixCMS:cmsboilerplatetagend=14_blog-p-10-->
-</div>
-</div>
-</div>
-{% endif %}</div>
+{% include 'company-right-menu.html' %}</div>
 </div>
 </div>
 </div>
