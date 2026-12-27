@@ -84,11 +84,29 @@
     max-width: 100%;
 }
 
-/* Preserve the illustration aspect ratio and the shared carousel height. */
-.ai-home-slider .bg-yellow-themes .slider-content-title {
+.ai-homepage .heading-title,
+.ai-home-slider .slider-content-title {
     text-wrap: balance;
 }
 
+.ai-homepage:lang(zh) :is(#workflow, #ai-services) .crumina-heading {
+    container-type: inline-size;
+}
+
+.ai-homepage:lang(zh) #workflow .heading-title {
+    font-size: clamp(1.625rem, 6.2cqi, 2.625rem);
+}
+
+.ai-homepage:lang(zh) #ai-services .heading-title {
+    font-size: clamp(1.375rem, 7.6cqi, 2.625rem);
+}
+
+.ai-homepage .heading-phrase {
+    display: inline-block;
+    max-width: 100%;
+}
+
+/* Preserve the illustration aspect ratio and the shared carousel height. */
 .ai-home-slider .bg-yellow-themes .slider-thumb img {
     max-width: min(100%, 460px);
 }
