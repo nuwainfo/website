@@ -29,7 +29,7 @@
                                 {% if slide.subtitle is defined %}
                                 <p class="slider-content-text ai-hero-subtitle" data-swiper-parallax="-200"><strong>{{ slide.subtitle|e }}</strong></p>
                                 {% endif %}
-                                <p class="{{ 'ai-hero-copy' if slide.subtitle is defined else 'slider-content-text' }}" data-swiper-parallax="-200">{{ slide.body|e }}</p>
+                                <p class="{{ 'ai-hero-copy' if slide.subtitle is defined else 'slider-content-text' }}" data-swiper-parallax="-200">{{ slide.body|e }}{% if slide.benefit is defined %}<strong class="ai-hero-benefit">{{ slide.benefit|e }}</strong>{% endif %}</p>
                                 <div class="universal-btn-wrapper{% if slide.secondary is defined %} ai-hero-actions{% endif %}">
                                     <a class="crumina-button button--dark button--l" href="{{ (service_links[slide.service] if slide.service is defined else slide.target)|e }}"{% if slide.target|default('') == '#contact' %} aria-haspopup="dialog"{% endif %}>{{ slide.cta|e }}</a>
                                     {% if slide.secondary is defined %}

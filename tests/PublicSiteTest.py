@@ -105,6 +105,10 @@ class PublicSiteTest(BrowserTestBase):
             self.wait.until(lambda browser: image.get_property('naturalWidth') > 0)
 
             self.assertEqual(title, self.browser.find_element(By.CSS_SELECTOR, headline).text)
+            benefits = self.browser.find_elements(By.CSS_SELECTOR, '.swiper-slide-active .ai-hero-benefit')
+            self.assertEqual(0 if destination == '#contact' else 1, len(benefits))
+            if destination == '#pricing':
+                self.assertIn('以更低的人事成本', benefits[0].text)
             action = self.browser.find_element(By.CSS_SELECTOR, '.swiper-slide-active a.crumina-button')
             self.assertEqual(destination, action.get_dom_attribute('href'))
 

@@ -276,3 +276,16 @@
         line-height: 1.4;
     }
 }
+
+.ai-home-slider .slider-content-text:has(.ai-hero-benefit) {
+    text-wrap: balance;
+    font-size: clamp(17px, 2.2vh, 21px);
+    line-height: 1.5;
+    margin-bottom: 1rem;
+}
+
+.ai-home-slider .ai-hero-benefit {
+    display: block;
+    margin-top: .75rem;
+    font-weight: 700;
+}
