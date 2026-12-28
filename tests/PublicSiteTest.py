@@ -83,18 +83,18 @@ class PublicSiteTest(BrowserTestBase):
         self.assertEqual(5, len(tabs))
         headline = '.swiper-slide-active .slider-content-title'
         subtitle = '.swiper-slide-active .ai-hero-subtitle strong'
-        self.assertEqual('小公司也能用更少的人力，成就更多的事',
+        self.assertEqual('一直想做的事，AI 幫您做到了！',
                          self.browser.find_element(By.CSS_SELECTOR, headline).text)
-        self.assertEqual('以遠低於聘請專業人才的成本，擁有自己的資訊專家與 AI 團隊。',
+        self.assertEqual('讓 AI 接手小團隊忙不完的工作',
                          self.browser.find_element(By.CSS_SELECTOR, subtitle).text)
-        self.assertEqual('女媧的資訊專家為您串接現有系統，打造並持續改善您的 AI 團隊，讓 AI 接手每天忙不完的工作。',
+        self.assertEqual('以遠低於聘請專業人才的成本，擁有自己的資訊專家與 AI 團隊。',
                          self.browser.find_element(By.CSS_SELECTOR, '.swiper-slide-active .ai-hero-copy').text)
 
         slides = (
-            ('nuwa-ai-team-hero.svg', '小公司也能用更少的人力，成就更多的事', '#contact'),
+            ('nuwa-ai-team-hero.svg', '一直想做的事，AI 幫您做到了！', '#contact'),
             ('02-slide.svg', 'AI 可以幫我的公司做什麼？', '/zh-hant/service/ai-work-applications/'),
             ('03-slide.svg', '為您的企業打好 AI 時代的資訊基礎', '/zh-hant/service/it-infrastructure/'),
-            ('18-smm-details.svg', '一直想做的事，AI 幫您做到了！', '/zh-hant/service/ai-work-applications/'),
+            ('18-smm-details.svg', '小公司也能用更少的人力，成就更多的事', '/zh-hant/service/ai-work-applications/'),
             ('05-slide.svg', '您專心經營公司，我們讓 AI 為您工作', '#pricing'),
         )
         for tab, (art, title, destination) in zip(tabs, slides, strict=True):
@@ -255,6 +255,10 @@ class PublicSiteTest(BrowserTestBase):
                     self.browser.get(self.baseURL + f'/{locale}/')
                     self.wait.until(lambda browser: browser.execute_script(
                         'return Boolean(document.querySelector(".ai-home-slider .swiper-container").swiper)'))
+                    nav = self.browser.find_element(By.CSS_SELECTOR, '.main-slider-slides')
+                    self.wait.until(lambda browser: browser.execute_script(
+                        'return arguments[0].getBoundingClientRect().bottom <= innerHeight;', nav),
+                        'All five carousel tabs should fit in the initial desktop viewport')
                     hero = self.browser.find_element(By.CSS_SELECTOR,
                         '.ai-home-slider .bg-grey-theme.swiper-slide:not(.swiper-slide-duplicate)')
                     art = self.browser.find_element(By.CSS_SELECTOR,
@@ -858,9 +862,9 @@ class PublicSiteTest(BrowserTestBase):
 
     def testReaderSeesTheLocalizedHomeOfferAndIllustrativeCase(self):
         editions = (
-            ('en', 'en', 'Small businesses can do more with fewer people',
+            ('en', 'en', 'AI brings your plans to life!',
              'Illustrative scenario, not a customer case study'),
-            ('zh-hans', 'zh-Hans', '小公司也能用更少的人力，完成更多工作',
+            ('zh-hans', 'zh-Hans', '一直想做的事，AI 帮您做到了！',
              '场景示意，非正式客户案例'),
         )
         for locale, language, headline, notice in editions:
