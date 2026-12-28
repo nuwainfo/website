@@ -60,7 +60,6 @@
   "我們自己就用 AI 經營公司": "We use AI to run our own business",
   "從日常營運、軟體開發到工作管理，我們持續在自己的公司實踐 AI 協作，將實際累積的經驗帶給客戶。": "From daily operations and software development to work management, we put AI collaboration into practice in our own business and bring that firsthand experience to our customers.",
   "從資訊基礎到 AI 應用，我們都能實作": "From IT infrastructure to AI applications, we can deliver",
-  "我們具備軟體開發與資訊系統整合能力。從建立公司信箱、網站與雲端環境，到開發專屬的 AI 應用，都能提供實際協助。": "Our software development and systems integration expertise lets us help you in practical ways, whether setting up company email, websites and cloud services or developing custom AI applications.",
   "我們陪您的公司持續進步": "We help your business keep improving",
   "AI 技術一直在改變。我們持續研究、測試與導入新的工作方法，讓您的企業也能跟上技術發展。": "AI technology keeps evolving. We continuously research, test and adopt new ways of working to help your business keep pace.",
   "服務總覽": "Services overview",
@@ -562,5 +561,7 @@
   "資訊產業研究與推廣機構": "ICT research and industry development",
   "工研院（財團法人工業技術研究院）": "Industrial Technology Research Institute (ITRI)",
   "產業技術研發機構": "Industrial technology research and development",
-  "專人持續維運，讓更多工作由 AI 自動完成。": "Our experts keep your systems running and help AI automate more tasks."
+  "專人持續維運，讓更多工作由 AI 自動完成。": "Our experts keep your systems running and help AI automate more tasks.",
+  "我們為政大信義不動產研究發展中心建置實價統計網站，處理數百萬筆交易資料，也為聯合通商開發 SFS 銷售預測系統的核心模型。": "We built a site for NCCU’s Sinyi Center to analyze millions of property transactions and developed the core models for eBizprise’s SFS sales forecasting system.",
+  "查看客戶與專案實例": "See our clients and projects"
 }

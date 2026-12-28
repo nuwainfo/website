@@ -190,6 +190,8 @@ class PublicSiteTest(BrowserTestBase):
             with self.subTest(locale=locale):
                 home = self.baseURL + f'/{locale}/'
                 self.browser.get(home)
+                projects = self.browser.find_element(By.CSS_SELECTOR, '#company-notes a[href$="#company-projects"]')
+                self.assertEqual(home + 'about_us/#company-projects', projects.get_attribute('href'))
                 workflow = self.browser.find_element(By.ID, 'workflow')
                 self.assertFalse(workflow.find_element(By.TAG_NAME, 'h2').get_attribute('textContent').strip().endswith(('。', '.')))
                 self.assertEqual(4, len(workflow.find_elements(By.CSS_SELECTOR, 'ol li')))
