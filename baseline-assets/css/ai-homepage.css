@@ -116,7 +116,12 @@
     justify-content: center;
 }
 
-.ai-homepage .ai-notes-link {
+.ai-homepage #company-notes h3 {
+    text-wrap: balance;
+}
+
+.ai-homepage .ai-notes-link,
+.ai-homepage #company-notes .inline-copy-link {
     color: #1759a7;
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -209,4 +214,83 @@
     .ai-home-slider .main-slider-slides {
         position: relative;
     }
+}
+
+/* All five slides share a height. Reserve room for the header and the tab strip. */
+@media (min-width: 992px) and (max-height: 1060px) {
+    .ai-home-slider .swiper-slide {
+        padding-top: clamp(16px, 3vh, 32px);
+    }
+
+    .ai-home-slider .main-slider-slides .slides-item {
+        padding: clamp(12px, 2.5vh, 26px) clamp(12px, 1.5vw, 28px);
+    }
+
+    .ai-home-slider .slider-thumb img {
+        width: auto;
+        max-height: max(200px, 100vh - 335px);
+    }
+
+    .ai-home-slider .bg-grey-theme .slider-thumb {
+        margin-top: 8px;
+    }
+
+    .ai-home-slider .bg-grey-theme .slider-thumb img {
+        max-height: max(130px, 100vh - 565px);
+    }
+}
+
+@media (min-width: 992px) and (max-height: 840px) {
+    .ai-home-slider .slider-content-title {
+        font-size: clamp(30px, 5vh, 42px);
+        margin-bottom: 10px;
+    }
+
+    .ai-home-slider .slider-content-text {
+        font-size: 20px;
+        line-height: 1.35;
+        margin-bottom: 12px;
+    }
+
+    .ai-home-slider .ai-hero-copy {
+        margin-bottom: 12px;
+    }
+
+    .ai-home-slider .bg-grey-theme .slider-thumb img {
+        max-height: max(130px, 100vh - 505px);
+    }
+}
+
+@media (min-width: 992px) and (max-width: 1499px) {
+    .ai-home-slider .slides-item .slides-item-icon {
+        max-height: 54px;
+        width: auto;
+    }
+
+    .ai-home-slider .main-slider-slides .slides-item {
+        padding: 14px 12px;
+    }
+
+    .ai-home-slider .slides-item .slides-item-title {
+        font-size: 17px;
+        line-height: 1.25;
+    }
+
+    .ai-home-slider .slides-item .slides-item-text {
+        font-size: 14px;
+        line-height: 1.4;
+    }
+}
+
+.ai-home-slider .slider-content-text:has(.ai-hero-benefit) {
+    text-wrap: balance;
+    font-size: clamp(17px, 2.2vh, 21px);
+    line-height: 1.5;
+    margin-bottom: 1rem;
+}
+
+.ai-home-slider .ai-hero-benefit {
+    display: block;
+    margin-top: .75rem;
+    font-weight: 700;
 }

@@ -319,3 +319,20 @@
     margin: 0;
     padding: 0 1rem 1rem;
 }
+
+.service-page .applications-intro .crumina-heading + p {
+    margin-top: 1rem;
+}
+
+.service-page .applications-intro p + .crumina-list {
+    margin-top: 1.5rem;
+}
+
+/* Fit the Chinese intro heading to its column without forcing narrow screens to scroll. */
+.service-page:lang(zh) .applications-intro .crumina-heading {
+    container-type: inline-size;
+}
+
+.service-page:lang(zh) .applications-intro .heading-title {
+    font-size: clamp(1.625rem, 6.2cqi, 2.625rem);
+}
