@@ -60,8 +60,6 @@
   "我們自己就用 AI 經營公司": "We use AI to run our own business",
   "從日常營運、軟體開發到工作管理，我們持續在自己的公司實踐 AI 協作，將實際累積的經驗帶給客戶。": "From daily operations and software development to work management, we put AI collaboration into practice in our own business and bring that firsthand experience to our customers.",
   "從資訊基礎到 AI 應用，我們都能實作": "From IT infrastructure to AI applications, we can deliver",
-  "我們陪您的公司持續進步": "We help your business keep improving",
-  "AI 技術一直在改變。我們持續研究、測試與導入新的工作方法，讓您的企業也能跟上技術發展。": "AI technology keeps evolving. We continuously research, test and adopt new ways of working to help your business keep pace.",
   "服務總覽": "Services overview",
   "企業 AI 資訊服務總覽": "Business AI & IT services",
   "女媧的資訊專家為中小企業建置資訊環境、整合既有系統，打造並持續改善專屬 AI 團隊。": "Nuwa’s IT experts set up infrastructure, integrate existing systems and build and support AI teams for small and midsize businesses.",
@@ -562,6 +560,10 @@
   "工研院（財團法人工業技術研究院）": "Industrial Technology Research Institute (ITRI)",
   "產業技術研發機構": "Industrial technology research and development",
   "專人持續維運，讓更多工作由 AI 自動完成。": "Our experts keep your systems running and help AI automate more tasks.",
-  "我們為政大信義不動產研究發展中心建置實價統計網站，處理數百萬筆交易資料，也為聯合通商開發 SFS 銷售預測系統的核心模型。": "We built a site for NCCU’s Sinyi Center to analyze millions of property transactions and developed the core models for eBizprise’s SFS sales forecasting system.",
-  "查看客戶與專案實例": "See our clients and projects"
+  "自 2009 年起，我們透過": "Since 2009, our ",
+  "國內外各產業的客戶專案": "client projects in Taiwan and abroad",
+  "，累積了豐富的軟體開發與系統整合經驗。從建立公司信箱、網站與雲端環境，到開發專屬的 AI 應用，都能提供實際協助。": " have given us hands-on experience in software development and systems integration across industries. We can set up your email, website and cloud services and build custom AI applications.",
+  "我們的每一次進步，都能成為您的優勢": "Our progress gives you an advantage",
+  "如何用更少的人力，經營更大的事業，是我們每天都在研究與實踐的課題。": "Every day, we explore how to grow a business with a lean team.",
+  "我們把自己開發的工具直接提供給您，也分享實際驗證過的工作方法。": " We give you direct access to tools we’ve built and used ourselves, and share the methods that have worked for us."
 }

@@ -116,7 +116,12 @@
     justify-content: center;
 }
 
-.ai-homepage .ai-notes-link {
+.ai-homepage #company-notes h3 {
+    text-wrap: balance;
+}
+
+.ai-homepage .ai-notes-link,
+.ai-homepage #company-notes .inline-copy-link {
     color: #1759a7;
     text-decoration: underline;
     text-underline-offset: 3px;

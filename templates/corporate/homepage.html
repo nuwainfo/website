@@ -95,10 +95,7 @@
                 {% for reason in home.proof.cards %}
                 <div class="col-md-4 col-sm-12 mb-3 element-anime-fadeInUp-js">
                     <h3 class="h5">{{ reason.title|e }}</h3>
-                    <p>{{ reason.body|e }}</p>
-                    {% if reason.projects_label is defined %}
-                    <p class="mt-3"><a class="ai-notes-link" href="/zh-hant/about_us/#company-projects"><strong>{{ reason.projects_label|e }}</strong></a></p>
-                    {% endif %}
+                    <p>{{ inlineCopy(reason.body) }}</p>
                     {% if reason.notes is defined %}
                     <p class="mt-3">{{ reason.notes.before|e }} <a class="ai-notes-link" href="{{ site_brand.company_notes_url|e }}"><strong>{{ reason.notes.label|e }}</strong></a>{{ reason.notes.after|e }}</p>
                     {% endif %}
