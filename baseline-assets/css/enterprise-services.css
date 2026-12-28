@@ -319,3 +319,11 @@
     margin: 0;
     padding: 0 1rem 1rem;
 }
+
+.service-page .applications-intro .crumina-heading + p {
+    margin-top: 1rem;
+}
+
+.service-page .applications-intro p + .crumina-list {
+    margin-top: 1.5rem;
+}

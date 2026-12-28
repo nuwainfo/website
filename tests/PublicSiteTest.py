@@ -810,6 +810,9 @@ class PublicSiteTest(BrowserTestBase):
                 self.browser.get(service + 'ai-work-applications/')
                 points = self.wait.until(EC.visibility_of_element_located(
                     (By.CSS_SELECTOR, 'main section .crumina-list')))
+                items = points.find_elements(By.TAG_NAME, 'li')
+                self.assertEqual(5, len(items))
+                self.assertIn('AI', items[0].text)
                 highlights = [item.text for item in points.find_elements(By.TAG_NAME, 'strong')]
                 self.assertEqual([savings, marketing], highlights)
                 for item in points.find_elements(By.TAG_NAME, 'strong'):
