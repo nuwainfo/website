@@ -1,6 +1,15 @@
 {% extends "page.html" %}
 {% from "inline-copy.html" import inlineCopy %}
 
+{% macro phraseTitle(title, marker, offset=0) -%}
+    {%- set split = title.find(marker) -%}
+    {%- if split > 0 -%}
+        <span class="heading-phrase">{{ title[:split+offset]|e }}</span><span class="heading-phrase">{{ title[split+offset:]|e }}</span>
+    {%- else -%}
+        {{ title|e }}
+    {%- endif -%}
+{%- endmacro %}
+
 {% block main %}
 <main class="ai-homepage" id="ai-homepage">
     <h1 class="sr-only">{{ home.page_title|e }}</h1>
@@ -27,7 +36,7 @@
     <section class="large-padding pt-0 section-anime-js" id="ai-services">
         <div class="container">
             <header class="crumina-module crumina-heading mb-5">
-                <h2 class="heading-title element-anime-fadeInUp-js">{{ home.cards_title|e }}</h2>
+                <h2 class="heading-title element-anime-fadeInUp-js">{{ phraseTitle(home.cards_title, '自己') }}</h2>
                 <div class="heading-decoration element-anime-fadeInUp-js"></div>
                 <p class="heading-text element-anime-fadeInUp-js">{{ home.cards_lead|e }}</p>
             </header>
@@ -54,7 +63,7 @@
             <div class="row align-items-center">
                 <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
                     <header class="crumina-module crumina-heading mb-4">
-                        <h2 class="heading-title element-anime-fadeInUp-js">{{ home.workflow.title|e }}</h2>
+                        <h2 class="heading-title element-anime-fadeInUp-js">{{ phraseTitle(home.workflow.title, '，', 1) }}</h2>
                         <div class="heading-decoration element-anime-fadeInUp-js"></div>
                         <p class="heading-text element-anime-fadeInUp-js">{{ home.workflow.body|e }}</p>
                     </header>
