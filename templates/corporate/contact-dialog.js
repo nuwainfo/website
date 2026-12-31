@@ -22,6 +22,9 @@
             this.opener = opener;
             this.position = {left: window.scrollX, top: window.scrollY, behavior: 'instant'};
             this.dialog.showModal();
+            if (opener.hasAttribute('data-contact-form-opener')) {
+                this.dialog.querySelector('#contact-form-panel').open = true;
+            }
             document.documentElement.classList.add('nuwa-contact-open');
             window.scrollTo(this.position);
         }

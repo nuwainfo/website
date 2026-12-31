@@ -1,0 +1,28 @@
+<details class="nuwa-contact-form-panel" id="contact-form-panel">
+    <summary>{{ tr('填寫聯絡表單')|e }}</summary>
+    <form action="/api/contact" method="post" data-nuwa-contact-form
+          data-challenge-language="{{ {'zh-hant': 'zh-TW', 'zh-hans': 'zh-CN', 'en': 'en'}[site_locale] }}"
+          data-loading="{{ tr('正在啟用安全驗證…')|e }}"
+          data-unavailable="{{ tr('聯絡表單暫時無法使用，請透過下方電子郵件、電話或 LINE 聯絡我們。')|e }}"
+          data-challenge-error="{{ tr('安全驗證未完成，請重新驗證後再送出。')|e }}"
+          data-sending="{{ tr('正在送出…')|e }}"
+          data-success="{{ tr('訊息已送出，感謝您的聯絡！')|e }}"
+          data-failure="{{ tr('訊息未能送出，請稍後重試或使用其他聯絡方式。')|e }}">
+        {% set labels = {'name': tr('姓名'), 'email': tr('電子郵件'), 'company': tr('公司名稱'), 'phone': tr('電話'), 'message': tr('想了解或改善的工作')} %}
+        {% set input_types = {'name': 'text', 'email': 'email', 'company': 'text', 'phone': 'tel'} %}
+        {% set autocomplete = {'name': 'name', 'email': 'email', 'company': 'organization', 'phone': 'tel'} %}
+        {% for name, rule in contact_fields.items() %}
+        <label for="contact-{{ name }}">{{ labels[name]|e }}{% if not rule.required %} <span>({{ tr('選填')|e }})</span>{% else %} <span aria-hidden="true">*</span>{% endif %}</label>
+        {% if name == 'message' %}
+        <textarea id="contact-{{ name }}" name="{{ name }}" rows="4" maxlength="{{ rule.max_length }}"{% if rule.required %} required{% endif %}></textarea>
+        {% else %}
+        <input id="contact-{{ name }}" name="{{ name }}" type="{{ input_types[name] }}" autocomplete="{{ autocomplete[name] }}" maxlength="{{ rule.max_length }}"{% if rule.required %} required{% endif %}>
+        {% endif %}
+        {% endfor %}
+        <p class="nuwa-contact-privacy">{{ tr('您提供的資料僅供我們回覆及處理這次聯絡。')|e }}</p>
+        <div data-contact-challenge></div>
+        <button type="submit" class="nuwa-contact-submit" disabled>{{ tr('送出訊息')|e }}</button>
+        <p role="status" aria-live="polite" class="nuwa-contact-form-status"></p>
+        <noscript><p>{{ tr('請啟用 JavaScript 使用聯絡表單，或透過下方其他方式聯絡我們。')|e }}</p></noscript>
+    </form>
+</details>

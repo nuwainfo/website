@@ -20,3 +20,7 @@ flowchart LR
 正式建置檢查標準網址、網站地圖、搜尋引擎規則、RSS、網站分析設定及預覽隔離。部署後檢查正式網域、HTTPS、讀者導覽、文章及可用的分頁；網站分析另檢查實際請求。PR 記錄候選版本、檢查網址、結果和限制。文章的詳細檢查項目以[文章發布指南](docs/content-authoring.md)為準。
 
 修正缺陷時保留能重現問題的情境測試，以及修正前失敗、修正後通過的證據。邏輯測試通過後，依 CODE_PRINCIPLES.md Rule 20 檢查語意間距，並重新執行相關測試。一般測試維持既有 DNS 與代管設定。
+
+## 聯絡表單驗收
+
+`python -m unittest tests.ContactFormTest -v` 開啟真實瀏覽器，從服務內頁填寫三語表單、完成隔離的驗證情境與寄信流程，觀察收件資料與回覆地址；寄信失敗時確認內容保留、其他聯絡途徑仍可用。測試使用實際建置的 Worker 與 Nuwa CMS，外部 Turnstile 和 SMTP 服務使用隔離的測試邊界。正式啟用前另以獨立測試訊息驗證真實 Turnstile 與收件信箱，設定方式以 [Nuwa CMS 的共用表單文件](https://github.com/nuwainfo/nuwa-cms#website-contact-form) 為準。

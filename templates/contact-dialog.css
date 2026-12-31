@@ -115,3 +115,92 @@ html.nuwa-contact-open {
 .nuwa-contact-details p {
     margin: 0 0 8px;
 }
+
+.nuwa-contact-form-panel {
+    margin: 16px 0;
+    border: 1px solid #1759a7;
+    border-radius: 4px;
+}
+
+.nuwa-contact-form-panel summary {
+    padding: 10px 12px;
+    color: #1759a7;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.nuwa-contact-form-panel[open] summary {
+    border-bottom: 1px solid #dce2e5;
+}
+
+.nuwa-contact-form-panel form {
+    margin: 0;
+    padding: 14px;
+}
+
+.nuwa-contact-form-panel label {
+    display: block;
+    margin: 0 0 4px;
+    color: #19252d;
+    font-size: .95rem;
+}
+
+.nuwa-contact-form-panel label span,
+.nuwa-contact-privacy {
+    font-size: .85rem;
+    color: #53636f;
+}
+
+.nuwa-contact-form-panel :is(input, textarea) {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 10px;
+    margin: 0 0 12px;
+    border: 1px solid #b3c0c7;
+    border-radius: 4px;
+    background: #fff;
+    color: #19252d;
+    font: inherit;
+}
+
+.nuwa-contact-form-panel textarea {
+    resize: vertical;
+}
+
+.nuwa-contact-form-panel :is(input, textarea, summary):focus-visible {
+    outline: 2px solid #1759a7;
+    outline-offset: 2px;
+}
+
+.nuwa-contact-privacy {
+    margin: 0 0 12px;
+}
+
+.nuwa-contact-submit {
+    display: block;
+    width: 100%;
+    margin: 12px 0 0;
+    min-height: 44px;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 4px;
+    background: #1759a7;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.nuwa-contact-submit:disabled {
+    background: #78868e;
+    cursor: not-allowed;
+}
+
+.nuwa-contact-form-status {
+    margin: 12px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.nuwa-contact-form-status:empty {
+    display: none;
+}

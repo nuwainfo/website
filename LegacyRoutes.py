@@ -3,7 +3,7 @@
 import json
 from urllib.parse import quote, unquote, urljoin, urlsplit
 
-from nuwa_cms import LanguagePreference
+from nuwa_cms import ContactForm, LanguagePreference
 
 
 class LegacyRoutes:
@@ -138,5 +138,6 @@ class LegacyRoutes:
 
         (self.site / '_worker.js').write_text(
             template.replace('/* LANGUAGE_PREFERENCE */', languages.source)
+            .replace('/* CONTACT_FORM */', ContactForm().workerSource)
             .replace('/* ROUTE_TABLE */ null', data)
             .replace('/* PRODUCTION */ false', json.dumps(production)), encoding='utf-8')

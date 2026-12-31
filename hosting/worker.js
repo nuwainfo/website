@@ -1,7 +1,11 @@
+import {connect} from 'cloudflare:sockets';
+
 const routeTable = /* ROUTE_TABLE */ null;
 const production = /* PRODUCTION */ false;
 
 /* LANGUAGE_PREFERENCE */
+
+/* CONTACT_FORM */
 
 class LanguageEntrance {
     static redirect(request, url) {
@@ -98,8 +102,9 @@ export default {
             }});
         }
 
-        const router = new PublicRouter(env.ASSETS);
-        const response = await router.respond(request);
+        const response = url.pathname === '/api/contact'
+            ? await new ContactFormHandler(env, connect).respond(request)
+            : await new PublicRouter(env.ASSETS).respond(request);
 
         // Pages Function responses must retain preview indexing protection.
         const headers = new Headers(response.headers);
