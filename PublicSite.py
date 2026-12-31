@@ -99,7 +99,8 @@ class HeaderPresentation:
         for link in document.select('#site-header a[data-nav-label]'):
             label = labels.get(link['data-nav-label'])
             if label is not None:
-                link.string = label
+                text = link.select_one('[data-nav-text]')
+                (text if text is not None else link).string = label
 
     @classmethod
     def apply(cls, document, locale):

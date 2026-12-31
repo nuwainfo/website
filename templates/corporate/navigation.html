@@ -1,0 +1,42 @@
+{% macro label(short, full, icon) %}
+    <svg aria-hidden="true" class="crumina-icon nav-mobile-icon" height="30" width="30"><use href="#icon-{{ icon|e }}"></use></svg>
+    <span class="nav-short-label">{{ short|e }}</span>
+    <span class="nav-full-label">{{ full|e }}</span>
+{% endmacro %}
+
+{% macro serviceLink(key, short) %}
+    <li class="navigation-item">
+        <a class="navigation-link" href="{{ service_links[key]|e }}" title="{{ services[key].menu|e }}">
+            {{ label(short, services[key].menu, services[key].icon) }}
+        </a>
+    </li>
+{% endmacro %}
+
+{% macro dropdownLink(key) %}
+    <li class="navigation-dropdown-item">
+        <a class="navigation-dropdown-link" href="{{ service_links[key]|e }}">
+            <svg aria-hidden="true" class="crumina-icon" height="30" width="30"><use href="#icon-{{ services[key].icon|e }}"></use></svg> {{ services[key].menu|e }}
+        </a>
+    </li>
+{% endmacro %}
+
+{{ serviceLink('overview', tr('服務總覽', context='navigation')) }}
+{{ serviceLink('applications', tr('AI 工作應用', context='navigation')) }}
+{{ serviceLink('infrastructure', tr('資訊建置')) }}
+<li class="navigation-item" data-services-menu>
+    <a class="navigation-link" href="{{ service_links.assistant|e }}" title="{{ tr('企業 AI 助理與團隊自動化')|e }}">
+        {{ label(tr('AI 助理與團隊'), tr('企業 AI 助理與團隊自動化'), services.assistant.icon) }}
+    </a>
+    <ul class="navigation-dropdown">
+        {{ dropdownLink('assistant') }}
+        {{ dropdownLink('team') }}
+    </ul>
+</li>
+{{ serviceLink('case', tr('導入案例', context='navigation')) }}
+<li class="navigation-item">
+    <a class="navigation-link" href="/zh-hant/#pricing" title="{{ tr('合作方式與價格')|e }}">
+        {{ label(tr('方案與價格'), tr('合作方式與價格'), 'users') }}
+    </a>
+</li>
+<li class="navigation-item"><a class="navigation-link" href="/zh-hant/about_us/" data-nav-label="about"><svg aria-hidden="true" class="crumina-icon nav-mobile-icon" height="30" width="30"><use href="#icon-users"></use></svg><span data-nav-text>{{ tr('關於我們')|e }}</span></a></li>
+<li class="navigation-item"><a class="navigation-link" href="/zh-hant/blog/" data-nav-label="blog"><svg aria-hidden="true" class="crumina-icon nav-mobile-icon" height="30" width="30"><use href="#icon-comments"></use></svg><span data-nav-text>{{ site_brand.navigation.blog|e }}</span></a></li>

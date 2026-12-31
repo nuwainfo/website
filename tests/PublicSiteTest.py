@@ -57,10 +57,10 @@ class PublicSiteTest(BrowserTestBase):
             'The plan buttons should align on desktop despite different description lengths.')
 
         self.assertIn('每年有機會省下數萬元', cards[1].text)
-        self.assertIn('每月費用低約 74%', cards[2].text)
-        self.assertIn('以月薪 NT$50,000 為例', cards[2].text)
+        self.assertIn('每月費用約為聘僱成本的 1/6', cards[2].text)
+        self.assertIn('以月薪 NT$50,000、整體人事成本 NT$83,500 估算', cards[2].text)
         self.assertEqual('有機會省下數萬元', cards[1].find_element(By.CSS_SELECTOR, '.pricing-benefit strong').text)
-        self.assertEqual('每月費用低約 74%', cards[2].find_element(By.CSS_SELECTOR, '.pricing-benefit strong').text)
+        self.assertEqual('每月費用約為聘僱成本的 1/6', cards[2].find_element(By.CSS_SELECTOR, '.pricing-benefit strong').text)
 
         notes = pricing.find_element(By.CSS_SELECTOR, '.pricing-notes')
         self.assertEqual('初始導入會事先約定成果與費用，分階段付款，驗收後再付尾款。',
@@ -74,6 +74,24 @@ class PublicSiteTest(BrowserTestBase):
         for link in self.browser.find_elements(By.CSS_SELECTOR, 'a[href]'):
             path = urlsplit(link.get_attribute('href')).path
             self.assertNotIn('/shop/', path, 'The old shop must have no live links')
+
+    def testReaderCanUnderstandTheMonthlyEmploymentCostComparisonInEachLanguage(self):
+        editions = (
+            ('zh-hant', '每月費用約為聘僱成本的 1/6'),
+            ('en', 'monthly fees are about 1/6 of hiring costs'),
+            ('zh-hans', '每月费用约为雇用成本的 1/6'),
+        )
+        for locale, label in editions:
+            with self.subTest(locale=locale):
+                self.browser.get(self.baseURL + f'/{locale}/#pricing')
+                cards = self.wait.until(EC.visibility_of_all_elements_located(
+                    (By.CSS_SELECTOR, '#pricing .crumina-pricing-tables-item')))
+                card = cards[-1]
+                benefit = card.find_element(By.CSS_SELECTOR, '.pricing-benefit')
+                self.assertEqual(label, benefit.find_element(By.TAG_NAME, 'strong').text)
+                self.assertIn('NT$50,000', benefit.text)
+                self.assertIn('NT$83,500', benefit.text)
+                self.assertIn('NT$12,800', card.find_element(By.CSS_SELECTOR, '.rate').text)
 
     def testHomepageReaderCanChooseAllFiveIllustratedServices(self):
         self.browser.get(self.baseURL + '/zh-hant/')
@@ -669,17 +687,96 @@ class PublicSiteTest(BrowserTestBase):
                         self.assertEqual({'zh-hant': '週一至週五', 'zh-hans': '周一至周五',
                                           'en': 'Mon. - Fri.'}[locale], days.get_property('textContent').strip())
 
+    def testDesktopReadersCanScanEveryPrimaryDestinationWithoutOverflow(self):
+        expected = ('service/', 'service/ai-work-applications/', 'service/it-infrastructure/',
+                    'service/enterprise-ai-assistant/', 'service/implementation-case/', '#pricing',
+                    'about_us/', 'blog/')
+        try:
+            for width in (993, 1024, 1321):
+                self.browser.execute_cdp_cmd('Emulation.setDeviceMetricsOverride', {
+                    'width': width, 'height': 850, 'deviceScaleFactor': 1, 'mobile': False})
+                for locale in ('zh-hant', 'en', 'zh-hans'):
+                    with self.subTest(width=width, locale=locale):
+                        home = self.baseURL + f'/{locale}/'
+                        self.browser.get(home)
+                        self.wait.until(lambda browser: browser.execute_script(
+                            'return document.fonts.status === "loaded";'))
+                        links = self.wait.until(EC.visibility_of_all_elements_located(
+                            (By.CSS_SELECTOR, '.nuwa-primary-menu > li > a')))
+                        self.assertEqual([home + path for path in expected],
+                                         [link.get_attribute('href') for link in links])
+                        self.assertTrue(self.browser.execute_script(
+                            'const body=document.querySelector(".navigation-body");'
+                            'const menu=body.querySelector(".nuwa-primary-menu");'
+                            'const logo=body.querySelector(".navigation-logo");'
+                            'const search=body.querySelector(".navigation-search");'
+                            'const bar=document.querySelector(".top-bar-content");'
+                            'const bounds=body.getBoundingClientRect();'
+                            'const items=[...menu.querySelectorAll(":scope > li > a")];'
+                            'return items.every(link => link.scrollWidth <= link.clientWidth + 1) &&'
+                            ' logo.getBoundingClientRect().right <= menu.getBoundingClientRect().left + 1 &&'
+                            ' menu.getBoundingClientRect().right <= search.getBoundingClientRect().left + 1 &&'
+                            ' search.getBoundingClientRect().right <= bounds.right + 1 &&'
+                            ' bounds.right <= innerWidth + 1 &&'
+                            ' [...bar.children].every(item => item.getBoundingClientRect().right <= innerWidth + 1);'),
+                            'Desktop navigation, logo, search and contact bar must fit in the same row.')
+                        self.assertFalse(self.browser.find_element(
+                            By.CSS_SELECTOR, '.nuwa-primary-menu .nav-full-label').is_displayed())
+
+            self.browser.get(self.baseURL + '/zh-hant/about_us/')
+            header = self.browser.find_element(By.ID, 'site-header')
+            brochure = header.find_element(By.CSS_SELECTOR, '.top-bar a[download]')
+            self.assertEqual('/assets/nuwa-ai-services-dm-zh-hant.png', brochure.get_dom_attribute('href'))
+            opener = header.find_element(By.CSS_SELECTOR, '.top-bar a[href="#contact"]')
+            dialog, position = self._openConsultation(opener)
+            self._closeConsultation(dialog, opener, position)
+            pricing = header.find_element(By.CSS_SELECTOR, '.nuwa-primary-menu a[href="/zh-hant/#pricing"]')
+            pricing.click()
+            self.wait.until(EC.url_to_be(self.baseURL + '/zh-hant/#pricing'))
+        finally:
+            self.browser.execute_cdp_cmd('Emulation.clearDeviceMetricsOverride', {})
+
+    def testMobileReadersSeeFullServiceNamesAndCanChooseTeamAutomation(self):
+        editions = (
+            ('zh-hant', 'AI 可以幫我做什麼？', '資訊基礎建設與系統整合'),
+            ('en', 'What can AI do for me?', 'IT infrastructure and systems integration'),
+            ('zh-hans', 'AI 能帮我做什么？', '信息基础设施建设与系统集成'),
+        )
+        self.browser.execute_cdp_cmd('Emulation.setDeviceMetricsOverride', {
+            'width': 390, 'height': 844, 'deviceScaleFactor': 1, 'mobile': True})
+        try:
+            for locale, applications, infrastructure in editions:
+                with self.subTest(locale=locale):
+                    home = self.baseURL + f'/{locale}/'
+                    self.browser.get(home)
+                    self.wait.until(EC.element_to_be_clickable(
+                        (By.CSS_SELECTOR, '.navigation-button-toggler'))).click()
+                    self.wait.until(lambda browser: browser.execute_script(
+                        'return document.querySelector(".navigation-body").getBoundingClientRect().left >= -1;'))
+                    menu = self.browser.find_element(By.CSS_SELECTOR, '.nuwa-primary-menu')
+                    labels = menu.find_elements(By.CSS_SELECTOR, ':scope > li > a .nav-full-label')
+                    self.assertEqual(applications, labels[1].text)
+                    self.assertEqual(infrastructure, labels[2].text)
+                    self.assertFalse(menu.find_element(By.CSS_SELECTOR, '.nav-short-label').is_displayed())
+                    toggle = menu.find_element(By.CSS_SELECTOR, '[data-services-menu] > a .submenu-indicator')
+                    toggle.click()
+                    team = self.wait.until(EC.element_to_be_clickable(
+                        (By.CSS_SELECTOR, f'[data-services-menu] a[href="/{locale}/service/ai-team-automation/"]')))
+                    team.click()
+                    self.wait.until(EC.url_to_be(home + 'service/ai-team-automation/'))
+        finally:
+            self.browser.execute_cdp_cmd('Emulation.clearDeviceMetricsOverride', {})
+
     def testReaderCanChooseServicePagesFromTheMenuAndOverview(self):
         self.browser.get(self.baseURL + '/zh-hant/')
         menu = self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, '[data-services-menu]')))
         ActionChains(self.browser).move_to_element(menu).perform()
         icons = menu.find_elements(By.CSS_SELECTOR, '.navigation-dropdown a > svg > use')
-        self.assertEqual(8, len(icons))
-        self.assertEqual(['#icon-users', '#icon-comments'],
-                         [icon.get_dom_attribute('href') for icon in icons[-2:]])
+        self.assertEqual(['#icon-local-seo', '#icon-social-media'],
+                         [icon.get_dom_attribute('href') for icon in icons])
 
         overview = self.wait.until(EC.element_to_be_clickable(
-            (By.CSS_SELECTOR, '[data-services-menu] .navigation-dropdown a[href="/zh-hant/service/"]')))
+            (By.CSS_SELECTOR, '.nuwa-primary-menu > li > a[href="/zh-hant/service/"]')))
         overview.click()
         self.wait.until(EC.url_to_be(self.baseURL + '/zh-hant/service/'))
 
@@ -789,8 +886,18 @@ class PublicSiteTest(BrowserTestBase):
         self.browser.get(self.baseURL + '/zh-hant/service/ai-team-automation/')
         stages = self.wait.until(EC.presence_of_all_elements_located(
             (By.CSS_SELECTOR, '#team-operations h3')))
-        self.assertEqual(['接收工作', '查找資料', '執行與交接', '人員確認'],
+        self.assertEqual(['您說明目標', '您確認分工', 'AI 團隊分頭執行', '您驗收成果'],
                          [stage.text for stage in stages])
+
+        workflow = self.browser.find_element(By.ID, 'team-operations').text
+        examples = self.browser.find_elements(By.CSS_SELECTOR, '#team-operations small.service-example')
+        self.assertEqual(4, len(examples))
+        self.assertIn('攝影工作室', examples[0].text)
+        self.assertIn('雙機拍攝', examples[2].text)
+        for example in examples:
+            workflow = workflow.replace(example.text, '')
+        self.assertNotRegex(workflow, '尾牙|攝影|拍攝')
+        self.assertNotIn('詢價', workflow)
 
         assist = self.browser.find_element(By.LINK_TEXT, '認識企業 AI 助理')
         self.assertEqual('/zh-hant/service/enterprise-ai-assistant/', assist.get_dom_attribute('href'))

@@ -30,7 +30,11 @@ class LocaleCopy:
         self.key = key
         self.phrases = phrases
 
-    def text(self, source):
+    def text(self, source, *, context=None):
+        contextual = self.phrases.get(f'{context}:{source}') if context else None
+        if contextual is not None:
+            return contextual
+
         if source in self.phrases:
             return self.phrases[source]
 

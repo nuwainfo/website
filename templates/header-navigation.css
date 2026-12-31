@@ -1,0 +1,33 @@
+/* Shared responsive navigation: compact desktop labels, full mobile labels. */
+.nuwa-primary-menu .nav-short-label {
+    display: none;
+}
+
+.nuwa-primary-menu .nav-mobile-icon {
+    flex: 0 0 30px;
+    margin-right: 12px;
+}
+
+@media (min-width: 992px) {
+    .nuwa-primary-menu .nav-short-label {
+        display: inline;
+    }
+
+    .nuwa-primary-menu .nav-full-label,
+    .nuwa-primary-menu .nav-mobile-icon {
+        display: none;
+    }
+
+    .nuwa-primary-menu > .navigation-item > .navigation-link {
+        white-space: nowrap;
+        padding-inline: 9px;
+    }
+}
+
+@media (min-width: 992px) and (max-width: 1199px) {
+    .nuwa-primary-menu > .navigation-item > .navigation-link {
+        padding-inline: 5px;
+        font-size: 14px;
+        letter-spacing: 0;
+    }
+}
