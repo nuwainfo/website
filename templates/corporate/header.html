@@ -11,8 +11,10 @@
 
 </div>
 </div>
-<div class="top-bar-item"><p><a href="mailto:service@nuwainfo.com">service@nuwainfo.com</a></p></div>
+<div class="top-bar-item"><p><a href="mailto:{{ site_brand.contact.email|e }}">{{ site_brand.contact.email|e }}</a></p></div>
 <div class="top-bar-item"><p><a data-nav-label="contact-line" href="{{ site_brand.contact.line_url|e }}">{{ tr('LINE 聯絡小媧')|e }}</a></p></div>
+<div class="top-bar-item"><p><a href="#contact" aria-haspopup="dialog">{{ tr('聯絡我們')|e }}</a></p></div>
+<div class="top-bar-item"><p><a href="{{ site_brand.brochure.url|e }}" download>{{ tr('下載 DM')|e }}</a></p></div>
 <div class="top-bar-item">
 <span data-business-days>Mon. - Fri.</span>
 <p>9:00 - 18:00</p>
@@ -81,14 +83,9 @@
 </div>
 <!-- /MAIN HEADER BODY HEADER -->
 <!-- MAIN HEADER MENU -->
-<ul class="navigation-menu">
-{% if home is defined %}{% include 'homepage-navigation.html' %}{% else %}{% if variant in (2,) %}<li class="navigation-item"><a class="navigation-link" data-nav-label="about" href="/about_us">About</a></li>
-{% else %}<li class="navigation-item"><a class="navigation-link" data-nav-label="about" href="/zh-hant/about_us/">About</a></li>
-{% endif %}{% include 'services/navigation.html' %}
-
-{% if variant in (2,) %}<li class="navigation-item"><a class="navigation-link" data-nav-label="blog" href="/blog">Blog</a></li>
-{% else %}<li class="navigation-item"><a class="navigation-link" data-nav-label="blog" href="/zh-hant/blog/">Blog</a></li>
-{% endif %}{% endif %}</ul>
+<ul class="navigation-menu nuwa-primary-menu">
+{% include 'navigation.html' %}
+</ul>
 <!-- /MAIN HEADER MENU -->
 <!-- MAIN HEADER ADDITIONAL MENU -->
 <div class="navigation-body-section navigation-additional-menu">
