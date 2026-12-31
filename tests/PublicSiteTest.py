@@ -57,10 +57,10 @@ class PublicSiteTest(BrowserTestBase):
             'The plan buttons should align on desktop despite different description lengths.')
 
         self.assertIn('每年有機會省下數萬元', cards[1].text)
-        self.assertIn('每月費用低約 74%', cards[2].text)
-        self.assertIn('以月薪 NT$50,000 為例', cards[2].text)
+        self.assertIn('每月費用約為聘僱成本的 1/6', cards[2].text)
+        self.assertIn('以月薪 NT$50,000、整體人事成本 NT$83,500 估算', cards[2].text)
         self.assertEqual('有機會省下數萬元', cards[1].find_element(By.CSS_SELECTOR, '.pricing-benefit strong').text)
-        self.assertEqual('每月費用低約 74%', cards[2].find_element(By.CSS_SELECTOR, '.pricing-benefit strong').text)
+        self.assertEqual('每月費用約為聘僱成本的 1/6', cards[2].find_element(By.CSS_SELECTOR, '.pricing-benefit strong').text)
 
         notes = pricing.find_element(By.CSS_SELECTOR, '.pricing-notes')
         self.assertEqual('初始導入會事先約定成果與費用，分階段付款，驗收後再付尾款。',
@@ -74,6 +74,24 @@ class PublicSiteTest(BrowserTestBase):
         for link in self.browser.find_elements(By.CSS_SELECTOR, 'a[href]'):
             path = urlsplit(link.get_attribute('href')).path
             self.assertNotIn('/shop/', path, 'The old shop must have no live links')
+
+    def testReaderCanUnderstandTheMonthlyEmploymentCostComparisonInEachLanguage(self):
+        editions = (
+            ('zh-hant', '每月費用約為聘僱成本的 1/6'),
+            ('en', 'monthly fees are about 1/6 of hiring costs'),
+            ('zh-hans', '每月费用约为雇用成本的 1/6'),
+        )
+        for locale, label in editions:
+            with self.subTest(locale=locale):
+                self.browser.get(self.baseURL + f'/{locale}/#pricing')
+                cards = self.wait.until(EC.visibility_of_all_elements_located(
+                    (By.CSS_SELECTOR, '#pricing .crumina-pricing-tables-item')))
+                card = cards[-1]
+                benefit = card.find_element(By.CSS_SELECTOR, '.pricing-benefit')
+                self.assertEqual(label, benefit.find_element(By.TAG_NAME, 'strong').text)
+                self.assertIn('NT$50,000', benefit.text)
+                self.assertIn('NT$83,500', benefit.text)
+                self.assertIn('NT$12,800', card.find_element(By.CSS_SELECTOR, '.rate').text)
 
     def testHomepageReaderCanChooseAllFiveIllustratedServices(self):
         self.browser.get(self.baseURL + '/zh-hant/')
@@ -868,8 +886,18 @@ class PublicSiteTest(BrowserTestBase):
         self.browser.get(self.baseURL + '/zh-hant/service/ai-team-automation/')
         stages = self.wait.until(EC.presence_of_all_elements_located(
             (By.CSS_SELECTOR, '#team-operations h3')))
-        self.assertEqual(['接收工作', '查找資料', '執行與交接', '人員確認'],
+        self.assertEqual(['您說明目標', '您確認分工', 'AI 團隊分頭執行', '您驗收成果'],
                          [stage.text for stage in stages])
+
+        workflow = self.browser.find_element(By.ID, 'team-operations').text
+        examples = self.browser.find_elements(By.CSS_SELECTOR, '#team-operations small.service-example')
+        self.assertEqual(4, len(examples))
+        self.assertIn('攝影工作室', examples[0].text)
+        self.assertIn('雙機拍攝', examples[2].text)
+        for example in examples:
+            workflow = workflow.replace(example.text, '')
+        self.assertNotRegex(workflow, '尾牙|攝影|拍攝')
+        self.assertNotIn('詢價', workflow)
 
         assist = self.browser.find_element(By.LINK_TEXT, '認識企業 AI 助理')
         self.assertEqual('/zh-hant/service/enterprise-ai-assistant/', assist.get_dom_attribute('href'))
