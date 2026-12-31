@@ -127,7 +127,8 @@ class ContactFormTest(BrowserTestBase):
         before = len(self._mailbox())
         form.find_element(By.ID, 'fixture-verification').click()
         form.find_element(By.CSS_SELECTOR, 'button[type="submit"]').click()
-        self.wait.until(lambda _browser: 'could not be sent' in form.find_element(By.CSS_SELECTOR, '[role="status"]').text)
+        self.wait.until(lambda _browser: 'SMTP_DATA_550' in form.find_element(By.CSS_SELECTOR, '[role="status"]').text)
+        self.assertIn('could not be sent', form.find_element(By.CSS_SELECTOR, '[role="status"]').text)
 
         self.assertEqual(before, len(self._mailbox()))
         self.assertEqual('A test inquiry', form.find_element(By.NAME, 'message').get_property('value'))

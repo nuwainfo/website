@@ -8,6 +8,7 @@ const fixtureModule = await import('data:text/javascript;base64,' + Buffer.from(
 const scenario = new fixtureModule.ContactScenario();
 scenario.hostname = '127.0.0.1';
 scenario.env.CONTACT_HOSTNAMES = scenario.hostname;
+scenario.env.CONTACT_DIAGNOSTICS = '1';
 globalThis.contactSMTPFixture = scenario.smtp;
 
 const realFetch = globalThis.fetch;
