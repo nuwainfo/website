@@ -30,6 +30,7 @@
                 <h2 class="h4 widget-title">{{ site_brand.contact.title|e }}</h2>
                 <p>{{ site_brand.contact.introduction|e }}</p>
                 <ul>
+                    <li><a href="#contact" aria-haspopup="dialog" data-contact-form-opener>{{ tr('填寫聯絡表單')|e }}</a></li>
                     <li><a href="mailto:{{ site_brand.contact.email|e }}">{{ tr('寫信預約免費諮詢')|e }}</a></li>
                     <li><a href="{{ site_brand.contact.phone_url|e }}">{{ site_brand.contact.phone|e }}</a></li>
                     <li><a href="{{ site_brand.contact.line_url|e }}">{{ tr('LINE 聯絡小媧')|e }}</a></li>

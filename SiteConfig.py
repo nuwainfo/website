@@ -18,6 +18,12 @@ class NuwaSiteConfig(SiteConfig):
         siteURL = data['preview_site_url'] if preview else data['site_url']
         super().__init__(data['site_name'], siteURL, locales, defaultLocale=data['default_locale'])
 
+        mail = json.loads((root / 'data/contact-mail.json').read_text(encoding='utf-8'))
+        labels = mail['labels']
+        labels['submittedAt'] = labels.pop('submitted_at')
+        self.contactMail = {'siteName': self.locales[self.defaultLocale].description,
+                            'timeZone': mail['time_zone'], 'previewLabel': mail['preview_label'], 'labels': labels}
+
     def localeForPath(self, path):
         prefix = path.lstrip('/').split('/', 1)[0]
         return next((locale for locale in self.locales.values() if locale.prefix == prefix), None)

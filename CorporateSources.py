@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import re
 
+from nuwa_cms import ContactForm
+
 from LegacyRoutes import LegacyRoutes
 from CorporateMedia import CorporateMedia
 from CorporatePages import CorporatePages
@@ -31,6 +33,7 @@ class CorporateSources:
         self.output.copyAssets(self.root / 'baseline-assets', Path('static'))
         self.output.copyAssets(self.root / 'vendor/roboto', Path('static/fonts/Roboto'))
         self.output.copyAssets(self.root / 'content/assets', Path('assets'))
+        (self.site / 'static/js/nuwa-contact-form.js').write_text(ContactForm().clientSource, encoding='utf-8')
 
         stylesheet = self.site / 'static/css/MyStyle.css'
         with stylesheet.open('a', encoding='utf-8') as stream:

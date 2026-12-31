@@ -3,6 +3,7 @@
     <h2 id="consultation-dialog-title">{{ tr('預約 30 分鐘免費諮詢')|e }}</h2>
     <div class="heading-decoration"></div>
     <p>{{ site_brand.contact.introduction|e }}</p>
+    {% include "contact-form.html" %}
     <dl class="nuwa-contact-channels">
         <div>
             <dt>{{ tr('電子郵件')|e }}</dt>
@@ -26,3 +27,5 @@
 <script>
 {% include "contact-dialog.js" %}
 </script>
+
+<script src="{{ contact_script|e }}" defer></script>

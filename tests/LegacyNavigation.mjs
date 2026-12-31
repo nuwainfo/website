@@ -1,34 +1,10 @@
 import assert from 'node:assert/strict';
-import {readFile, stat} from 'node:fs/promises';
-import {join} from 'node:path';
 import {test} from 'node:test';
-
-class StaticAssets {
-    async fetch(request) {
-        const path = decodeURIComponent(new URL(request.url).pathname);
-        const target = join('site', path);
-
-        for (const candidate of [target, join(target, 'index.html'), target + '.html']) {
-            const info = await stat(candidate, {throwIfNoEntry: false}).catch(error => {
-                if (error.code === 'ENOENT' || error.code === 'ENOTDIR') {
-                    return undefined;
-                }
-                throw error;
-            });
-            if (info?.isFile()) {
-                return new Response(await readFile(candidate));
-            }
-        }
-
-        return new Response(await readFile('site/404.html'), {status: 404});
-    }
-}
+import {StaticAssets, WorkerTestRuntime} from './WorkerTestRuntime.mjs';
 
 class Reader {
     static async create() {
-        const source = await readFile('site/_worker.js', 'utf8');
-        const module = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
-        return new Reader(module.default);
+        return new Reader(await WorkerTestRuntime.load());
     }
 
     constructor(worker) {
