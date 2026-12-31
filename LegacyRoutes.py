@@ -129,6 +129,7 @@ class LegacyRoutes:
         data = json.dumps({'pages': self.listingPages, 'listingPaths': sorted(self.listingPaths),
                            'retired': retired, 'redirects': redirects,
                            'canonicalHost': urlsplit(self.config.siteURL).hostname,
+                           'contactMail': self.config.contactMail,
                            'aliases': self.aliases,
                            'localePrefixes': [locale.prefix for locale in self.config.locales.values()],
                            'localePaths': {locale.key: locale.path for locale in self.config.locales.values()},

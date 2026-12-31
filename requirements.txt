@@ -3,4 +3,4 @@ PyYAML>=6.0,<7
 mistune>=3.0,<4
 beautifulsoup4>=4.12,<5
 lxml>=5.0,<7
-nuwa-cms @ git+https://github.com/nuwainfo/nuwa-cms.git@6db149a6976be91f96bce4cd72b5fcb017e9350f82b3d532fe5e44faeff553a3
+nuwa-cms @ git+https://github.com/nuwainfo/nuwa-cms.git@6e390ea2cbca2ae6695455d251c6ee25540ede22454a2db57472b2d1fd5ca61b

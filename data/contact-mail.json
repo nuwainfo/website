@@ -1,0 +1,18 @@
+{
+  "time_zone": "Asia/Taipei",
+  "preview_label": "預覽站",
+  "labels": {
+    "subject": "官網聯絡表單",
+    "website": "來源網站",
+    "page": "來源頁面",
+    "submitted_at": "提交時間",
+    "contact": "聯絡人資料",
+    "name": "姓名",
+    "email": "電子郵件",
+    "company": "公司名稱",
+    "phone": "電話",
+    "message": "詢問內容",
+    "empty": "未填寫",
+    "reply": "直接回覆此信即可聯絡送件者。"
+  }
+}

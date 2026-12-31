@@ -102,8 +102,12 @@ export default {
             }});
         }
 
+        const mailProfile = {
+            ...routeTable.contactMail,
+            environment: publicHost ? '' : routeTable.contactMail.previewLabel,
+        };
         const response = url.pathname === '/api/contact'
-            ? await new ContactFormHandler(env, connect).respond(request)
+            ? await new ContactFormHandler(env, connect, {mailProfile}).respond(request)
             : await new PublicRouter(env.ASSETS).respond(request);
 
         // Pages Function responses must retain preview indexing protection.

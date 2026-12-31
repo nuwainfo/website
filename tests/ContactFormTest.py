@@ -1,5 +1,6 @@
 """A person can send an inquiry from the published site without leaving the page."""
 
+from email import message_from_string, policy
 import json
 from pathlib import Path
 import subprocess
@@ -110,6 +111,11 @@ class ContactFormTest(BrowserTestBase):
                 self.assertEqual(before + 1, len(mailbox))
                 self.assertIn('Reply-To: <reader@example.net>', mailbox[-1]['headers'])
                 self.assertIn(message, mailbox[-1]['body'])
+                subject = message_from_string(mailbox[-1]['headers'], policy=policy.default)['Subject']
+                self.assertEqual('[女媧資訊 · 預覽站] 官網聯絡表單', str(subject))
+                self.assertIn('來源頁面: ' + url, mailbox[-1]['body'])
+                self.assertIn('來源網站: 女媧資訊 · 預覽站', mailbox[-1]['body'])
+                self.assertRegex(mailbox[-1]['body'], r'提交時間: \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} \(Asia/Taipei, GMT\+8\)')
 
                 self.assertTrue(self.browser.execute_script(
                     'return document.documentElement.scrollWidth <= innerWidth && '
