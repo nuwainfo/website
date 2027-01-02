@@ -3,4 +3,5 @@ PyYAML>=6.0,<7
 mistune>=3.0,<4
 beautifulsoup4>=4.12,<5
 lxml>=5.0,<7
+tzdata; sys_platform == "win32"
 nuwa-cms @ git+https://github.com/nuwainfo/nuwa-cms.git@29ce0bed6f0595944b0870eb8476ad32b9bb5ce6d083484295f0370c3689b7d1

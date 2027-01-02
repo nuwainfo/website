@@ -122,7 +122,7 @@ class LegacyRoutes:
                      for source, target in self.policy.redirects.items()}
 
         default = self.config.locales[self.config.defaultLocale]
-        redirects.update({'/' + source: default.path + self.policy.redirects[source]
+        redirects.update({'/' + source: default.path + self.policy.redirects.get(source, source)
                           for source in self.policy.rootAliases})
 
         languages = LanguagePreference(self.config)

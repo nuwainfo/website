@@ -154,3 +154,23 @@ test('A language-specific URL, a legacy link, and an asset are not automatically
     assert.equal((await reader.open('/static/js/locale-switcher.js', headers)).status, 200);
     assert.equal((await reader.open('/this-route-does-not-exist/', headers)).status, 404);
 });
+
+test('Original About and Blog bookmarks open the corresponding Traditional Chinese page', async () => {
+    const reader = await Reader.create();
+
+    for (const route of ['about_us', 'blog']) {
+        for (const suffix of ['', '/']) {
+            const response = await reader.open('/' + route + suffix + '?ref=archive', {
+                'Accept-Language': 'en-US', Cookie: 'nuwa-language=en',
+            });
+            assert.equal(response.status, 301, route + suffix);
+            const target = new URL(response.headers.get('Location'));
+            assert.equal(target.pathname, '/zh-hant/' + route + '/');
+            assert.equal(target.search, '?ref=archive');
+
+            const page = await reader.open(target.pathname);
+            assert.equal(page.status, 200);
+            assert.match(await page.text(), /data-site-locale="zh-hant"/);
+        }
+    }
+});

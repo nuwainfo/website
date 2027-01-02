@@ -666,8 +666,10 @@ class PublicSiteTest(BrowserTestBase):
             shared = parse_qs(urlsplit(link.get_attribute('href')).query)[parameter][0]
             self.assertEqual(path, urlsplit(shared).path, 'Share must identify the current article')
 
-        follow = self.wait.until(EC.presence_of_element_located((By.LINK_TEXT, 'Follow on LINE')))
-        self.assertEqual('line.me', urlsplit(follow.get_attribute('href')).hostname)
+        contact = self.wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, '.follow-wrap a[href]')))
+        header = self.browser.find_element(By.CSS_SELECTOR, '#site-header a[data-nav-label="contact-line"]')
+        self.assertEqual(header.get_attribute('href'), contact.get_attribute('href'))
+        self.assertEqual('LINE 聯絡小媧', contact.get_property('textContent').strip())
         self.assertFalse(self.browser.find_elements(By.CSS_SELECTOR, '.socials iframe'))
 
     def testPrimaryNavigationUsesTheLanguageOfThePage(self):

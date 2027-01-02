@@ -1,6 +1,8 @@
 """Check essential reader-facing output from the normal preview build."""
 
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 from unittest import TestCase
 from urllib.parse import urlsplit
 
@@ -59,3 +61,29 @@ class SnapshotTest(TestCase):
     def testRetiredShopIsNotPublished(self):
         for prefix in ('', 'zh', 'zh-hant', 'zh-hans', 'en'):
             self.assertFalse((self.site / prefix / 'shop').exists())
+
+    def testBlogReadersSeeCurrentContactAndOnlyNamedTags(self):
+        for locale in ('zh-hant', 'en', 'zh-hans'):
+            folder = self.site / locale / 'blog'
+            for page in folder.rglob('*.html'):
+                html = page.read_text(encoding='utf-8')
+                self.assertNotIn('/blog/tag//', html, page)
+                self.assertNotIn('qtx1383c', html, page)
+
+            home = BeautifulSoup((folder / 'index.html').read_text(encoding='utf-8'), 'lxml')
+            headerContact = home.select_one('a[data-nav-label="contact-line"]')
+            sidebarContact = home.select_one('.follow-wrap a[href]')
+            self.assertIsNotNone(sidebarContact, locale)
+            self.assertEqual(headerContact['href'], sidebarContact['href'], locale)
+
+            for tag in home.select('a[href*="/blog/tag/"]'):
+                self.assertTrue(tag.get_text(strip=True), tag)
+
+    def testReadersSeeCurrentCopyrightYear(self):
+        year = datetime.now(ZoneInfo('Asia/Taipei')).year
+        for locale in ('zh-hant', 'en', 'zh-hans'):
+            for route in ('index.html', 'about_us/index.html', 'blog/index.html'):
+                with self.subTest(locale=locale, route=route):
+                    page = self.site / locale / route
+                    html = BeautifulSoup(page.read_text(encoding='utf-8'), 'lxml')
+                    self.assertIn(f'© {year}', html.select_one('#site-footer .sub-footer').get_text())
