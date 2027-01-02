@@ -65,7 +65,7 @@ class CorporateRenderer(Renderer):
         }
         navigation = PageNavigation(
             site, self.routes, BlogSidebar(site, self.blogCatalog),
-            SocialLinks(self.blogCatalog, self.routes),
+            SocialLinks(self.blogCatalog, self.routes, sources.pages.copy),
             switcherScript=self.localePages.installSwitcher(),
             plannedRoutes=BlogDiscovery.plannedRoutesFor(self.blogCatalog),
             articleRoutes=articleRoutes,

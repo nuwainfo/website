@@ -10,7 +10,7 @@ class BlogChrome:
             'Latest News': '最新文章', 'Follow Us': '关注我们', 'Tags': '标签',
             'All News': '查看全部文章', 'Previous Article': '上一篇',
             'Next Article': '下一篇', 'RSS 文章訂閱': 'RSS 文章订阅',
-            'Follow on LINE': '在 LINE 上关注', 'Share on Facebook': '分享到 Facebook',
+            'Share on Facebook': '分享到 Facebook',
             'Share on LINE': '分享到 LINE', 'Share this post:': '分享文章：',
             'sidebar': '侧栏', 'Search': '搜索', '搜索': '搜索', '搜尋': '搜索',
         },

@@ -1,12 +1,13 @@
-"""Expose direct public sharing and LINE follow links without engagement widgets."""
+"""Expose direct public sharing and LINE contact links without engagement widgets."""
 
-from urllib.parse import quote, unquote, urlencode, urljoin
+from urllib.parse import unquote, urlencode, urljoin
 
 
 class SocialLinks:
-    def __init__(self, catalog, routes):
+    def __init__(self, catalog, routes, copies):
         self.catalog = catalog
         self.routes = routes
+        self.copies = copies
         self.published = {locale.key: {article.route for article in catalog.forLocale(locale.key).readArticles()
                                       if article.isPublished}
                           for locale in catalog.config.locales.values()}
@@ -44,15 +45,18 @@ class SocialLinks:
             host.append(' ')
             host.append(self._link(document, 'Share on LINE', line))
 
-    def _follow(self, document):
-        for widget in document.select('.line-it-button[data-type="friend"][data-lineid]'):
-            account = widget['data-lineid']
-            href = 'https://line.me/R/ti/p/' + quote('@' + account.lstrip('@'), safe='@')
-            widget.replace_with(self._link(document, 'Follow on LINE', href))
+    def _contact(self, document, locale):
+        copy = self.copies.forLocale(locale.key)
+        brand = self.copies.data(locale.key)['site_brand']
+
+        for widget in document.select('[data-blog-line-contact]'):
+            heading = widget.find_parent(class_='w-follow').select_one('.title-text-wrap p')
+            heading.string = copy.text('聯絡我們')
+            widget.replace_with(self._link(document, copy.text('LINE 聯絡小媧'), brand['contact']['line_url']))
 
     def applyDocument(self, document, relative, locale):
         self._sharing(document, relative, locale)
-        self._follow(document)
+        self._contact(document, locale)
 
         for link in document.select('.add-to-pocket'):
             link.decompose()

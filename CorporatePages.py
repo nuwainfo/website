@@ -51,6 +51,7 @@ class CorporatePages:
         contact = ContactForm()
         contactVersion = hashlib.sha256(contact.clientSource.encode('utf-8')).hexdigest()[:12]
         self.templates.globals.update(service_links=serviceLinks, contact_fields=contact.fields,
+                                      copyright_year=config.currentYear(),
                                       contact_script=f'/static/js/nuwa-contact-form.js?v={contactVersion}')
         self.fragments = {kind: {record['id']: record['html'] for record in self.records.read(kind)}
                           for kind in ('entry', 'sidebar')}

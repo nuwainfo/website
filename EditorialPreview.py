@@ -11,6 +11,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 import mistune
 from nuwa_cms import MarkdownDocument, Pagination, Renderer, RobotsFile
 from NuwaArticleCatalog import NuwaArticleCatalog
+from SiteConfig import NuwaSiteConfig
 ROOT=Path(__file__).resolve().parent
 LOCALES={'zh-hant':'','en':'en','zh-hans':'zh-hans'}
 NAV={
@@ -65,6 +66,7 @@ class EditorialRenderer(Renderer):
         self.root = root
         self.environment = Environment(loader=FileSystemLoader(str(root / 'templates')),
                                        autoescape=select_autoescape(['html', 'j2']))
+        self.environment.globals['copyright_year'] = NuwaSiteConfig.currentYear()
         self.markdown = mistune.create_markdown(plugins=['table', 'strikethrough'])
 
     def _emit(self, site, path, body, locale, title, desc, canonical=None):

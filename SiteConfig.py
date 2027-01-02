@@ -1,12 +1,18 @@
 """Site-specific locale settings for the preserved website routes."""
 
+from datetime import datetime
 import json
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from nuwa_cms import LocaleConfig, SiteConfig
 
 
 class NuwaSiteConfig(SiteConfig):
+    @staticmethod
+    def currentYear():
+        return datetime.now(ZoneInfo('Asia/Taipei')).year
+
     def __init__(self, root: Path, *, preview=False):
         data = json.loads((root / 'data/site-locales.json').read_text(encoding='utf-8'))
         locales = [LocaleConfig(locale['key'], locale['prefix'], locale['language'],
